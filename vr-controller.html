@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#06050a"/>
+<title>Hawa VBC Controller</title>
+<link rel="icon" type="image/png" href="favicon.png"/>
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap');
+:root{
+  --bg:#06050a;--pan:#0e0c14;--tx:#f4efe4;--mu:#a199ae;
+  --pk:#f472b6;--pk2:#db2777;--tq:#2de2c4;--au:#ffbe3d;--bad:#ef4444;
+  --line:rgba(255,214,150,.12);--line2:rgba(255,214,150,.26);
+  --cr:244,114,182;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;height:100dvh;overflow:hidden;background:var(--bg);color:var(--tx);
+  font:14px/1.5 Cairo,Tahoma,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;
+  touch-action:manipulation;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+
+/* خلفية بنفس روح المحرك */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(700px 480px at 100% -10%,rgba(var(--cr),.16),transparent 62%),
+    radial-gradient(700px 480px at -10% 110%,rgba(45,226,196,.10),transparent 62%),
+    repeating-linear-gradient(45deg,rgba(255,214,150,.025) 0 1px,transparent 1px 18px),
+    var(--bg)}
+
+/* يجب أن يكون عمودي دائماً */
+#rotate{display:none !important;position:fixed;inset:0;z-index:100;background:var(--bg);
+  flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}
+#rotate .rot-ico{width:64px;height:64px;border:3px solid var(--pk);border-radius:14px;position:relative;
+  animation:spinPhone 2.4s ease-in-out infinite}
+#rotate .rot-ico::after{content:"";position:absolute;inset:-14px -14px -14px -14px;border:2px dashed rgba(var(--cr),.35);border-radius:22px;animation:none}
+#rotate p{font-weight:800;font-size:17px;color:var(--tx)}
+#rotate small{color:var(--mu)}
+@keyframes spinPhone{0%,20%{transform:rotate(0)}50%,70%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+#app.r90,#app.r270{position:fixed;left:50%;top:50%;width:100vh;height:100vw;max-width:none;margin:0;overflow:hidden;transform:translate(-50%,-50%) rotate(90deg)}
+#app.r270{transform:translate(-50%,-50%) rotate(-90deg)}
+#app.r180{transform:rotate(180deg)}
+/* قفل عمودي من غير ما نكسر اللمس أو الأزرار */
+html, body { overflow: hidden; width: 100%; height: 100%; }
+#app { width: 100%; height: 100%; overflow: hidden; touch-action: manipulation; }
+
+#app{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;
+  padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));gap:12px}
+
+header{display:flex;align-items:center;gap:12px}
+.mark{width:44px;height:44px;flex:0 0 44px;position:relative;display:grid;place-items:center}
+.mark::before{content:"";position:absolute;inset:6px;transform:rotate(45deg);border-radius:9px;
+  background:linear-gradient(145deg,var(--pk),var(--pk2));box-shadow:0 0 26px rgba(var(--cr),.55)}
+.mark b{position:relative;z-index:1;color:#1d0712;font-size:18px;font-weight:900}
+.ttl{flex:1;min-width:0}
+.ttl h1{font:900 19px/1.1 Cairo,Tahoma,sans-serif;letter-spacing:.06em;direction:ltr;text-align:start}
+.ttl .sub{font:800 10px/1 Consolas,monospace;letter-spacing:.3em;color:var(--pk);direction:ltr;text-align:start;margin-top:4px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-weight:800;font-size:12px;
+  background:rgba(255,255,255,.04);border:1px solid var(--line2);white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--mu);display:inline-block}
+.pill.on{border-color:rgba(45,226,196,.55);color:#9ff5e7}
+.pill.on i{background:var(--tq);box-shadow:0 0 10px var(--tq)}
+.pill.wait i{background:var(--au);box-shadow:0 0 10px var(--au);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:18px 6px 18px 6px;padding:12px;
+  box-shadow:0 14px 40px -12px rgba(0,0,0,.6)}
+.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:900;font-size:13px}
+.hd span{color:var(--mu);font-weight:700;font-size:11px}
+
+.row{display:flex;gap:8px}
+input.addr{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);
+  background:rgba(0,0,0,.35);color:var(--tx);font:inherit;direction:ltr;text-align:start;user-select:text;-webkit-user-select:text}
+.btn{padding:10px 14px;border-radius:999px 4px 999px 4px;font-weight:900;font-size:13px;
+  background:linear-gradient(135deg,var(--pk),var(--pk2));color:#1d0712;box-shadow:0 8px 20px -8px rgba(var(--cr),.7)}
+.btn.ghost{background:rgba(255,255,255,.05);color:var(--tx);box-shadow:none;border:1px solid var(--line2)}
+.btn.danger{background:linear-gradient(135deg,#f87171,#b91c1c);color:#fff;box-shadow:0 8px 20px -8px rgba(239,68,68,.6)}
+.btn.tq{background:linear-gradient(135deg,var(--tq),#14b8a0);color:#042019}
+.btn:active{transform:scale(.98)}
+.btn.big{width:100%;padding:13px;font-size:15px}
+
+#rooms{margin-top:10px;display:flex;flex-direction:column;gap:8px;max-height:34vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.room{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.02);text-align:start;width:100%}
+.room .nm{flex:1;min-width:0;font-weight:800;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:clip}
+.room .mt{font:700 11px/1 Consolas,monospace;color:var(--mu);direction:ltr}
+.room.sel{border-color:var(--pk);box-shadow:0 0 0 1px var(--pk),0 0 22px -6px rgba(var(--cr),.6);background:rgba(var(--cr),.08)}
+.empty{color:var(--mu);text-align:center;padding:18px 8px;font-size:13px}
+
+.live{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.kv{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(0,0,0,.25)}
+.kv small{display:block;color:var(--mu);font-size:10px;font-weight:700}
+.kv b{font:800 13px/1.3 Consolas,monospace;direction:ltr;text-align:start;display:block}
+
+/* منطقة الأزرار (تأتي من الكمبيوتر) */
+#pad{position:relative;flex:1;min-height:120px;border-radius:18px;border:1px dashed var(--line2);
+  background:rgba(0,0,0,.25);overflow:hidden}
+#pad .hint{position:absolute;inset:0;display:grid;place-items:center;color:var(--mu);font-size:12px;text-align:center;padding:16px;pointer-events:none}
+.vbtn{position:absolute;display:grid;place-items:center;font-weight:900;font-size:15px;color:#1d0712;
+  background:linear-gradient(145deg,#ffe4f1,var(--pk));border-radius:14px;touch-action:none;
+  box-shadow:0 6px 14px -6px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.5);transform:translate(-50%,-50%)}
+.vbtn.circle{border-radius:50%}
+.vbtn img{max-width:86%;max-height:86%;object-fit:contain;pointer-events:none;display:block}
+.vbtn .vlbl{pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:92%}
+.vbtn.both{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.vbtn.both img{max-height:68%}
+.vbtn.down{filter:brightness(.8);transform:translate(-50%,-50%) scale(.95)}
+.vpad{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,228,241,.18),rgba(255,228,241,.06));
+  border:2px solid rgba(255,228,241,.45);transform:translate(-50%,-50%);touch-action:none;box-sizing:border-box}
+.vpad .knob{position:absolute;left:50%;top:50%;width:38%;height:38%;border-radius:50%;transform:translate(-50%,-50%);
+  background:linear-gradient(145deg,#ffe4f1,var(--pk));box-shadow:0 4px 10px -4px rgba(0,0,0,.7)}
+.vslide{position:absolute;border-radius:14px;background:rgba(255,228,241,.12);border:2px solid rgba(255,228,241,.4);
+  transform:translate(-50%,-50%);touch-action:none;box-sizing:border-box;overflow:hidden}
+.vslide .fill{position:absolute;left:0;bottom:0;width:100%;height:0;background:linear-gradient(0deg,var(--pk),#ffe4f1);opacity:.85}
+.vslide.h .fill{top:0;left:0;bottom:0;width:0;height:100%}
+
+.foot{text-align:center;font:700 10px/1 Consolas,monospace;letter-spacing:.3em;color:rgba(255,226,166,.4);direction:ltr}
+.msg{min-height:18px;text-align:center;font-size:12px;color:var(--mu)}
+.msg.err{color:#fca5a5}
+.handwrap{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3}
+#handVid{width:100%;height:100%;object-fit:cover;display:block}
+.hand-st{position:absolute;left:8px;right:8px;bottom:8px;text-align:center;font-size:12px;color:#fff;background:rgba(0,0,0,.55);padding:5px 8px;border-radius:8px}
+.hand-st.err{color:#fca5a5}
+#handBox .hand-st{position:static;display:block;margin-top:8px;text-align:center;font-size:12px;color:var(--mu);background:none;padding:0}
+#handBox .hand-st.err{color:#fca5a5}
+/* كاميرا الإيد: مربع صغير فوق الشمال بيوضح إن الكاميرا شغالة بس، والباقي للأزرار */
+#camChip{position:fixed;left:10px;top:max(10px,env(safe-area-inset-top));width:42px;height:56px;z-index:60;border-radius:10px;overflow:hidden;background:#000;border:1.5px solid rgba(45,226,196,.75);box-shadow:0 0 10px rgba(45,226,196,.35);pointer-events:none}
+#camChip[hidden]{display:none}
+#camChip video{width:100%;height:100%;object-fit:cover;display:block}
+#camChip i{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#2de2c4;box-shadow:0 0 6px #2de2c4}
+#camChip.lost{border-color:rgba(239,68,68,.8)}
+#camChip.lost i{background:#ef4444;box-shadow:0 0 6px #ef4444}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<div id="rotate" role="status">
+  <div class="rot-ico" aria-hidden="true"></div>
+  <p>حوّل الموبايل للوضع العمودي</p>
+  <small>Hawa VBC يعمل بالطول فقط</small>
+</div>
+
+<div id="app">
+  <header>
+    <button class="btn ghost" id="btnHomeBack" type="button" onclick="location.href='mode-select.html'" title="رجوع للصفحة الرئيسية" style="flex:0 0 auto;width:auto;padding:8px 12px;font-size:13px;white-space:nowrap">رجوع</button>
+    <div class="mark"><b>H</b></div>
+    <div class="ttl">
+      <h1>HAWA VBC</h1>
+      <div class="sub">MOBILE CONTROLLER</div>
+    </div>
+    <div class="pill" id="pill"><i></i><span id="pillTxt">غير متصل</span></div>
+  </header>
+
+  <section class="panel" id="secFind">
+    <div class="hd">المشاريع على الشبكة <span>تلقائي</span></div>
+    <div class="row">
+      <input class="addr" id="addr" inputmode="url" placeholder="اختياري: 192.168.1.5:8765" autocomplete="off" spellcheck="false"/>
+      <button class="btn ghost" id="btnRefresh" type="button">تحديث</button>
+      <button class="btn ghost" id="btnScan" type="button">بحث</button>
+    </div>
+    <div id="rooms"><div class="empty">اكتب عنوان الكمبيوتر واضغط تحديث</div></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn tq big" id="btnConnect" type="button" disabled>انضمام</button>
+    </div>
+  </section>
+
+  <section class="panel" id="secLive" hidden>
+    <div class="hd">المشروع <span id="projName">—</span></div>
+    <div class="live">
+      <div class="kv"><small>الحالة</small><b id="kState">—</b></div>
+    </div>
+    <div id="gyroBox" hidden>
+      <div class="hd" style="margin-top:8px">الجيروسكوب</div>
+      <div class="live">
+        <div class="kv"><small>الإرسال</small><b id="kRate">0 Hz</b></div>
+        <div class="kv"><small>الميل (β,γ)</small><b id="kTilt">0 , 0</b></div>
+        <div class="kv"><small>الاتجاه (α)</small><b id="kYaw">0</b></div>
+      </div>
+      <div class="hint" style="margin-top:8px">امسك الموبايل قدامك بالعرض العمودي، واضغط معايرة وانت واقف بوضعك الطبيعي. الحركة الهادية أدق من السريعة.</div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn ghost" id="btnGyroOn" type="button" style="flex:1" hidden>تفعيل الجيروسكوب</button>
+        <button class="btn tq" id="btnCal" type="button" style="flex:1">معايرة</button>
+      </div>
+    </div>
+    <div id="handBox" hidden>
+      <div class="hd" style="margin-top:8px">تتبع الإيد بالكاميرا</div>
+      <div class="hand-st" id="handSt">جاري تشغيل الكاميرا…</div>
+      <div class="hint" style="margin-top:8px">حط الموبايل على حامل قدامك، وخلّي إيدك كلها ظاهرة في الكاميرا. الجيروسكوب بيتقفل في الوضع ده.</div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn ghost" id="btnHandCam" type="button" style="flex:1">تبديل الكاميرا</button>
+        <button class="btn tq" id="btnHandOn" type="button" style="flex:1" hidden>تفعيل الكاميرا</button>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn danger" id="btnDisc" type="button" style="flex:1">قطع الاتصال</button>
+    </div>
+  </section>
+
+  <div id="camChip" hidden><video id="handVid" playsinline muted autoplay></video><i></i></div>
+  <div id="pad" aria-label="أزرار الكونترولر">
+    <div class="hint" id="padHint">الأزرار تظهر هنا بعد الاتصال بالمشروع</div>
+  </div>
+
+  <div class="msg" id="msg"></div>
+  <div class="foot">HAWA ENGINE · VR</div>
+</div>
+
+<script src="vr-shapes.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var el = {
+    pill: $('pill'), pillTxt: $('pillTxt'), addr: $('addr'), rooms: $('rooms'),
+    btnRefresh: $('btnRefresh'), btnScan: $('btnScan'), btnConnect: $('btnConnect'), secFind: $('secFind'),
+    secLive: $('secLive'), projName: $('projName'), kState: $('kState'), kRate: $('kRate'),
+    kTilt: $('kTilt'), kYaw: $('kYaw'), btnCal: $('btnCal'), btnDisc: $('btnDisc'),
+    gyroBox: $('gyroBox'), btnGyroOn: $('btnGyroOn'),
+    handBox: $('handBox'), camChip: $('camChip'), handVid: $('handVid'), handSt: $('handSt'), btnHandCam: $('btnHandCam'), btnHandOn: $('btnHandOn'),
+    pad: $('pad'), padHint: $('padHint'), msg: $('msg')
+  };
+
+  /* ---------- اتجاه الواجهة ----------
+     الموبايل بيدور حر، والواجهة بتتعدل بالـ CSS عشان تفضل بالاتجاه اللي المشروع اختاره (عمودي أو أفقي).
+     FLIP_ROT = 1 أو -1: لو الاتجاه طلع معكوس على جهازك غيّر الرقم. */
+  var FLIP_ROT = 1;
+  var UI_ORIENT = 'portrait';   // من إعدادات المشروع: portrait | landscape
+  function deviceAngle() {
+    var a = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (window.orientation || 0);
+    return ((a % 360) + 360) % 360;
+  }
+  function applyUiRotation() {
+    var app = document.getElementById('app');
+    if (!app) return;
+    var base = UI_ORIENT === 'landscape' ? 90 : 0;
+    var rot = ((base + FLIP_ROT * deviceAngle()) % 360 + 360) % 360;
+    var q = Math.round(rot / 90) % 4;
+    app.classList.remove('r90', 'r180', 'r270');
+    if (q === 1) app.classList.add('r90');
+    else if (q === 2) app.classList.add('r180');
+    else if (q === 3) app.classList.add('r270');
+  }
+  window.addEventListener('orientationchange', function () { setTimeout(applyUiRotation, 60); }, true);
+  window.addEventListener('resize', applyUiRotation, true);
+  setTimeout(applyUiRotation, 0);
+
+  var BASE_KEY = 'hawa-vr-base';
+  var LAST_KEY = 'hawa-vr-last';
+  var S = {
+    base: '', rooms: [], selCode: null,
+    phoneId: 'ph-' + Math.random().toString(36).slice(2, 10),
+    code: null, projectName: '',
+    connected: false,
+    q: null, qRef: null,
+    sentCount: 0, rateT: 0,
+    orientBusy: false,
+    btnQueue: [], btnBusy: false,
+    gyro: false, permOk: false,
+    hand: false, handFacing: 'user', handStream: null, handDet: null, handMod: null, handLoading: null,
+    handRaf: null, handBusy: false,
+    vis: [], vibSeq: -1, props: {}, propsSig: '', itemsById: {},
+    settings: { sens: 1, dead: 0.08, smooth: 0.35, haptics: true, keepAwake: true, gyroFrame: 'portrait' },
+    qSm: null, wl: null,
+    layoutSeq: -1,
+    missed: 0,
+    pollTimer: null, orientTimer: null, rateTimer: null,
+    listening: false
+  };
+
+  function setMsg(t, isErr) {
+    el.msg.textContent = t || '';
+    el.msg.className = 'msg' + (isErr ? ' err' : '');
+  }
+  function setPill(state, txt) {
+    el.pill.className = 'pill' + (state === 'on' ? ' on' : state === 'wait' ? ' wait' : '');
+    el.pillTxt.textContent = txt;
+  }
+
+  /* ---------- الكواترنيون ---------- */
+  function mul(a, b) {
+    return [
+      a[0]*b[0] - a[1]*b[1] - a[2]*b[2] - a[3]*b[3],
+      a[0]*b[1] + a[1]*b[0] + a[2]*b[3] - a[3]*b[2],
+      a[0]*b[2] - a[1]*b[3] + a[2]*b[0] + a[3]*b[1],
+      a[0]*b[3] + a[1]*b[2] - a[2]*b[1] + a[3]*b[0]
+    ];
+  }
+  function conj(q) { return [q[0], -q[1], -q[2], -q[3]]; }
+  function norm(q) {
+    var l = Math.sqrt(q[0]*q[0] + q[1]*q[1] + q[2]*q[2] + q[3]*q[3]) || 1;
+    return [q[0]/l, q[1]/l, q[2]/l, q[3]/l];
+  }
+  // DeviceOrientation (alpha Z, beta X, gamma Y) → quaternion بترتيب W3C
+  function fromDeviceOrientation(alpha, beta, gamma) {
+    var d = Math.PI / 180;
+    var a = alpha * d / 2, b = beta * d / 2, g = gamma * d / 2;
+    var cA = Math.cos(a), sA = Math.sin(a), cB = Math.cos(b), sB = Math.sin(b), cG = Math.cos(g), sG = Math.sin(g);
+    return norm([
+      cA*cB*cG - sA*sB*sG,
+      sB*cG*cA - cB*sG*sA,
+      cB*sG*cA + sB*cG*sA,
+      cB*cG*sA + sB*sG*cA
+    ]);
+  }
+
+  /* ---------- إعدادات المشروع + الجيروسكوب حسب الحاجة ---------- */
+  function clampN(v, lo, hi, d) { v = Number(v); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }
+  function applySettings(s) {
+    if (!s || typeof s !== 'object') return;
+    S.settings.sens = clampN(s.sens, 0.2, 2, 1);
+    S.settings.dead = clampN(s.deadzone, 0, 0.3, 0.08);
+    S.settings.smooth = clampN(s.smoothing, 0, 0.9, 0.35);
+    S.settings.haptics = s.haptics !== false;
+    S.settings.keepAwake = s.keepAwake !== false;
+    S.settings.gyroFrame = s.gyroFrame === 'landscape' ? 'landscape' : 'portrait';
+    if (UI_ORIENT !== (s.screenOrient === 'landscape' ? 'landscape' : 'portrait')) {
+      UI_ORIENT = s.screenOrient === 'landscape' ? 'landscape' : 'portrait';
+      applyUiRotation();
+    }
+    wakeSync();
+  }
+  function applyRemote(j) {
+    if (!j) return;
+    applySettings(j.settings);
+    setGyro(!!j.gyro && !j.hand);
+    S.wantHand = !!j.hand;
+    if (!S.wantHand) setHand(false);
+    else if (S.connected) setTimeout(function () { if (S.connected && S.wantHand) setHand(true); }, 900);
+    applyVis(j.vis);
+    applyVib(j.vib);
+    applyProps(j.props);
+  }
+  function needsGesture() {
+    return typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
+  }
+  function setGyro(on) {
+    if (on === S.gyro) return;
+    S.gyro = on;
+    el.gyroBox.hidden = !on;
+    el.btnGyroOn.hidden = true;
+    if (!on) {
+      stopSensors();
+      S.q = null; S.qRef = null; S.qSm = null;
+      return;
+    }
+    if (needsGesture() && !S.permOk) {
+      el.btnGyroOn.hidden = false;
+      setMsg('المشروع ده بيستخدم الجيروسكوب — اضغط "تفعيل الجيروسكوب"');
+      return;
+    }
+    startSensors();
+    setMsg('الجيروسكوب شغّال — اضغط معايرة وانت واقف');
+  }
+  el.btnGyroOn.addEventListener('click', function () {
+    requestSensorPermission().then(function () {
+      S.permOk = true;
+      el.btnGyroOn.hidden = true;
+      startSensors();
+      setMsg('الجيروسكوب شغّال — اضغط معايرة وانت واقف');
+    }).catch(function (e) { setMsg(e.message || 'تعذر تفعيل الجيروسكوب', true); });
+  });
+
+  /* منع إطفاء الشاشة أثناء الاتصال */
+  function wakeSync() {
+    if (!S.connected || !S.settings.keepAwake || !navigator.wakeLock) { releaseWake(); return; }
+    if (S.wl) return;
+    navigator.wakeLock.request('screen').then(function (l) {
+      S.wl = l;
+      if (l && l.addEventListener) l.addEventListener('release', function () { S.wl = null; });
+    }).catch(function () {});
+  }
+  function releaseWake() {
+    if (S.wl) { try { S.wl.release(); } catch (_) {} S.wl = null; }
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && S.connected) wakeSync(); });
+
+  /* اهتزاز خفيف عند الضغط */
+  function buzz() {
+    if (S.settings.haptics && navigator.vibrate) { try { navigator.vibrate(12); } catch (_) {} }
+  }
+
+  /* ---------- الجيروسكوب ---------- */
+  function onOrient(e) {
+    if (e.alpha == null || e.beta == null || e.gamma == null) return;
+    S.q = fromDeviceOrientation(e.alpha, e.beta, e.gamma);
+    if (S.connected) {
+      el.kTilt.textContent = Math.round(e.beta) + ' , ' + Math.round(e.gamma) + (Math.abs(e.beta) > 75 ? ' ⚠ مايل جداً' : '');
+      el.kYaw.textContent = Math.round(e.alpha);
+    }
+  }
+  function startSensors() {
+    if (S.listening) return;
+    window.addEventListener('deviceorientation', onOrient, true);
+    S.listening = true;
+  }
+  function stopSensors() {
+    if (!S.listening) return;
+    window.removeEventListener('deviceorientation', onOrient, true);
+    S.listening = false;
+  }
+  function requestSensorPermission() {
+    if (typeof DeviceOrientationEvent === 'undefined') {
+      return Promise.reject(new Error('الموبايل مش بيدعم الجيروسكوب'));
+    }
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+      return DeviceOrientationEvent.requestPermission().then(function (r) {
+        if (r !== 'granted') throw new Error('تم رفض إذن الحساسات');
+      });
+    }
+    return Promise.resolve();
+  }
+
+  /* ---------- HTTP ---------- */
+  function baseUrl() {
+    var v = (el.addr.value || '').trim();
+    if (!v) return location.origin;
+    if (!/^https?:\/\//i.test(v)) v = 'http://' + v;
+    return v.replace(/\/+$/, '');
+  }
+  /* كل طلب ليه مهلة (2.5 ثانية): طلب معلّق ما يوقفش طابور الأزرار ولا قراءة الجيروسكوب */
+  var API_TIMEOUT_MS = 2500;
+  function api(path, body) {
+    var opts = { method: body ? 'POST' : 'GET', cache: 'no-store', headers: {} };
+    if (body) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var tmr = null;
+    if (ctl) { opts.signal = ctl.signal; tmr = setTimeout(function () { try { ctl.abort(); } catch (_) {} }, API_TIMEOUT_MS); }
+    var p = fetch(S.base + path, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok || j.ok === false) { var e = new Error(j.error || ('HTTP ' + r.status)); e.status = r.status; throw e; }
+        return j;
+      });
+    });
+    return p.then(function (v) { clearTimeout(tmr); return v; }, function (e) { clearTimeout(tmr); throw e; });
+  }
+
+  /* ---------- قائمة المشاريع ---------- */
+  function renderRooms() {
+    el.rooms.innerHTML = '';
+    if (!S.rooms.length) {
+      el.rooms.innerHTML = '<div class="empty">ما فيش مشاريع مفتوحة الآن على الكمبيوتر ده</div>';
+      return;
+    }
+    S.rooms.forEach(function (r) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'room' + (S.selCode === r.code ? ' sel' : '');
+      var nm = document.createElement('span');
+      nm.className = 'nm';
+      nm.textContent = r.name || 'مشروع';
+      var mt = document.createElement('span');
+      mt.className = 'mt';
+      mt.textContent = r.phone ? 'مشغول' : (r.addr || r.code);
+      b.appendChild(nm);
+      b.appendChild(mt);
+      // زر انضمام جمب كل مشروع (اسمه بيوضح الوضع: وضع اختبار / لعبة أوفلاين / أونلاين)
+      var jn = document.createElement('span');
+      jn.className = 'jn';
+      jn.textContent = 'انضمام';
+      jn.style.cssText = 'margin-inline-start:auto;padding:6px 12px;border-radius:10px;background:var(--pk);color:#1d0712;font-weight:900;font-size:13px;white-space:nowrap';
+      jn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (r.phone) return;
+        if (r.addr) el.addr.value = r.addr;
+        S.selCode = r.code;
+        el.btnConnect.disabled = false;
+        connect();
+      });
+      b.appendChild(jn);
+      if (r.phone) { b.disabled = true; jn.style.opacity = '.4'; }
+      b.addEventListener('click', function () {
+        if (r.addr) el.addr.value = r.addr;
+        S.selCode = r.code;
+        el.btnConnect.disabled = false;
+        renderRooms();
+      });
+      el.rooms.appendChild(b);
+    });
+  }
+
+  function refreshRooms() {
+    S.base = baseUrl();
+    try { localStorage.setItem(BASE_KEY, el.addr.value.trim()); } catch (_) {}
+    setMsg('جاري البحث…');
+    el.btnRefresh.disabled = true;
+    api('/api/vr/list').then(function (j) {
+      S.rooms = j.sessions || [];
+      if (S.selCode && !S.rooms.some(function (r) { return r.code === S.selCode; })) {
+        S.selCode = null; el.btnConnect.disabled = true;
+      }
+      renderRooms();
+      setMsg(S.rooms.length ? '' : '');
+    }).catch(function () {
+      S.rooms = []; renderRooms();
+      setMsg('ما قدرتش أوصل للكمبيوتر — اتأكد من العنوان والمنفذ وإن الاتنين على نفس الواي فاي', true);
+    }).then(function () { el.btnRefresh.disabled = false; });
+  }
+
+  /* ---------- اكتشاف تلقائي: كل الكمبيوترات اللي على نفس الشبكة وفيها مشاريع مفتوحة ----------
+     1) بيسأل الكمبيوتر المحفوظ (أو اللي فتحت منه الصفحة) عن المشاريع + أجهزة Hawa اللي بتبعت beacon على الشبكة (/api/lan/peers)
+     2) بيزور كل جهاز جديد ويجمع مشاريعه، وبيكمل بنفس الطريقة لحد ما مفيش أجهزة جديدة
+     3) لو مفيش ولا جهاز، بيمسح رينجات الشبكات الشائعة (بدون ما المستخدم يكتب أي عنوان)
+     4) وبيحدّث القائمة كل ٤ ثواني لحد ما يبدأ الاتصال */
+  var DISC_PORTS = [8765, 8766];
+  var DISC_CONC = 128, DISC_TIMEOUT = 600, DISC_REFRESH_MS = 4000;
+  var COMMON_PREFIXES = ['192.168.1', '192.168.0', '192.168.43', '192.168.137', '10.0.0', '172.20.10'];
+  var disc = { running: false, quickRunning: false, found: {}, timer: null };
+
+  function getJson(url, ms) {
+    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var tmr = setTimeout(function () { if (ctl) ctl.abort(); }, ms);
+    return fetch(url, { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (j) { clearTimeout(tmr); return j; });
+  }
+
+  function normBase(v) {
+    v = (v || '').trim();
+    if (!v) return '';
+    if (!/^https?:\/\//i.test(v)) v = 'http://' + v;
+    return v.replace(/\/+$/, '');
+  }
+
+  function hostPrefix(base) {
+    var m = /^https?:\/\/(\d{1,3}\.\d{1,3}\.\d{1,3})\.\d{1,3}/i.exec(base || '');
+    return m ? m[1] : '';
+  }
+
+  function renderFound() {
+    var list = Object.keys(disc.found).map(function (k) { return disc.found[k]; });
+    list.sort(function (a, b) { return (a.name || '').localeCompare(b.name || ''); });
+    var keepSel = list.some(function (r) { return r.code === S.selCode; });
+    if (!keepSel && S.selCode) { S.selCode = null; el.btnConnect.disabled = true; }
+    S.rooms = list;
+    if (!S.connected) renderRooms();
+    if (list.length && !S.connected) setMsg('لقيت ' + list.length + ' مشروع على الشبكة — اختار واضغط انضمام');
+  }
+
+  // يزور جهاز واحد: يجيب مشاريعه (ويشيل القديم لو اتقفل) ويرجع أجهزة الشبكة اللي شافها
+  function visit(base, seen) {
+    if (seen[base]) return Promise.resolve([]);
+    seen[base] = true;
+    return Promise.all([
+      getJson(base + '/api/vr/list', DISC_TIMEOUT),
+      getJson(base + '/api/lan/peers', DISC_TIMEOUT)
+    ]).then(function (r) {
+      var list = r[0], peers = r[1];
+      if (list && list.sessions) {
+        var addr = base.replace(/^https?:\/\//i, '');
+        Object.keys(disc.found).forEach(function (k) {
+          if (disc.found[k].addr === addr) delete disc.found[k];
+        });
+        list.sessions.forEach(function (s) {
+          disc.found[addr + '|' + s.code] = { code: s.code, name: s.name, phone: s.phone, addr: addr };
+        });
+        renderFound();
+      }
+      var more = [];
+      if (peers && peers.peers) peers.peers.forEach(function (p) { if (p.base) more.push(p.base); });
+      return more;
+    });
+  }
+
+  // يزور قائمة أجهزة ويكمل على الأجهزة اللي تطلع من كل واحد
+  function visitAll(bases, seen) {
+    return Promise.all(bases.map(function (b) { return visit(b, seen); })).then(function (lists) {
+      var next = [];
+      lists.forEach(function (l) { l.forEach(function (b) { if (!seen[b]) next.push(b); }); });
+      return next.length ? visitAll(next, seen) : null;
+    });
+  }
+
+  function knownBases() {
+    var out = [];
+    var saved = normBase(el.addr.value);
+    if (saved) out.push(saved);
+    var h = location.hostname || '';
+    if (/^https?:$/.test(location.protocol) && h && h !== 'localhost' && h !== '127.0.0.1') {
+      var o = location.origin; if (out.indexOf(o) < 0) out.push(o);
+    }
+    return out;
+  }
+
+  function scanPrefixes() {
+    var seenP = {}, out = [];
+    var add = function (p) { if (p && !seenP[p]) { seenP[p] = 1; out.push(p); } };
+    add(hostPrefix(normBase(el.addr.value)));
+    add(hostPrefix(location.origin));
+    COMMON_PREFIXES.forEach(add);
+    return out;
+  }
+
+  // مسح الرينجات الشائعة (بدون ما المستخدم يكتب عنوان)، وكل جهاز بيلاقيه بيتزار فوراً
+  function subnetScan(seen) {
+    var targets = [];
+    scanPrefixes().forEach(function (p) {
+      for (var h = 1; h < 255; h++) {
+        DISC_PORTS.forEach(function (pt) { targets.push('http://' + p + '.' + h + ':' + pt); });
+      }
+    });
+    var idx = 0;
+    function worker() {
+      if (idx >= targets.length || S.connected) return Promise.resolve();   // بعد الاتصال مفيش داعي نفحص الشبكة
+      var b = targets[idx++];
+      if (seen[b]) return worker();
+      return getJson(b + '/api/vr/list', DISC_TIMEOUT).then(function (j) {
+        if (!j || !j.sessions) return worker();
+        seen[b] = true;
+        return visitAll([b], seen).then(worker);
+      });
+    }
+    var ws = [];
+    for (var w = 0; w < DISC_CONC; w++) ws.push(worker());
+    return Promise.all(ws);
+  }
+
+  // quick=true: بس الأجهزة المعروفة وأجهزة الشبكة اللي حواليها (للتحديث الدوري)
+  function discover(quick) {
+    if (S.connected) return Promise.resolve();
+    // التحديث السريع (كل 4 ثواني) ليه قفل منفصل: مايستناش فحص الشبكة الكامل يخلص
+    if (quick ? disc.quickRunning : disc.running) return Promise.resolve();
+    if (quick) disc.quickRunning = true; else disc.running = true;
+    var seen = {};
+    var bases = knownBases();
+    if (!quick && !Object.keys(disc.found).length) setMsg('جاري البحث عن مشاريع على الشبكة…');
+    else if (!quick) setMsg('جاري البحث على الشبكة…');
+    return visitAll(bases, seen).then(function () {
+      if (quick) return;
+      return subnetScan(seen);
+    }).catch(function () {}).then(function () {
+      if (quick) { disc.quickRunning = false; return; }
+      disc.running = false;
+      if (S.connected) { el.btnRefresh.disabled = false; return; }   // متصل: مانعرضش رسائل بحث
+      var n = Object.keys(disc.found).length;
+      el.btnRefresh.disabled = false;
+      if (n) { setMsg('لقيت ' + n + ' مشروع على الشبكة — اختار واضغط انضمام'); return; }
+      if (quick) return;
+      diagnose();
+    });
+  }
+
+  // تشخيص: بيقول بالظبط الكمبيوتر ماوصلش ولا وصل بس مفيش مشاريع مفتوحة
+  function diagnose() {
+    var typed = normBase(el.addr.value);
+    var target = typed || (location.origin && /^https?:/.test(location.origin) ? location.origin : '');
+    if (!target) { setMsg('اكتب عنوان الكمبيوتر اللي في نافذة السيرفر (مثال 192.168.1.5:8765)', true); return; }
+    var show = target.replace(/^https?:\/\//i, '');
+    getJson(target + '/api/lan/info', 2500).then(function (j) {
+      if (!j || !j.ok) {
+        setMsg('الكمبيوتر ' + show + ' ما بيردّش. اتأكد: ١) السيرفر شغال والعنوان والبورت زي اللي في نافذة السيرفر  ٢) الموبايل والكمبيوتر على نفس الواي فاي (مش داتا)  ٣) شغّل ALLOW_FIREWALL.bat كمسؤول على الكمبيوتر', true);
+      } else {
+        setMsg('الكمبيوتر ' + show + ' وصلنا بس مفيش مشروع مفتوح على Hawa VR. على الكمبيوتر فعّل "تفعيل قسم Hawa VBC" من الإعدادات وخليك في صفحة البناء', true);
+      }
+    });
+  }
+
+  function tryAutoJoin() {
+    var last = null;
+    try { last = JSON.parse(localStorage.getItem(LAST_KEY) || 'null'); } catch (_) {}
+    if (!last || !last.base || !last.code) return Promise.resolve(false);
+    return getJson(last.base + '/api/vr/list', 1200).then(function (j) {
+      if (!j || !j.sessions) return false;
+      var s = j.sessions.filter(function (x) { return x.code === last.code && !x.phone; })[0];
+      if (!s) return false;
+      el.addr.value = last.base.replace(/^https?:\/\//i, '');
+      S.selCode = last.code; el.btnConnect.disabled = false;
+      setMsg('بنرجع للمشروع ' + (s.name || '') + '…');
+      connect();
+      return true;
+    });
+  }
+
+  function startLiveDiscovery() {
+    if (disc.timer) return;
+    disc.timer = setInterval(function () {
+      if (!S.connected) discover(true);
+    }, DISC_REFRESH_MS);
+  }
+
+  function scanLan() {
+    disc.found = {};
+    S.rooms = []; S.selCode = null; el.btnConnect.disabled = true;
+    renderRooms();
+    discover(false);
+  }
+
+  /* ---------- الاتجاه (نبعت آخر قراءة فقط) ---------- */
+  /**
+   * تصحيح أساس المحرك (portrait controller):
+   * DeviceOrientation الخام لما ترفع الطرف العلوي للموبايل بيطلع ميل "تحت" في معادلات الألعاب الشائعة.
+   * بنطبّق تصحيح ثابت على الـ quat النسبي بعد المعايرة عشان:
+   *   رفع الموبايل لفوق  → pitch موجب
+   *   ميل يمين/شمال     → roll متسق
+   * التصحيح هنا (مصدر الإشارة) مش في سكربت الدراع — كل Game.vr.quat() يستفيد.
+   */
+  function engineOrientFix(q) {
+    // [w, x, y, z] → قلب محور الميل الأمامي/الخلفي مع الحفاظ على المعايرة عند الهوية
+    return norm([q[0], -q[1], q[2], -q[3]]);
+  }
+
+  // slerp بين كواتيرنيونات [w,x,y,z]: t=0 → a، t=1 → b
+  function slerp(a, b, t) {
+    var d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+    var bb = b.slice();
+    if (d < 0) { d = -d; bb = [-bb[0], -bb[1], -bb[2], -bb[3]]; }
+    if (d > 0.9995) {
+      return norm([a[0] + t * (bb[0] - a[0]), a[1] + t * (bb[1] - a[1]), a[2] + t * (bb[2] - a[2]), a[3] + t * (bb[3] - a[3])]);
+    }
+    var th = Math.acos(d), s = Math.sin(th);
+    var wa = Math.sin((1 - t) * th) / s, wb = Math.sin(t * th) / s;
+    return norm([wa * a[0] + wb * bb[0], wa * a[1] + wb * bb[1], wa * a[2] + wb * bb[2], wa * a[3] + wb * bb[3]]);
+  }
+
+  function sendOrient() {
+    if (!S.connected || !S.gyro || S.orientBusy || !S.q) return;
+    if (!S.qRef) S.qRef = S.q.slice();
+    var rel = engineOrientFix(norm(mul(conj(S.qRef), S.q)));
+    if (S.settings.gyroFrame === 'landscape') {
+      // مرجع أفقي: نلف 90 درجة حول محور الشاشة (Z) عشان الاتجاهات تطلع صح
+      var h = Math.SQRT1_2;
+      rel = norm(mul(rel, [h, 0, 0, h]));
+    }
+    // الحساسية: نكبّر أو نصغّر الزاوية
+    var out = slerp([1, 0, 0, 0], rel, S.settings.sens);
+    // النعومة: خلط مع القراءة اللي قبلها
+    var sm = S.settings.smooth;
+    S.qSm = S.qSm ? slerp(S.qSm, out, 1 - sm) : out;
+    S.orientBusy = true;
+    api('/api/vr/orient', { code: S.code, phoneId: S.phoneId, q: S.qSm })
+      .then(function () { S.sentCount++; S.missed = 0; })
+      .catch(function (e) { if (e.status === 404) disconnect('الكمبيوتر أغلق الجلسة'); })
+      .then(function () { S.orientBusy = false; });
+  }
+
+  /* ---------- الأزرار: طابور يُرسل بالترتيب ---------- */
+  function queueBtn(id, down) {
+    S.btnQueue.push({ id: id, down: !!down });
+    pumpBtn();
+  }
+  function pumpBtn() {
+    if (S.btnBusy || !S.btnQueue.length || !S.connected) return;
+    S.btnBusy = true;
+    var ev = S.btnQueue.shift();
+    var body = { code: S.code, phoneId: S.phoneId, id: ev.id, down: ev.down };
+    if (ev.axis) body.axis = ev.axis;
+    if (ev.value != null) body.value = ev.value;
+    api('/api/vr/btn', body)
+      .catch(function () {})
+      .then(function () { S.btnBusy = false; pumpBtn(); });
+  }
+
+  /* ---------- نبض من الكمبيوتر + التخطيط ---------- */
+  function poll() {
+    if (!S.connected) return;
+    api('/api/vr/phone?code=' + encodeURIComponent(S.code) + '&phoneId=' + encodeURIComponent(S.phoneId))
+      .then(function (j) {
+        S.missed = 0;
+        applyRemote(j);
+        if (j.layoutSeq !== S.layoutSeq) {
+          S.layoutSeq = j.layoutSeq;
+          renderButtons(j.layout || []);
+        }
+      })
+      .catch(function (e) {
+        if (e.status === 404) return reconnect('الكمبيوتر أغلق الجلسة — بنرجعله…');
+        S.missed++;
+        if (S.missed >= 3) reconnect('انقطع الاتصال — بنرجعله…');
+      });
+  }
+
+  /* إعادة اتصال تلقائية بنفس الكود (من غير ما المستخدم يدوس اتصال تاني) */
+  var reTries = 0;
+  function reconnect(msg) {
+    if (!S.code || !S.connected) return;
+    clearInterval(S.pollTimer); S.pollTimer = null;
+    S.btnQueue = []; S.layoutSeq = -1; S.missed = 0;
+    setMsg(msg || 'جاري إعادة الاتصال…', true);
+    reTries = 0;
+    (function attempt() {
+      if (!S.code) return;
+      reTries++;
+      api('/api/vr/join', { code: S.code, phoneId: S.phoneId }).then(function (j) {
+        applyRemote(j);
+        S.layoutSeq = -1;
+        renderButtons(j.layout || []);
+        S.layoutSeq = j.layoutSeq;
+        S.missed = 0;
+        setMsg('رجع الاتصال ✔');
+        S.pollTimer = setInterval(poll, 250);
+      }).catch(function () {
+        if (reTries >= 60) { disconnect('تعذّر إعادة الاتصال'); return; }
+        setTimeout(attempt, 1000);
+      });
+    })();
+  }
+
+  /* ---------- تتبع الإيد بالكاميرا (بدل الجيروسكوب) ----------
+     الموبايل بيشغّل الكاميرا، ويعرف الإيد بمكتبة MediaPipe المحفوظة على الكمبيوتر
+     (vendor/mediapipe — من غير إنترنت)، وبيبعت 21 نقطة لكل إيد ومعاها وقت التقاط الفريم.
+     v42:
+     - كل فريم كاميرا بيتحسب مرة واحدة بس (requestVideoFrameCallback) — مفيش فريمات مكررة ولا تقفيل.
+     - النقاط بتتنعم بـ One Euro filter: الثبات بيبقى ناعم، والحركة السريعة مابتتأخرش.
+     - العينات بتتبعت بالترتيب ومعاها وقتها، من غير ما نرمي عينات (كان بيتعمل كده قبل كده).
+  */
+  var HAND_VENDOR = '/vendor/mediapipe/';
+  var HAND_CAM = { w: 960, h: 720, fps: 30 };
+  var HAND_QUEUE_MAX = 12;           // أقصى عدد عينات مستنية للإرسال (القديم بيتشال)
+  var HAND_LOST_S = 0.25;            // لو الإيد مختفية لمدة كده بنصفّر فلاتر الإيد دي
+  var HAND_FILTER = { minCut: 2.0, beta: 30 };   // beta كبير = تأخير قليل وقت الحركة (الاختبار: تأخير ~8ms، ضوضاء الثبات نص القيمة الخام)
+  var handQ = [], handSending = false;
+  var handLastTs = 0, handFilt = {}, handSeen = {}, handWasOn = false, handLastStatus = '';
+  var handLoopOn = false, handVfcId = null, handRafId = null;
+
+  /* One Euro filter لإحداثي واحد */
+  function OneEuro(minCut, beta) { this.mc = minCut; this.b = beta; this.x = null; this.dx = 0; this.t = 0; }
+  OneEuro.prototype.f = function (v, t) {
+    if (this.x === null) { this.x = v; this.dx = 0; this.t = t; return v; }
+    var dt = Math.max(t - this.t, 0.001);
+    this.t = t;
+    var al = function (fc) { var r = 2 * Math.PI * fc * dt; return r / (r + 1); };
+    this.dx += ((v - this.x) / dt - this.dx) * al(1.0);
+    this.x += (v - this.x) * al(this.mc + this.b * Math.abs(this.dx));
+    return this.x;
+  };
+  function handFilterFor(side) {
+    var f = handFilt[side];
+    if (!f) {
+      f = handFilt[side] = [];
+      for (var k = 0; k < 63; k++) f.push(new OneEuro(HAND_FILTER.minCut, HAND_FILTER.beta));
+    }
+    return f;
+  }
+
+  function handStatus(t, isErr) {
+    if (!el.handSt) return;
+    el.handSt.textContent = t;
+    el.handSt.className = 'hand-st' + (isErr ? ' err' : '');
+    if (el.camChip) el.camChip.classList.toggle('lost', !!isErr || /اختفت|دوّر/.test(t));
+  }
+  function handStatusSet(t) {
+    if (t === handLastStatus) return;
+    handLastStatus = t;
+    handStatus(t);
+  }
+  function handFail(msg) {
+    handStatus(msg, true);
+    var e = new Error(msg); e.handled = true;
+    return Promise.reject(e);
+  }
+  function setHand(on) {
+    on = !!on;
+    if (on === S.hand) return;
+    S.hand = on;
+    el.handBox.hidden = !on;
+    if (el.camChip) el.camChip.hidden = !on;
+    if (on) startHand(); else stopHand();
+  }
+  function camAllowed() {
+    var h = location.hostname;
+    return !!window.isSecureContext || h === 'localhost' || h === '127.0.0.1';
+  }
+  function stopTracks() {
+    if (S.handStream) { S.handStream.getTracks().forEach(function (t) { t.stop(); }); S.handStream = null; }
+    if (el.handVid) el.handVid.srcObject = null;
+  }
+  function startCamera() {
+    el.btnHandOn.hidden = true;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      el.btnHandOn.hidden = false;
+      return handFail('المتصفح ده مش بيدعم الكاميرا — استخدم تطبيق Hawa VBC');
+    }
+    if (!camAllowed()) {
+      return handFail('الكاميرا محتاجة تطبيق الموبايل (APK) أو اتصال HTTPS');
+    }
+    stopTracks();
+    return navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: S.handFacing,
+        width: { ideal: HAND_CAM.w }, height: { ideal: HAND_CAM.h },
+        frameRate: { ideal: HAND_CAM.fps, max: HAND_CAM.fps }
+      },
+      audio: false
+    }).then(function (stream) {
+      S.handStream = stream;
+      el.handVid.srcObject = stream;
+      el.handVid.style.transform = S.handFacing === 'user' ? 'scaleX(-1)' : 'none';
+      return el.handVid.play().catch(function () {});
+    }, function (e) {
+      el.btnHandOn.hidden = false;
+      var msg = (e && e.name === 'NotAllowedError') ? 'اسمح للكاميرا من إعدادات الموبايل ثم اضغط تفعيل' : 'تعذّر تشغيل الكاميرا';
+      return handFail(msg);
+    });
+  }
+  var handWorker = null, handWorkerReady = null, handPending = {}, handBusy = false, handFrameId = 0;
+  function loadHandModel() {
+    if (handWorkerReady) return handWorkerReady;
+    var base = S.base + HAND_VENDOR;
+    handWorkerReady = new Promise(function (resolve, reject) {
+      try { handWorker = new Worker('hand-worker.js', { type: 'module' }); }
+      catch (e) { handWorkerReady = null; reject(e); return; }
+      handWorker.onmessage = function (ev) {
+        var m = ev.data || {};
+        if (m.type === 'ready') { resolve(true); return; }
+        if (m.type === 'error') { handWorkerReady = null; try { handWorker.terminate(); } catch (_) {} handWorker = null; reject(new Error(m.msg)); return; }
+        if (m.type === 'res') onHandResult(m);
+      };
+      handWorker.onerror = function () { handWorkerReady = null; reject(new Error('worker')); };
+      handWorker.postMessage({ type: 'init', base: base });
+    });
+    return handWorkerReady;
+  }
+
+  /* إرسال العينات: طلب واحد في الوقت، وكل طلب بياخد كل اللي اتجمع ورا بعض بالترتيب */
+  function flushHands() {
+    if (handSending || !S.connected || !S.code || !handQ.length) return;
+    var batch = handQ.splice(0, handQ.length);
+    handSending = true;
+    api('/api/vr/hand', { code: S.code, phoneId: S.phoneId, samples: batch })
+      .catch(function (e) { if (e && e.status === 404) disconnect('الكمبيوتر أغلق الجلسة'); })
+      .then(function () {
+        handSending = false;
+        if (handQ.length) flushHands();
+      });
+  }
+
+  /* فريم كاميرا جديد: بنبعته للـ worker بدقة أقل. لو الـ worker لسه بيحلل فريم قبله بنتجاهل الجديد (أحدث فريم بيتقدم) */
+  function handOnFrame(nowMs) {
+    var v = el.handVid;
+    if (!S.hand || !handWorker || handBusy || !v || v.readyState < 2 || !v.videoWidth) return;
+    handBusy = true;
+    var id = ++handFrameId;
+    var ts = Math.max(nowMs, handLastTs + 1);     // MediaPipe لازم الوقت يزيد دايماً
+    handLastTs = ts;
+    var ar = v.videoWidth / v.videoHeight;
+    var w = 640, h = Math.round(640 / ar);   // دقة أعلى للتعرف على الإيد (الكشف في Worker فمش بيوقف الشبكة)
+    createImageBitmap(v, { resizeWidth: w, resizeHeight: h, resizeQuality: 'low' }).then(function (bmp) {
+      handPending[id] = { t: nowMs / 1000, ar: ar };
+      handWorker.postMessage({ type: 'frame', id: id, ts: ts, bitmap: bmp }, [bmp]);
+    }, function () { handBusy = false; });
+  }
+
+  /* نتيجة الـ worker: تنعيم + عينة بوقتها */
+  function onHandResult(m) {
+    handBusy = false;
+    var pend = handPending[m.id];
+    delete handPending[m.id];
+    if (!pend || !S.hand) return;
+    var t = pend.t, ar = pend.ar;
+    ['R', 'L'].forEach(function (s) {
+      if (handSeen[s] !== undefined && t - handSeen[s] > HAND_LOST_S) {
+        delete handFilt[s]; delete handSeen[s];
+      }
+    });
+    var out = [];
+    (m.hands || []).forEach(function (hd) {
+      var side = (hd.cat === 'Left') ? 'L' : 'R';
+      if (out.some(function (h) { return h.s === side; })) return;   // نفس الاسم مرتين: ناخد الأولانية
+      var f = handFilterFor(side), p = [];
+      for (var k = 0; k < 21; k++) {
+        var q = hd.lm[k];
+        p.push(
+          +f[k * 3].f(q[0], t).toFixed(4),
+          +f[k * 3 + 1].f(q[1], t).toFixed(4),
+          +f[k * 3 + 2].f(q[2], t).toFixed(4)
+        );
+      }
+      out.push({ s: side, p: p });
+      handSeen[side] = t;
+    });
+
+    var has = out.length > 0;
+    if (!has && !handWasOn) { handStatusSet('دوّر الإيد قدام الكاميرا'); return; }
+    handWasOn = has;
+    handQ.push({ t: t, ar: ar, hands: out });
+    if (handQ.length > HAND_QUEUE_MAX) handQ.splice(0, handQ.length - HAND_QUEUE_MAX);
+    handStatusSet(has ? 'الإيد ظاهرة ✔' : 'الإيد اختفت من الكاميرا');
+    flushHands();
+  }
+
+  /* حلقة الفريمات: requestVideoFrameCallback بيشتغل بس على فريم جديد فعلاً */
+  function handFrameLoop() {
+    if (!handLoopOn) return;
+    var v = el.handVid;
+    if (v && v.requestVideoFrameCallback) {
+      handVfcId = v.requestVideoFrameCallback(function (now) { handOnFrame(now); handFrameLoop(); });
+    } else {
+      handRafId = requestAnimationFrame(function (now) { handOnFrame(now); handFrameLoop(); });
+    }
+  }
+  function stopHandLoop() {
+    handLoopOn = false;
+    var v = el.handVid;
+    if (handVfcId != null && v && v.cancelVideoFrameCallback) v.cancelVideoFrameCallback(handVfcId);
+    if (handRafId != null) cancelAnimationFrame(handRafId);
+    handVfcId = null; handRafId = null;
+  }
+
+  function startHand() {
+    stopHandLoop();
+    handQ = []; handWasOn = false; handFilt = {}; handSeen = {}; handLastStatus = '';
+    handStatusSet('جاري تشغيل الكاميرا…');
+    startCamera().then(function () {
+      if (!S.hand) return null;
+      handStatusSet('جاري تحميل تتبع الإيد من الكمبيوتر…');
+      return loadHandModel();
+    }).then(function (ok) {
+      if (!S.hand || !ok) return;
+      handStatusSet('دوّر الإيد قدام الكاميرا');
+      handLoopOn = true;
+      handFrameLoop();
+    }).catch(function (e) {
+      if (!S.hand || (e && e.handled)) return;
+      handStatus('تعذّر تحميل تتبع الإيد — تأكد إن ملفات vendor/mediapipe موجودة على الكمبيوتر', true);
+    });
+  }
+  function stopHand() {
+    stopHandLoop();
+    stopTracks();
+    handQ = []; handWasOn = false; handBusy = false; handPending = {};
+  }
+  el.btnHandCam.addEventListener('click', function () {
+    S.handFacing = S.handFacing === 'user' ? 'environment' : 'user';
+    if (S.hand) startCamera().catch(function () {});
+  });
+  el.btnHandOn.addEventListener('click', function () { startHand(); });
+
+  /* ---------- اتصال / قطع ---------- */
+  function connect() {
+    if (!S.selCode) return;
+    var room = S.rooms.filter(function (r) { return r.code === S.selCode; })[0];
+    S.base = baseUrl();
+    S.code = S.selCode;
+    S.projectName = room ? room.name : '';
+    el.btnConnect.disabled = true;
+    setPill('wait', 'جاري الاتصال…');
+    setMsg('جاري طلب إذن الحساسات…');
+
+    api('/api/vr/join', { code: S.code, phoneId: S.phoneId }).then(function (j) {
+      S.connected = true;
+      applyRemote(j);
+      S.qRef = S.q ? S.q.slice() : null;
+      S.layoutSeq = -1;
+      S.missed = 0;
+      setConnectedUI(true);
+      renderButtons(j.layout || []);
+      S.layoutSeq = j.layoutSeq;
+      setMsg('متصل — ثبّت الموبايل وابدأ المعايرة');
+      try { localStorage.setItem(LAST_KEY, JSON.stringify({ base: S.base, code: S.code, name: S.projectName })); } catch (_) {}
+      S.orientTimer = setInterval(sendOrient, 16);
+      S.pollTimer = setInterval(poll, 250);
+      S.rateTimer = setInterval(function () {
+        el.kRate.textContent = S.sentCount + ' Hz';
+        S.sentCount = 0;
+      }, 1000);
+    }).catch(function (e) {
+      stopSensors();
+      setPill('', 'غير متصل');
+      el.btnConnect.disabled = !S.selCode;
+      setMsg(e && e.status === 409 ? 'فيه موبايل تاني متصل بالمشروع ده' :
+             e && e.status === 404 ? 'المشروع مش مفتوح دلوقتي' :
+             (e && e.message) || 'تعذر الاتصال', true);
+      refreshRooms();
+    });
+  }
+
+  function disconnect(reason) {
+    var wasConnected = S.connected;
+    if (wasConnected) {
+      api('/api/vr/leave', { code: S.code, phoneId: S.phoneId }).catch(function () {});
+    }
+    clearInterval(S.orientTimer); clearInterval(S.pollTimer); clearInterval(S.rateTimer);
+    S.orientTimer = S.pollTimer = S.rateTimer = null;
+    S.connected = false; S.qRef = null; S.code = null; S.btnQueue = []; S.layoutSeq = -1;
+    stopSensors();
+    releaseWake();
+    setGyro(false);
+    setHand(false);
+    S.vis = []; S.vibSeq = -1; S.props = {}; S.propsSig = '';
+    setConnectedUI(false);
+    el.btnConnect.disabled = !S.selCode;
+    setMsg(reason || (wasConnected ? 'تم قطع الاتصال' : ''), !!reason);
+    if (S.base) refreshRooms();
+  }
+
+  function setConnectedUI(on) {
+    el.secFind.hidden = on;
+    el.secLive.hidden = !on;
+    if (on) {
+      setPill('on', 'متصل');
+      el.kState.textContent = 'متصل';
+      el.projName.textContent = S.projectName || '—';
+    } else {
+      setPill('', 'غير متصل');
+      el.kState.textContent = '—';
+      el.kRate.textContent = '0 Hz';
+      el.projName.textContent = '—';
+      el.kTilt.textContent = '0 , 0';
+      el.kYaw.textContent = '0';
+      clearButtons();
+    }
+  }
+
+  /* ---------- الأزرار المعروضة ---------- */
+  function clearButtons() {
+    Array.prototype.slice.call(el.pad.querySelectorAll('.vbtn')).forEach(function (n) { n.remove(); });
+    el.padHint.hidden = false;
+  }
+  function num(v, d) { var n = Number(v); return isFinite(n) ? n : d; }
+  /* يرسم زر: نص أو صورة أو الاتنين + ألوان + مكان ومقاس (والخصائص اللي جاية من الكود تطغى) */
+  function paintBtn(b, it) {
+    var p = Object.assign({}, it, (S.props && S.props[String(it.id)]) || {});
+    b.dataset.id = String(it.id);
+    b.className = 'vbtn' + (p.shape === 'circle' ? ' circle' : '');
+    b.innerHTML = '';
+    b.style.clipPath = ''; b.style.borderRadius = ''; b.style.boxShadow = ''; b.style.background = ''; b.style.color = '';
+    b.style.opacity = '';
+    var SHP = window.HawaVRShapes;
+    var clip = SHP ? SHP.clipPath(p.shape, p.points) : '';
+    if (clip) { b.style.clipPath = clip; b.style.borderRadius = '0'; b.style.boxShadow = 'none'; }
+    else if (SHP && SHP.radius(p.shape)) b.style.borderRadius = SHP.radius(p.shape);
+    if (p.bg) b.style.background = p.bg;
+    if (p.fg) b.style.color = p.fg;
+    if (p.opacity != null && p.opacity !== '' && Number(p.opacity) < 1) b.style.opacity = String(Math.max(0.1, Number(p.opacity)));
+    if (p.image) { var im = document.createElement('img'); im.src = p.image; im.alt = ''; im.draggable = false; b.appendChild(im); }
+    if (p.label) { var t = document.createElement('span'); t.className = 'vlbl'; t.textContent = p.label; b.appendChild(t); }
+    b.classList.toggle('both', !!(p.image && p.label));
+    b.style.left = num(p.x, 50) + '%';
+    b.style.top = num(p.y, 50) + '%';
+    b.style.width = num(p.w, 16) + '%';
+    b.style.height = num(p.h, 8) + '%';
+  }
+  /* خصائص من الكود وقت التشغيل: بتتطبق على الأزرار الموجودة من غير ما تعيد الرسم */
+  function applyProps(map) {
+    var sig = JSON.stringify(map || {});
+    if (sig === S.propsSig) return;
+    S.propsSig = sig;
+    S.props = map || {};
+    Array.prototype.slice.call(el.pad.querySelectorAll('.vbtn')).forEach(function (n) {
+      var it = S.itemsById[n.dataset.id];
+      if (it) paintBtn(n, it);
+    });
+  }
+
+  function renderButtons(items) {
+    clearButtons();
+    S.itemsById = {};
+    items.forEach(function (i) { S.itemsById[String(i.id)] = i; });
+    if (!items.length) return;
+    el.padHint.hidden = true;
+    items.forEach(function (it) {
+      var b;
+      if (it.type === 'joystick') {
+        b = document.createElement('div');
+        b.className = 'vpad';
+        b.innerHTML = '<div class="knob"></div>';
+        b.style.left = (Number(it.x) || 50) + '%';
+        b.style.top = (Number(it.y) || 50) + '%';
+        var jw = Number(it.w) || 30;
+        b.style.width = jw + '%';
+        b.style.aspectRatio = '1 / 1';
+        bindJoy(b, it.id);
+      } else if (it.type === 'slider') {
+        b = document.createElement('div');
+        var isV = it.dir === 'v';
+        b.className = 'vslide' + (isV ? '' : ' h');
+        b.innerHTML = '<div class="fill"></div>';
+        b.style.left = (Number(it.x) || 50) + '%';
+        b.style.top = (Number(it.y) || 50) + '%';
+        b.style.width = (Number(it.w) || (isV ? 12 : 40)) + '%';
+        b.style.height = (Number(it.h) || (isV ? 40 : 8)) + '%';
+        bindSlider(b, it.id, isV);
+      } else {
+        b = document.createElement('div');
+        paintBtn(b, it);
+        bindPress(b, it.id);
+      }
+      b.dataset.id = String(it.id);
+      if (it.temp) {
+        b.dataset.temp = '1';
+        if (S.vis.indexOf(String(it.id)) < 0) b.style.display = 'none';
+      }
+      el.pad.appendChild(b);
+    });
+  }
+  /* الأزرار المؤقتة: تظهر بس لو الكود طلب ظهورها */
+  function applyVis(list) {
+    S.vis = Array.isArray(list) ? list.map(String) : [];
+    Array.prototype.slice.call(el.pad.querySelectorAll('[data-temp="1"]')).forEach(function (n) {
+      n.style.display = S.vis.indexOf(n.dataset.id) >= 0 ? '' : 'none';
+    });
+  }
+  /* اهتزاز من الكود: بيشتغل حتى لو اهتزاز الضغط مقفول */
+  function applyVib(v) {
+    if (!v) return;
+    if (S.vibSeq < 0) { S.vibSeq = v.seq; return; }
+    if (v.seq === S.vibSeq) return;
+    S.vibSeq = v.seq;
+    if (navigator.vibrate && Array.isArray(v.pattern) && v.pattern.length) {
+      try { navigator.vibrate(v.pattern); } catch (_) {}
+    }
+  }
+  // الجويستيك: قيمة x,y من -1 لـ 1، والمركز = صفر
+  function joyVec(node, e) {
+    var r = node.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var R = r.width / 2;
+    var dx = (e.clientX - cx) / R, dy = (e.clientY - cy) / R;
+    var m = Math.sqrt(dx * dx + dy * dy);
+    if (m > 1) { dx /= m; dy /= m; }
+    var dead = S.settings.dead;
+    if (Math.abs(dx) < dead) dx = 0;
+    if (Math.abs(dy) < dead) dy = 0;
+    var k = node.querySelector('.knob');
+    if (k) { k.style.left = (50 + dx * 50) + '%'; k.style.top = (50 + dy * 50) + '%'; }
+    return { x: dx, y: -dy }; // y موجب = فوق
+  }
+  function bindJoy(node, id) {
+    function move(e) { e.preventDefault(); var v = joyVec(node, e); queueAxis(id, v.x, v.y); }
+    function end(e) {
+      e.preventDefault();
+      var k = node.querySelector('.knob');
+      if (k) { k.style.left = '50%'; k.style.top = '50%'; }
+      queueAxis(id, 0, 0);
+    }
+    node.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      try { node.setPointerCapture && node.setPointerCapture(e.pointerId); } catch (_) {}
+      move(e);
+    });
+    node.addEventListener('pointermove', function (e) { if (e.buttons || e.pointerType === 'touch') move(e); });
+    node.addEventListener('pointerup', end);
+    node.addEventListener('pointercancel', end);
+    node.addEventListener('lostpointercapture', end);
+  }
+  // السلايدر: قيمة 0..1 (أفقي: من الشمال لليمين، رأسي: من تحت لفوق)
+  function bindSlider(node, id, isV) {
+    function val(e) {
+      var r = node.getBoundingClientRect();
+      var v = isV ? (r.bottom - e.clientY) / r.height : (e.clientX - r.left) / r.width;
+      v = Math.max(0, Math.min(1, v));
+      var f = node.querySelector('.fill');
+      if (f) { if (isV) f.style.height = (v * 100) + '%'; else f.style.width = (v * 100) + '%'; }
+      return v;
+    }
+    function move(e) { e.preventDefault(); queueValue(id, val(e)); }
+    node.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      try { node.setPointerCapture && node.setPointerCapture(e.pointerId); } catch (_) {}
+      move(e);
+    });
+    node.addEventListener('pointermove', function (e) { if (e.buttons || e.pointerType === 'touch') move(e); });
+    node.addEventListener('pointerup', function (e) { e.preventDefault(); });
+  }
+  // نفس قناة الأزرار بس بتدمج القيم: آخر قيمة بس تتبعت (مش كل حركة)
+  function queueAxis(id, x, y) {
+    var last = S.btnQueue[S.btnQueue.length - 1];
+    if (last && last.id === id && last.axis) { last.axis = [x, y]; return; }
+    S.btnQueue.push({ id: id, axis: [x, y] });
+    pumpBtn();
+  }
+  function queueValue(id, v) {
+    var last = S.btnQueue[S.btnQueue.length - 1];
+    if (last && last.id === id && last.value != null) { last.value = v; return; }
+    S.btnQueue.push({ id: id, value: v });
+    pumpBtn();
+  }
+  function bindPress(node, id) {
+    function down(e) {
+      e.preventDefault();
+      node.classList.add('down');
+      buzz();
+      try { node.setPointerCapture && node.setPointerCapture(e.pointerId); } catch (_) {}
+      queueBtn(id, true);
+    }
+    function up(e) {
+      e.preventDefault();
+      if (!node.classList.contains('down')) return;
+      node.classList.remove('down');
+      queueBtn(id, false);
+    }
+    node.addEventListener('pointerdown', down);
+    node.addEventListener('pointerup', up);
+    node.addEventListener('pointercancel', up);
+    node.addEventListener('lostpointercapture', up);
+  }
+
+  /* ---------- أحداث ---------- */
+  el.btnRefresh.addEventListener('click', refreshRooms);
+  el.btnScan.addEventListener('click', scanLan);
+  el.btnConnect.addEventListener('click', connect);
+  el.btnCal.addEventListener('click', function () {
+    if (!S.q) { setMsg('ما فيش قراءة من الجيروسكوب بعد', true); return; }
+    S.qRef = S.q.slice();
+    S.qSm = null;
+    setMsg('تمت المعايرة — ابدأ اللعب');
+  });
+  el.btnDisc.addEventListener('click', function () { disconnect(); });
+  el.addr.addEventListener('change', function () { S.selCode = null; el.btnConnect.disabled = true; discover(false); });
+  window.addEventListener('pagehide', function () { if (S.connected) disconnect(); });
+
+  try {
+    var saved = localStorage.getItem(BASE_KEY);
+    if (saved) el.addr.value = saved;
+  } catch (_) {}
+  setConnectedUI(false);
+  el.btnConnect.disabled = true;
+  tryAutoJoin().then(function (ok) { if (!ok) discover(false); });
+  startLiveDiscovery();
+})();
+</script>
+</body>
+</html>

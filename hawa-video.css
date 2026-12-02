@@ -1,0 +1,1281 @@
+/* ===== هوا فيديو — محرر المشاهد والكات سين ===== */
+#videoP[hidden], #hvStage[hidden] { display: none !important; }
+
+/* وضع هوا فيديو: الـ 3D بتاع البناء يختفي (بيفضل بنفس الحجم) والمشهد بتاعنا يظهر */
+body.hv-on #cv { visibility: hidden; }
+body.hv-on #side,
+body.hv-on #rail,
+body.hv-on #tglDock,
+body.hv-on #tglSide,
+body.hv-on #mSecs,
+body.hv-on #mBarSecs,
+body.hv-on #gz,
+body.hv-on #paramPanel,
+body.hv-on #crosshair,
+body.hv-on #modeChip { display: none !important; }
+
+/* ---------- لوحة الأقسام (الدوك) ---------- */
+#videoP {
+  display: flex; flex-direction: column; gap: 10px;
+  min-height: 0; font-family: Cairo, Tahoma, sans-serif; color: #e8e4f0;
+}
+#videoP .hv-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#videoP .hv-title { font-weight: 900; font-size: 15px; color: #fbbf24; }
+.hv-btn {
+  font: 700 12px/1 Cairo, Tahoma, sans-serif; color: #e8e4f0; background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.14); border-radius: 9px; padding: 8px 10px; cursor: pointer;
+  white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+}
+.hv-btn:hover { background: rgba(255,255,255,.12); }
+.hv-btn.pri { background: linear-gradient(135deg,#f59e0b,#d97706); color: #1b1200; border-color: transparent; }
+.hv-btn.ghost { background: transparent; }
+.hv-btn.danger { color: #fca5a5; border-color: rgba(239,68,68,.4); }
+.hv-btn.on { background: rgba(45,226,196,.16); border-color: rgba(45,226,196,.6); color: #9ff5e7; }
+.hv-btn:disabled { opacity: .45; cursor: not-allowed; }
+.hv-btn.big { width: 100%; padding: 14px; font-size: 14px; }
+.hv-input {
+  width: 100%; box-sizing: border-box; background: #120e1c; color: #f5f3ff;
+  border: 1px solid rgba(255,255,255,.16); border-radius: 9px; padding: 8px 10px; font: 600 13px Cairo, Tahoma, sans-serif;
+}
+.hv-input.num { width: 64px; padding: 6px 6px; text-align: center; direction: ltr; }
+.hv-muted { color: #8b8497; font-size: 12px; line-height: 1.6; margin: 0; }
+.hv-card-list { display: flex; flex-direction: column; gap: 6px; }
+.hv-proj {
+  display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 10px;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+}
+.hv-proj b { flex: 1; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hv-proj small { color: #8b8497; font-size: 11px; }
+.hv-subtabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+  max-height: none;
+  overflow: visible;
+}
+.hv-subtabs .hv-btn {
+  padding: 9px 6px;
+  font-size: 11px;
+  line-height: 1.25;
+  white-space: normal;
+  text-align: center;
+  min-height: 36px;
+}
+.hv-subtabs .hv-btn.on {
+  background: rgba(251,191,36,.22);
+  border-color: rgba(251,191,36,.85);
+  color: #fde68a;
+  box-shadow: 0 0 0 1px rgba(251,191,36,.25);
+}
+/* لو العرض ضيق: خليه  عمود واحد عشان كل الأقسام تظهر */
+@media (max-width: 1100px) {
+  .hv-subtabs { grid-template-columns: 1fr; }
+}
+.hv-cat { font-weight: 800; font-size: 12px; color: #c4b5fd; margin: 8px 0 4px; }
+.hv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.hv-card {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px;
+  font: 700 11px/1.3 Cairo, Tahoma, sans-serif; color: #e8e4f0; background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.1); border-radius: 10px; cursor: pointer; text-align: center; min-width: 0;
+}
+.hv-card span { font-size: 18px; }
+.hv-card b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.hv-card:hover { background: rgba(255,255,255,.1); }
+.hv-card.on { border-color: #2de2c4; background: rgba(45,226,196,.14); }
+.hv-row-item {
+  display: flex; align-items: center; gap: 6px; padding: 7px 8px; border-radius: 9px; cursor: pointer;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); font-size: 12px;
+}
+.hv-row-item.on { border-color: #2de2c4; background: rgba(45,226,196,.12); }
+.hv-row-item b { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hv-row-item small { color: #8b8497; direction: ltr; font-size: 10.5px; }
+.hv-field { display: grid; grid-template-columns: 52px 1fr 1fr 1fr; gap: 4px; align-items: center; margin: 4px 0; }
+.hv-field > span { font-weight: 700; font-size: 12px; color: #c4b5fd; }
+.hv-field .hv-input { padding: 6px 4px; text-align: center; direction: ltr; font-size: 12px; }
+.hv-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.hv-bar .hv-input { flex: 1; min-width: 120px; width: auto; }
+.hv-sel-note { font-size: 12px; color: #fde68a; background: rgba(251,191,36,.08); border: 1px dashed rgba(251,191,36,.4); border-radius: 9px; padding: 8px; }
+
+/* ---------- المسرح (الـ 3D) ---------- */
+#hvStage {
+  position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column;
+  background: #0d1626; color: #e8e4f0; font-family: Cairo, Tahoma, sans-serif; direction: rtl;
+}
+#hvStage .hv-view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+#hvCv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: 0; cursor: crosshair; }
+#hvStage.hv-armed #hvCv { cursor: copy; }
+.hv-toolbar {
+  position: absolute; top: 10px; right: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap;
+  justify-content: center; pointer-events: none;
+}
+.hv-toolbar > * { pointer-events: auto; }
+.hv-seg { display: inline-flex; gap: 2px; padding: 3px; background: rgba(9,7,13,.7); border: 1px solid rgba(255,255,255,.12); border-radius: 11px; }
+.hv-seg .hv-btn { border: 0; background: transparent; padding: 7px 10px; }
+.hv-seg .hv-btn.on { background: rgba(251,191,36,.2); color: #fde68a; }
+.hv-hint {
+  position: absolute; bottom: 10px; left: 10px; right: 300px; font-size: 12px; font-weight: 700; pointer-events: none;
+  background: rgba(9,7,13,.7); padding: 6px 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,.1);
+  color: #cbd5e1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.hv-hint:empty { display: none; }
+.hv-pip {
+  position: absolute; top: 56px; left: 10px; width: 300px; background: #05070d; border-radius: 12px;
+  border: 1px solid rgba(45,226,196,.5); box-shadow: 0 6px 22px rgba(0,0,0,.45); overflow: hidden;
+}
+.hv-pip canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.hv-pip span {
+  position: absolute; top: 6px; right: 8px; font: 800 11px Cairo, Tahoma, sans-serif; color: #9ff5e7;
+  background: rgba(0,0,0,.55); padding: 3px 7px; border-radius: 6px;
+}
+.hv-marq { position: absolute; border: 1px dashed #2de2c4; background: rgba(45,226,196,.1); pointer-events: none; }
+.hv-marq.del { border-color: #f87171; background: rgba(248,113,113,.1); }
+.hv-empty {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; color: #8b8497; font-weight: 700; pointer-events: none; text-align: center;
+}
+.hv-empty b { font-size: 18px; color: #fbbf24; }
+
+/* ---------- التايم لاين ---------- */
+#hvTL {
+  flex: 0 0 auto; height: 268px; display: flex; flex-direction: column; min-height: 0;
+  background: #0a1020; border-top: 1px solid rgba(255,255,255,.1);
+}
+.hv-tl-bar {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 7px 10px;
+  border-bottom: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02);
+}
+.hv-tl-bar .hv-btn { padding: 7px 9px; }
+.hv-rec { color: #fff !important; background: #dc2626 !important; border-color: #f87171 !important; min-width: 36px; }
+.hv-rec.live { box-shadow: 0 0 0 3px rgba(239,68,68,.35); animation: hvPulse 1s infinite; }
+@keyframes hvPulse { 50% { box-shadow: 0 0 0 7px rgba(239,68,68,0); } }
+.hv-time { font: 800 13px/1 Cairo, Tahoma, sans-serif; direction: ltr; color: #fde68a; min-width: 150px; text-align: center; }
+.hv-zoom { display: inline-flex; align-items: center; gap: 4px; }
+.hv-zoom input[type=range] { width: 110px; accent-color: #2de2c4; }
+.hv-tl-scroll { flex: 1; min-height: 0; overflow: auto; position: relative; }
+.hv-tl-inner { position: relative; min-height: 100%; }
+.hv-ruler-row { display: flex; position: sticky; top: 0; z-index: 4; background: #0a1020; height: 26px; }
+.hv-ruler-row .hv-rl { position: sticky; left: 0; z-index: 5; width: 170px; flex: 0 0 170px; background: #0a1020; font-size: 11px; color: #8b8497; padding: 6px 8px; box-sizing: border-box; }
+.hv-ruler { position: relative; height: 26px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.hv-ruler i { position: absolute; top: 14px; width: 1px; height: 12px; background: #64748b; }
+.hv-ruler em { position: absolute; top: 2px; transform: translateX(-50%); font: 700 10px Tahoma, sans-serif; color: #94a3b8; font-style: normal; direction: ltr; }
+.hv-rec-span { position: absolute; top: 0; bottom: 0; background: rgba(239,68,68,.22); border-inline-start: 2px solid #ef4444; pointer-events: none; }
+.hv-row { display: flex; height: 30px; border-bottom: 1px solid rgba(255,255,255,.05); }
+.hv-row.sel .hv-rl { background: rgba(45,226,196,.1); }
+.hv-rl {
+  position: sticky; left: 0; z-index: 3; flex: 0 0 170px; width: 170px; box-sizing: border-box;
+  display: flex; align-items: center; gap: 5px; padding: 0 6px; background: #0a1020;
+  border-inline-end: 1px solid rgba(255,255,255,.08); font-size: 12px; font-weight: 700; cursor: pointer; overflow: hidden;
+}
+.hv-rl b { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hv-rl small { color: #8b8497; font-size: 10px; direction: ltr; }
+.hv-arm {
+  width: 16px; height: 16px; flex: 0 0 16px; border-radius: 50%; padding: 0; cursor: pointer;
+  border: 2px solid #64748b; background: transparent;
+}
+.hv-arm.on { border-color: #ef4444; background: #ef4444; }
+.hv-rt { position: relative; flex: 0 0 auto; height: 30px; background: repeating-linear-gradient(90deg, transparent 0 79px, rgba(255,255,255,.04) 79px 80px); }
+.hv-key {
+  position: absolute; top: 50%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; transform: rotate(45deg);
+  background: #2de2c4; border: 2px solid #0a1020; border-radius: 2px; cursor: grab; z-index: 4; box-sizing: border-box;
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+}
+/* الأنيماشن/الفترة: المنطقة الفاضية للنقر؛ النقط والكيّات فوقها (z-index أعلى) */
+.hv-layer { z-index: 2; }
+.hv-akey { z-index: 4; position: relative; }
+.hv-key.cam { background: #fb923c; }
+.hv-key.sel { outline: 2px solid #fff; outline-offset: 1px; background: #fde68a; }
+/* تمييز واضح عند مرور الماوس على نقطة حمرا أو كي فريم */
+.hv-key:hover, .hv-key.man:hover, .hv-key.kf:hover {
+  transform: rotate(45deg) scale(1.55);
+  filter: brightness(1.35);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .55), 0 0 12px rgba(45, 226, 196, .75);
+  z-index: 5;
+}
+.hv-key.man:hover {
+  transform: scale(1.7);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .6), 0 0 14px rgba(239, 68, 68, .85);
+}
+.hv-akey:hover {
+  filter: brightness(1.4);
+  transform: scale(1.35);
+  z-index: 5;
+}
+.hv-head-line {
+  position: absolute; top: 0; bottom: 0; width: 2px; margin-inline-start: -1px; background: #f43f5e;
+  z-index: 6; pointer-events: none; box-shadow: 0 0 6px rgba(244,63,94,.6);
+}
+.hv-head-cap {
+  position: sticky; top: 0; z-index: 7; width: 14px; height: 14px; margin: 0 0 0 -7px; border-radius: 3px;
+  background: #f43f5e; cursor: ew-resize; pointer-events: auto;
+}
+.hv-empty-rows { padding: 16px; color: #8b8497; font-size: 12px; text-align: center; }
+
+/* ---------- تكيف الموبايل البسيط ---------- */
+@media (max-width: 760px) {
+  #hvTL { height: 230px; }
+  .hv-pip { width: 180px; top: 52px; }
+  .hv-scenes { width: 150px; }
+  .hv-hint { right: 10px; bottom: 6px; }
+}
+
+/* عناصر لها display ثابت لازم hidden يقدر يخفيها */
+.hv-toolbar[hidden], .hv-pip[hidden], #hvTL[hidden], .hv-empty[hidden] { display: none !important; }
+
+/* الزمن بيمشي من الشمال لليمين حتى في واجهة RTL (المحتوى العريض ما يتزحزحش لبرا الشاشة) */
+.hv-tl-scroll, .hv-tl-inner, #hvRows, .hv-ruler-row, .hv-row, .hv-rt { direction: ltr; }
+.hv-rl, .hv-ruler-row .hv-rl { direction: rtl; }
+
+/* علامة الصفر على المسطرة ما تتقطعش */
+.hv-ruler em:first-of-type { transform: none; }
+.hv-ruler-row .hv-ruler { margin-inline-start: 0; }
+
+/* ================= v111 ================= */
+/* قائمة المشهد — فوق يمين */
+.hv-scenes {
+  position: absolute; top: 56px; right: 10px; width: 210px; max-height: 46%; overflow-y: auto;
+  background: rgba(9,7,13,.82); border: 1px solid rgba(255,255,255,.12); border-radius: 12px;
+  padding: 6px; z-index: 4; box-shadow: 0 6px 22px rgba(0,0,0,.4);
+}
+.hv-scenes[hidden] { display: none !important; }
+.hv-scn-h { font: 800 12px Cairo, Tahoma, sans-serif; color: #fde68a; padding: 4px 6px 6px; display: flex; justify-content: space-between; }
+.hv-scn-h small { color: #8b8497; font-weight: 600; }
+.hv-scn {
+  display: flex; align-items: center; gap: 6px; width: 100%; padding: 5px 6px; margin-bottom: 3px;
+  background: transparent; border: 1px solid transparent; border-radius: 8px; color: #e8e4f0; cursor: pointer;
+  font: 700 11px Cairo, Tahoma, sans-serif; text-align: start;
+}
+.hv-scn:hover { background: rgba(255,255,255,.05); }
+.hv-scn.on {
+  background: rgba(45, 226, 196, .28) !important;
+  border-color: rgba(45, 226, 196, .85) !important;
+  box-shadow: inset 3px 0 0 #2de2c4, 0 0 12px rgba(45, 226, 196, .25);
+  color: #e8fff9;
+}
+.hv-scn.on b { color: #fff; }
+.hv-scn b { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hv-scn em { font-style: normal; font-size: 10px; }
+
+/* أزرار الصف: فتح الطبقات + وضع عام/خاص */
+.hv-rl .hv-open, .hv-rl .hv-mode, .hv-x {
+  flex: 0 0 auto; border: 0; background: rgba(255,255,255,.06); color: #cbd5e1; border-radius: 5px;
+  font: 700 11px Cairo, Tahoma, sans-serif; padding: 1px 5px; cursor: pointer; line-height: 16px;
+}
+.hv-rl .hv-open.on { color: #fde68a; background: rgba(251,191,36,.18); }
+.hv-rl .hv-mode.priv { color: #fca5a5; background: rgba(248,113,113,.16); }
+.hv-x { color: #fca5a5; padding: 0 5px; margin-inline-start: auto; }
+
+/* صفوف فرعية (زمن الكائن + الحركات) */
+.hv-row.sub { height: 26px; background: rgba(255,255,255,.02); }
+.hv-row.sub .hv-rl { font-size: 11px; font-weight: 600; color: #cbd5e1; padding-inline-start: 26px; }
+.hv-row.sub .hv-rl span { font-size: 11px; }
+.hv-row.sub .hv-rl small { color: #fde68a; }
+.hv-row .hv-rt { height: 26px; }
+.hv-own {
+  position: absolute; top: 0; bottom: 0; width: 2px; margin-inline-start: -1px; background: #fbbf24;
+  box-shadow: 0 0 6px rgba(251,191,36,.6); z-index: 5; pointer-events: none;
+}
+.hv-own-rt { cursor: col-resize; }
+.hv-layer {
+  position: absolute; top: 3px; bottom: 3px; border-radius: 6px; background: rgba(251,146,60,.32);
+  border: 1px solid #fb923c; color: #fff7ed; font: 700 10px Cairo, Tahoma, sans-serif; line-height: 18px;
+  padding: 0 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: grab; z-index: 2;
+  box-sizing: border-box;
+}
+.hv-layer.bad { background: rgba(248,113,113,.25); border-color: #f87171; }
+/* طبقة بتتسحب: شفافة قليلاً ومش بتاخد الماوس، عشان الصف اللي تحتها يتلقط */
+.hv-layer.hv-layer-dragging { opacity: .8; pointer-events: none; z-index: 6; outline: 2px dashed #fbbf24; outline-offset: 1px; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+
+/* فترة بارامترية: حواف للتكبير/التصغير، ودائرة في النص للتحريك، وزر ⚙ للبارامترات */
+.hv-pseg { position: absolute; top: 2px; bottom: 2px; z-index: 3; box-sizing: border-box; min-width: 14px; border-radius: 7px; background: rgba(45, 226, 196, .26); border: 1px dashed #2de2c4; cursor: grab; }
+.hv-pseg-h { position: absolute; top: 0; bottom: 0; width: 7px; background: #2de2c4; cursor: ew-resize; border-radius: 4px; }
+.hv-pseg-h.l { left: 0; }
+.hv-pseg-h.r { right: 0; }
+.hv-pseg-mv { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; box-sizing: border-box; border-radius: 50%; background: #2de2c4; border: 2px solid #0b1220; cursor: move; }
+.hv-pseg-gear { position: absolute; top: 1px; right: 10px; height: 16px; min-width: 18px; padding: 0 3px; font-size: 10px; line-height: 14px; border: 0; border-radius: 4px; background: rgba(0, 0, 0, .5); color: #e0fbf5; cursor: pointer; z-index: 5; pointer-events: auto; }
+.hv-pseg-gear.on { background: #2de2c4; color: #0b1220; }
+.hv-pseg.hv-tpseg .hv-pseg-gear { background: rgba(251, 146, 60, .85); color: #1c1917; z-index: 6; min-width: 20px; height: 18px; font-size: 12px; }
+.hv-pseg-lbl { position: absolute; left: 12px; top: 1px; font: 800 9px Cairo, Tahoma, sans-serif; color: #c9fff4; pointer-events: none; white-space: nowrap; }
+.hv-layer:active { cursor: grabbing; }
+
+/* قسم الحركات */
+.hv-anim-card {
+  display: flex; align-items: center; gap: 6px; padding: 6px 6px; margin-bottom: 5px;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 10px;
+  cursor: grab; touch-action: none; user-select: none;
+}
+.hv-anim-card.on { border-color: rgba(251,191,36,.55); background: rgba(251,191,36,.07); }
+.hv-anim-ic { font-size: 16px; }
+.hv-anim-meta { flex: 1; min-width: 0; cursor: pointer; }
+.hv-anim-meta b { display: block; font: 800 12px Cairo, Tahoma, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hv-anim-meta small { color: #8b8497; font-size: 10px; }
+.hv-anim-edit { margin: -2px 0 8px; }
+.hv-anim-edit .hv-bar { margin-top: 6px; }
+.hv-code { font-family: Consolas, 'Courier New', monospace; direction: ltr; text-align: left; font-size: 11px; }
+.hv-scn-txt { width: 100%; resize: vertical; box-sizing: border-box; font: 600 12px Cairo, Tahoma, sans-serif; }
+.hv-drag-ghost {
+  position: fixed; z-index: 99999; pointer-events: none; padding: 6px 10px; border-radius: 9px;
+  background: rgba(9,7,13,.9); border: 1px solid #fbbf24; color: #fde68a; font: 800 12px Cairo, Tahoma, sans-serif;
+  box-shadow: 0 6px 18px rgba(0,0,0,.5);
+}
+
+/* =====================================================================
+   v112 — تصميم هوا فيديو: ثيم داكن بتدرجات، زجاج، ظلال، وراحة للعين
+   ===================================================================== */
+#hvStage, #videoP, #hvTL, .hv-pw {
+  --hv-bg: #0a0f1d;
+  --hv-panel: rgba(16, 22, 38, .78);
+  --hv-panel-2: rgba(22, 30, 50, .9);
+  --hv-line: rgba(148, 163, 184, .13);
+  --hv-line-2: rgba(148, 163, 184, .22);
+  --hv-teal: #2de2c4;
+  --hv-amber: #fbbf24;
+  --hv-txt: #e6ebf5;
+  --hv-mut: #8793ab;
+  --hv-red: #f87171;
+  --hv-shadow: 0 14px 34px rgba(0, 0, 0, .38);
+}
+
+/* المسرح نفسه */
+#hvStage .hv-view {
+  position: relative; overflow: hidden; border-radius: 16px;
+  background: radial-gradient(120% 90% at 50% 0%, #17223b 0%, #0a0f1d 65%);
+  box-shadow: inset 0 0 0 1px var(--hv-line), 0 18px 40px rgba(0, 0, 0, .35);
+}
+#hvStage #hvCv { display: block; width: 100%; height: 100%; }
+
+/* شرائط الأدوات العائمة فوق المسرح */
+#hvStage .hv-toolbar {
+  background: var(--hv-panel); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--hv-line); border-radius: 14px; padding: 6px;
+  box-shadow: var(--hv-shadow); gap: 6px;
+}
+#hvStage .hv-seg {
+  display: inline-flex; gap: 4px; padding: 3px; border-radius: 11px;
+  background: rgba(0, 0, 0, .22); border: 1px solid var(--hv-line);
+}
+#hvStage .hv-seg .hv-btn { border-color: transparent; background: transparent; box-shadow: none; }
+#hvStage .hv-seg .hv-btn:hover { background: rgba(255, 255, 255, .06); }
+#hvStage .hv-seg .hv-btn.on { background: rgba(45, 226, 196, .18); color: #dffff9; border-color: rgba(45, 226, 196, .5); }
+
+/* الأزرار: ناعمة، بتضيء بهدوء */
+.hv-btn {
+  font-family: Cairo, Tahoma, sans-serif; font-weight: 700; letter-spacing: .1px;
+  color: var(--hv-txt);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .075), rgba(255, 255, 255, .02));
+  border: 1px solid var(--hv-line-2); border-radius: 10px; padding: 8px 11px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+  transition: background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .08s ease, color .18s ease;
+}
+.hv-btn:hover { border-color: rgba(45, 226, 196, .42); background: linear-gradient(180deg, rgba(45, 226, 196, .14), rgba(45, 226, 196, .04)); }
+.hv-btn:active { transform: translateY(1px) scale(.98); }
+.hv-btn:focus-visible { outline: 2px solid var(--hv-teal); outline-offset: 2px; }
+.hv-btn.on {
+  background: linear-gradient(180deg, rgba(45, 226, 196, .3), rgba(45, 226, 196, .1));
+  border-color: rgba(45, 226, 196, .8); color: #e9fffb;
+  box-shadow: 0 0 0 3px rgba(45, 226, 196, .12), 0 0 18px rgba(45, 226, 196, .2);
+}
+.hv-btn.pri {
+  background: linear-gradient(135deg, #fbbf24, #f97316); color: #1b1200; border-color: transparent;
+  box-shadow: 0 8px 20px rgba(249, 115, 22, .28);
+}
+.hv-btn.pri:hover { background: linear-gradient(135deg, #fcd34d, #fb923c); }
+.hv-btn.danger { color: #fecaca; border-color: rgba(248, 113, 113, .45); }
+.hv-btn.danger:hover { background: rgba(248, 113, 113, .12); }
+.hv-btn.ghost { background: transparent; border-color: transparent; box-shadow: none; }
+
+/* زر التسجيل: نبضة حمرا وهو شغال */
+#hvRec.hv-rec { color: #fecaca; }
+#hvRec.live, .hv-rec.live {
+  background: linear-gradient(180deg, #ef4444, #b91c1c); color: #fff; border-color: transparent;
+  animation: hvRecPulse 1.3s ease-in-out infinite;
+}
+@keyframes hvRecPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, .55); }
+  50% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+}
+
+/* شريط التايم لاين */
+#hvTL {
+  background: linear-gradient(180deg, #121a2e 0%, #0b1120 100%);
+  border-top: 1px solid var(--hv-line-2); box-shadow: 0 -10px 30px rgba(0, 0, 0, .3);
+}
+#hvTL .hv-tl-bar {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding: 8px 10px; border-bottom: 1px solid var(--hv-line);
+  background: rgba(255, 255, 255, .02);
+}
+#hvTL .hv-time {
+  font-family: ui-monospace, Consolas, 'Courier New', monospace; font-weight: 800;
+  color: var(--hv-amber); direction: ltr; padding: 0 6px; font-variant-numeric: tabular-nums;
+}
+#hvTL .hv-input { background: rgba(0, 0, 0, .35); border-color: var(--hv-line-2); border-radius: 8px; }
+#hvTL .hv-input:focus { outline: none; border-color: var(--hv-teal); box-shadow: 0 0 0 3px rgba(45, 226, 196, .15); }
+#hvTL .hv-zoom input[type=range] { accent-color: var(--hv-teal); width: 110px; }
+#hvTL .hv-muted { color: var(--hv-mut); }
+#hvTL .hv-head-line {
+  background: linear-gradient(180deg, var(--hv-amber), rgba(251, 191, 36, .15));
+  box-shadow: 0 0 10px rgba(251, 191, 36, .6); width: 2px;
+}
+#hvTL .hv-tl-scroll { scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, .3) transparent; }
+
+/* مؤشرات وتنبيهات */
+.hv-hint {
+  background: var(--hv-panel-2); border: 1px solid var(--hv-line-2); border-radius: 999px;
+  padding: 7px 14px; color: #cbd5e1; box-shadow: var(--hv-shadow); backdrop-filter: blur(8px);
+  font-size: 12.5px;
+}
+.hv-pip {
+  border-radius: 12px; overflow: hidden; border: 1px solid var(--hv-line-2);
+  box-shadow: var(--hv-shadow); background: #05080f;
+}
+.hv-pip span {
+  background: rgba(0, 0, 0, .55); color: #cbd5e1; font-size: 11px; letter-spacing: .2px;
+}
+.hv-empty {
+  background: radial-gradient(circle at 50% 40%, rgba(45, 226, 196, .08), transparent 60%);
+}
+.hv-empty b {
+  background: linear-gradient(90deg, #fde68a, #2de2c4); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* الدوك الجانبي: كروت أنعم وتقسيم واضح */
+#videoP .hv-title {
+  background: linear-gradient(90deg, #fde68a, #2de2c4); -webkit-background-clip: text; background-clip: text;
+  color: transparent; font-size: 16px; letter-spacing: .2px;
+}
+#videoP .hv-proj, #videoP .hv-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .015));
+  border: 1px solid var(--hv-line); border-radius: 12px; transition: border-color .15s, transform .15s, box-shadow .15s;
+}
+#videoP .hv-proj:hover, #videoP .hv-card:hover {
+  border-color: rgba(45, 226, 196, .4); transform: translateY(-1px); box-shadow: 0 8px 18px rgba(0, 0, 0, .25);
+}
+#videoP .hv-cat { color: #a5b4fc; letter-spacing: .2px; }
+#videoP .hv-subtabs .hv-btn.on { background: linear-gradient(180deg, rgba(251, 191, 36, .25), rgba(251, 191, 36, .08)); }
+
+/* ================= نافذة التشغيل ================= */
+#hvStage .hv-view { isolation: isolate; }
+.hv-pw {
+  position: absolute; top: 74px; left: 22px; z-index: 60;
+  width: min(460px, 62%); min-width: 280px; min-height: 260px;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: rgba(9, 13, 24, .94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(45, 226, 196, .3); border-radius: 16px;
+  box-shadow: 0 26px 60px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .04);
+  resize: both; font-family: Cairo, Tahoma, sans-serif; color: var(--hv-txt);
+}
+.hv-pw[hidden] { display: none !important; }
+.hv-pw-head {
+  display: flex; align-items: center; gap: 8px; padding: 9px 10px 9px 14px;
+  background: linear-gradient(90deg, rgba(45, 226, 196, .16), rgba(251, 191, 36, .07));
+  border-bottom: 1px solid var(--hv-line); cursor: grab; user-select: none; touch-action: none;
+}
+.hv-pw-head:active { cursor: grabbing; }
+.hv-pw-ttl { font-weight: 800; font-size: 13px; flex: 1; }
+.hv-pw-cam { font-size: 11px; color: var(--hv-mut); }
+.hv-pw-x {
+  width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--hv-line-2);
+  background: rgba(255, 255, 255, .05); color: var(--hv-txt); cursor: pointer; font-size: 12px;
+}
+.hv-pw-x:hover { background: rgba(248, 113, 113, .18); border-color: rgba(248, 113, 113, .5); color: #fecaca; }
+.hv-pw-screen {
+  position: relative; flex: 1 1 auto; min-height: 0; background: #04070d;
+  display: flex; align-items: center; justify-content: center;
+}
+.hv-pw-screen canvas { display: block; width: 100%; height: auto; }
+.hv-pw-badge {
+  position: absolute; top: 10px; right: 10px; padding: 4px 9px; border-radius: 999px;
+  font: 800 11px ui-monospace, Consolas, monospace; color: #cbd5e1;
+  background: rgba(0, 0, 0, .55); border: 1px solid rgba(255, 255, 255, .12);
+}
+.hv-pw-badge.rec { color: #fecaca; border-color: rgba(248, 113, 113, .6); }
+.hv-pw-badge.play { color: #9ff5e7; border-color: rgba(45, 226, 196, .6); }
+.hv-pw-bar { display: flex; align-items: center; gap: 6px; padding: 9px 10px 4px; }
+.hv-pw-time {
+  margin-inline-start: auto; font: 800 13px ui-monospace, Consolas, monospace;
+  color: var(--hv-amber); direction: ltr; font-variant-numeric: tabular-nums;
+}
+.hv-pw-bar .hv-btn.on { min-width: 36px; }
+.hv-pw-track { padding: 6px 12px 12px; }
+.hv-pw-track input[type=range] { width: 100%; accent-color: var(--hv-teal); cursor: pointer; }
+
+/* تنعيم الـ scrollbar داخل اللوحة */
+#videoP ::-webkit-scrollbar, #hvTL ::-webkit-scrollbar { width: 8px; height: 8px; }
+#videoP ::-webkit-scrollbar-thumb, #hvTL ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, .25); border-radius: 8px; }
+
+/* موبايل: الصفحة بتضيق */
+@media (max-width: 720px) {
+  .hv-pw { width: calc(100% - 20px); left: 10px; top: 60px; }
+  #hvTL .hv-tl-bar { gap: 4px; }
+  #hvTL .hv-btn { padding: 7px 8px; }
+}
+
+/* v123: صف الحركة — أزرار 🔁 ⚙ 🗑 لازم تفضل ظاهرة جوه عمود الاسم */
+.hv-row.sub .hv-rl:has(.hv-x) { padding-inline-start: 8px; gap: 3px; }
+.hv-rl > b { min-width: 0; }
+.hv-rl .hv-x { flex: 0 0 auto; min-width: 22px; text-align: center; }
+
+/* ===== v126: Hawa Editor — الشريط الرئيسي بس (وضع البناء + Hawa Editor) ===== */
+/* v132: وضع Hawa Editor = زرار واحد فوق يمين «وضع البناء» بس */
+#hvTopBar { display: none !important; }
+body.hv-on #hvTopBar { display: flex !important; gap: 8px; align-items: center; }
+body.hv-on #bar > :not(#hvTopBar) { display: none !important; }
+/* شارة حالة الكي فريم: أخضر = مفعّل، أحمر = ملغي */
+.hv-kstate { font: 800 12px Cairo, Tahoma, sans-serif; padding: 5px 10px; border-radius: 9px; white-space: nowrap; border: 1px solid; }
+.hv-kstate.auto { color: #bbf7d0; background: rgba(34,197,94,.16); border-color: rgba(34,197,94,.55); }
+.hv-kstate.man { color: #fecaca; background: rgba(239,68,68,.16); border-color: rgba(239,68,68,.55); }
+body.hv-on #dock > :not(#videoP) { display: none !important; }
+/* شريط أدوات المسرح (نقل/تدوير/حجم…) — ID منفصل عشان ما يتأثرش بشريط الأعلى */
+body.hv-on #hvStageTools { display: flex; gap: 8px; align-items: center; }
+.hv-top-btn {
+  padding: 6px 14px; border-radius: 10px; cursor: pointer;
+  border: 1px solid rgba(45,226,196,.3); background: rgba(45,226,196,.08);
+  color: #dffff9; font: 700 13px Cairo, Tahoma, sans-serif;
+}
+.hv-top-btn.on { background: rgba(45,226,196,.22); border-color: rgba(45,226,196,.6); }
+
+/* ===== HUD فوق المشهد ===== */
+.hv-hud { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
+.hv-hud-el { position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+.hv-hud-text { font: 800 clamp(14px, 2.2vw, 28px) Cairo, "Segoe UI Emoji", "Apple Color Emoji", Tahoma, sans-serif; text-shadow: 0 2px 8px rgba(0,0,0,.6); white-space: pre-wrap; word-break: break-word; max-width: 100%; max-height: 100%; overflow: hidden; }
+.hv-hud-free { flex-direction: column; gap: 4px; }
+.hv-hud-free .hv-hud-text { width: 100%; text-align: center; }
+.hv-hud-free .hv-hud-img { max-width: 100%; max-height: 100%; }
+.hv-hud-bar { width: 100%; height: 100%; border: 2px solid; border-radius: 999px; background: rgba(0,0,0,.45); overflow: hidden; }
+.hv-hud-bar i { display: block; height: 100%; width: 0; border-radius: 999px; }
+.hv-hud-img { width: 100%; height: 100%; object-fit: contain; }
+
+/* ===== v127: تشغيل المشهد = شاشة كاملة + زر رجوع فوق ===== */
+.hv-pw.hv-pw-full {
+  position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+  width: 100% !important; height: 100% !important; min-width: 0 !important; min-height: 0 !important;
+  border-radius: 0 !important; border: 0 !important; resize: none; z-index: 10000;
+}
+.hv-pw.hv-pw-full .hv-pw-screen { flex: 1 1 auto; min-height: 0; }
+.hv-pw.hv-pw-full .hv-pw-screen canvas { width: 100% !important; height: 100% !important; }
+.hv-pw-back { font-weight: 800; margin-inline-end: 6px; }
+.hv-pw-full .hv-pw-head { cursor: default; }
+
+/* HUD في مربع الكاميرا ونافذة التشغيل: مقاسات أصغر */
+.hv-hud.mini .hv-hud-text { font-size: 11px; }
+.hv-hud.mini .hv-hud-bar { border-width: 1px; }
+.hv-hud.mid .hv-hud-text { font-size: 16px; }
+.hv-hud.mid .hv-hud-bar { border-width: 1px; }
+
+/* ===== v128 ===== */
+.hv-key.auto { background: #22c55e !important; }
+.hv-key.man { background: #ef4444 !important; }
+.hv-att.on { background: rgba(103, 232, 249, .22); color: #67e8f9; border-color: rgba(103, 232, 249, .5); }
+body.hv-on #bar { height: 46px !important; min-height: 0 !important; padding: 0 10px !important; }
+
+/* ===== v129: عام / خاص + قائمة المشهد (حذف / انتقال) ===== */
+.hv-scn-menu { display: flex; gap: 6px; padding: 4px 8px 8px 30px; }
+.hv-scn-menu .hv-btn { flex: 1; }
+#hvMode { display: none !important; }
+
+/* ===== v130: Hawa Editor يملا الشاشة كلها ===== */
+body.hv-on:not(.is-mobile) #app {
+  grid-template-rows: 46px minmax(0, 1fr) !important;
+  grid-template-columns: minmax(0, var(--dock-w, 330px)) minmax(0, 1fr) !important;
+  grid-template-areas: "bar bar" "dock vp" !important;
+}
+body.hv-on #rail, body.hv-on #side { display: none !important; }
+body.hv-on #app { gap: 8px; padding: 8px; }
+
+/* v133: شريط الحركة جوه صف الطبقة الزمنية (مش صف خارجي) */
+.hv-layer { display: flex; align-items: center; gap: 4px; }
+.hv-layer .hv-lname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hv-layer .hv-lbtns { flex: 0 0 auto; display: inline-flex; gap: 2px; }
+.hv-layer .hv-x { height: 18px; min-width: 18px; padding: 0 3px; font-size: 10px; line-height: 16px; border: 0; border-radius: 4px; background: rgba(0,0,0,.35); color: #fff7ed; cursor: pointer; }
+.hv-layer .hv-x.on { background: rgba(251,191,36,.45); }
+.hv-layer.sel { outline: 2px solid #fff; outline-offset: 1px; background: rgba(251,146,60,.6); }
+#hvRows .hv-drop-target,
+#hvRows .hv-layer.hv-drop-target,
+#hvRows .hv-rt.hv-drop-target {
+  outline: 2px solid #2de2c4 !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgba(45, 226, 196, .35), inset 0 0 12px rgba(45, 226, 196, .15) !important;
+  background-color: rgba(45, 226, 196, .12) !important;
+}
+.hv-layer .hv-gear { flex: 0 0 auto; }
+.hv-layer .hv-gear.on { background: rgba(251,191,36,.6); color: #111; }
+
+/* ===== v137: نافذة البارامترات (⚙) + key و النقط الحمرا + زرار key frame ===== */
+.hv-pw-win { position: fixed; z-index: 9500; width: 340px; max-width: calc(100vw - 16px); max-height: min(70vh, 520px); display: flex; flex-direction: column; background: #0f172a; color: #e2e8f0; border: 1px solid rgba(251,191,36,.45); border-radius: 14px; box-shadow: 0 18px 50px rgba(0,0,0,.55); font: 600 12px/1.4 Cairo, Tahoma, sans-serif; direction: rtl; overflow: hidden; animation: hvPwIn .16s ease-out; }
+.hv-pw-win[hidden] { display: none; }
+/* نافذة اختيار أبناء الأب المؤقت — فوق كل الطبقات (اختبار / دوك / تايم لاين) */
+#hvTPW.hv-pw-win { z-index: 100000 !important; max-height: min(70vh, 560px); }
+@keyframes hvPwIn { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+.hv-pw-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: linear-gradient(180deg, rgba(251,191,36,.18), rgba(251,191,36,.04)); border-bottom: 1px solid rgba(255,255,255,.08); }
+.hv-pw-ico { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: rgba(251,191,36,.25); color: #fde68a; font-size: 15px; flex: 0 0 auto; }
+.hv-pw-ttl { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.hv-pw-ttl b { font-size: 13px; color: #fff7ed; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hv-pw-ttl small { color: #94a3b8; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hv-pw-x { width: 26px; height: 26px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); color: #fecaca; cursor: pointer; font: 700 13px/1 Cairo, sans-serif; flex: 0 0 auto; }
+.hv-pw-x:hover { background: rgba(239,68,68,.25); }
+.hv-pw-body { padding: 12px; overflow: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hv-pw-body .hv-pf { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hv-pw-body .hv-pf:has(select[data-lpart]) { grid-column: 1 / -1; }
+.hv-pw-body .hv-pf span { color: #cbd5e1; font-size: 11px; }
+.hv-pw-body .hv-input { width: 100%; box-sizing: border-box; background: #020617; color: #f1f5f9; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 5px 8px; font: 600 12px Cairo, sans-serif; }
+.hv-pw-body input[type=color] { height: 30px; width: 100%; padding: 2px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); background: #020617; }
+.hv-pw-empty { color: #94a3b8; grid-column: 1 / -1; text-align: center; padding: 10px; }
+.hv-pw-foot { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-top: 1px solid rgba(255,255,255,.08); }
+.hv-pw-foot .pri { margin-inline-start: auto; background: #fbbf24; color: #111; border-color: #fbbf24; }
+
+/* الكي (key) = pill مكتوب عليه key، والتغيير = نقطة حمرا صغيرة */
+.hv-key.man { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; transform: none; border: 1px solid #0a1020; }
+.hv-key.pill { width: auto; height: 15px; margin: -7.5px 0 0 -3px; padding: 0 5px; transform: none; border-radius: 5px; background: #2de2c4; color: #0a1020; font: 800 9px/11px Cairo, Tahoma, sans-serif; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; border: 1px solid #0a1020; }
+.hv-key.pill.cam { background: #fb923c; }
+.hv-key.pill.sel { background: #fde68a; }
+.hv-key.pill .hv-kdot { width: 6px; height: 6px; border-radius: 50%; background: #ef4444; border: 1px solid #fff; display: inline-block; }
+.hv-key.pill:hover, .hv-key.man:hover { transform: none; }
+.hv-keyadd { color: #5eead4 !important; border-color: rgba(45,226,196,.55) !important; font-weight: 800; }
+
+/* ===== v138: الكي = معين، النقطة الحمرا جواه، وأدوات البارامترات (اختيار / تفعيل / ملف) ===== */
+.hv-key.kf { width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; background: #2de2c4; border: 2px solid #0a1020; border-radius: 2px; }
+.hv-key.kf.cam { background: #fb923c; }
+.hv-key.kf.sel { background: #fde68a; }
+.hv-key.kf .hv-kdot { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: #ef4444; border: 1px solid #fff; box-sizing: border-box; }
+.hv-seg { display: flex; flex-wrap: wrap; gap: 5px; }
+.hv-segb { flex: 1 1 auto; min-width: 0; padding: 5px 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,.14); background: #020617; color: #cbd5e1; font: 700 11px Cairo, sans-serif; cursor: pointer; }
+.hv-segb:hover { border-color: rgba(251,191,36,.5); }
+.hv-segb.on { background: rgba(251,191,36,.22); border-color: #fbbf24; color: #fff7ed; }
+.hv-file { display: flex; flex-direction: column; gap: 6px; }
+.hv-fprev { width: 100%; max-height: 110px; object-fit: contain; border-radius: 8px; background: #020617; border: 1px solid rgba(255,255,255,.1); }
+.hv-fempty { color: #64748b; font-size: 11px; }
+.hv-frow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.hv-frow small { color: #94a3b8; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hv-upl { cursor: pointer; background: rgba(45,226,196,.15) !important; color: #5eead4 !important; border-color: rgba(45,226,196,.5) !important; }
+.hv-pw-body .hv-pf.wide { grid-column: 1 / -1; }
+.hv-pw-body .hv-pf input[type=color] { cursor: pointer; }
+
+/* =====================================================================
+   v140: أحجام قابلة للسحب + قائمة المشهد بمجموعات + مكان «ما تراه الكاميرا»
+   ===================================================================== */
+
+/* مقبض عرض القائمة اليسار: عمود وسط في شبكة الصفحة (Hawa Editor بس) */
+body.hv-on:not(.is-mobile) #app {
+  grid-template-columns: minmax(0, var(--hv-dock-w, 330px)) 10px minmax(0, 1fr) !important;
+  grid-template-areas: "bar bar bar" "dock split vp" !important;
+  column-gap: 0 !important;
+}
+#hvDockGrip { display: none; }
+body.hv-on:not(.is-mobile) #hvDockGrip {
+  display: flex; grid-area: split; align-items: center; justify-content: center;
+  cursor: ew-resize; touch-action: none; user-select: none; min-width: 0;
+}
+#hvDockGrip i, .hv-tl-grip i {
+  display: block; border-radius: 99px; background: rgba(255, 255, 255, .16); transition: background .15s;
+}
+#hvDockGrip i { width: 3px; height: 56px; }
+#hvDockGrip:hover i, body.hv-resizing-x #hvDockGrip i { background: #2de2c4; }
+
+/* مقبض ارتفاع نافذة الزمن والطبقات (فوق الشريط خالص) */
+.hv-tl-grip {
+  flex: 0 0 10px; height: 10px; display: flex; align-items: center; justify-content: center;
+  cursor: ns-resize; touch-action: none; user-select: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .05), transparent);
+}
+.hv-tl-grip i { width: 52px; height: 3px; }
+.hv-tl-grip:hover i, body.hv-resizing-y .hv-tl-grip i { background: #2de2c4; }
+
+/* أثناء السحب: المؤشر ثابت على كل الصفحة */
+body.hv-resizing-x, body.hv-resizing-x * { cursor: ew-resize !important; user-select: none !important; }
+body.hv-resizing-y, body.hv-resizing-y * { cursor: ns-resize !important; user-select: none !important; }
+body.hv-scn-dragging, body.hv-scn-dragging * { cursor: grabbing !important; user-select: none !important; }
+
+/* «ما تراه الكاميرا»: بيتسحب لأي مكان في المسرح */
+/* position بتفضل absolute من القاعدة الأساسية — لو بقت relative المستطيل بيتزحزح من مكانه في التدفق وبيختفي لما تسحبه */
+.hv-pip {
+  cursor: move; touch-action: none; user-select: none;
+  z-index: 35; pointer-events: auto;
+}
+.hv-pip { pointer-events: auto !important; touch-action: none; }
+.hv-pip canvas, .hv-pip span { pointer-events: none; }
+.hv-pip .hv-pip-hide { pointer-events: auto; }
+.hv-pip.dragging { cursor: grabbing; box-shadow: 0 14px 40px rgba(0, 0, 0, .65); z-index: 60 !important; }
+.hv-pip.dragging canvas { pointer-events: none; }
+#hvPipFx { pointer-events: none !important; }
+.hv-pip-hide {
+  position: absolute; top: 4px; left: 4px; z-index: 3;
+  width: 22px; height: 22px; border-radius: 6px; border: 0;
+  background: rgba(0,0,0,.55); color: #fff; font-size: 14px; line-height: 22px;
+  cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center;
+}
+.hv-pip-hide:hover { background: rgba(45, 226, 196, .85); color: #0b1220; }
+.hv-pip.hv-pip-collapsed {
+  width: 32px !important; height: 32px !important; min-width: 32px; overflow: visible;
+  padding: 0; border-radius: 8px; z-index: 40;
+  background: rgba(12, 10, 20, .92); border: 1px solid rgba(45, 226, 196, .45);
+}
+.hv-pip.hv-pip-collapsed canvas,
+.hv-pip.hv-pip-collapsed span { display: none !important; }
+.hv-pip.hv-pip-collapsed .hv-pip-hide {
+  position: static; width: 100%; height: 100%; border-radius: 8px;
+  background: rgba(45, 226, 196, .25); font-size: 16px; font-weight: 700;
+}
+.hv-pip-tab {
+  position: absolute; top: 58px; right: 12px; z-index: 41;
+  height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(45, 226, 196, .5);
+  background: rgba(12, 10, 20, .92); color: #e8fff9; font-size: 13px; cursor: pointer;
+}
+.hv-pip-tab:hover { background: rgba(45, 226, 196, .25); }
+
+/* قائمة المشهد: عمود طويل على اليمين (بياخد المساحة الفاضية) */
+.hv-scenes {
+  top: 58px; right: 10px; bottom: 10px; left: auto; width: 262px; max-height: none;
+  display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden;
+  scrollbar-width: thin; scrollbar-color: #3d3454 transparent;
+}
+.hv-hint { right: 290px; }
+.hv-scn-h {
+  position: sticky; top: 0; z-index: 2; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 6px 4px 8px; margin: -6px -6px 4px; padding-inline: 8px;
+  background: rgba(9, 7, 13, .96); border-bottom: 1px solid rgba(255, 255, 255, .06);
+}
+.hv-scn-acts { display: inline-flex; gap: 4px; margin-inline-start: auto; }
+.hv-scn-acts button {
+  font: 800 10px/1 Cairo, Tahoma, sans-serif; padding: 5px 7px; border-radius: 7px; cursor: pointer;
+  border: 1px solid rgba(251, 191, 36, .45); background: rgba(251, 191, 36, .1); color: #fde68a; white-space: nowrap;
+}
+.hv-scn-acts button:hover { background: rgba(251, 191, 36, .22); }
+.hv-scn { box-sizing: border-box; width: 100%; }
+
+/* صف المجموعة: نفس شكل مجموعات البناء (شريط ذهبي على الشمال) */
+.hv-scn-grp {
+  display: flex; align-items: center; gap: 6px; box-sizing: border-box; width: 100%;
+  padding: 5px 6px; margin-bottom: 3px; border-radius: 8px; cursor: pointer; user-select: none;
+  font: 800 11.5px Cairo, Tahoma, sans-serif; color: #ffe2a6;
+  border: 1px solid rgba(251, 191, 36, .18);
+  border-inline-start: 3px solid #fbbf24;
+  background: linear-gradient(90deg, rgba(251, 191, 36, .14), rgba(251, 191, 36, .03));
+}
+.hv-scn-grp:hover { border-color: rgba(251, 191, 36, .4); }
+.hv-scn-grp.on { background: linear-gradient(90deg, rgba(251, 191, 36, .34), rgba(251, 191, 36, .07)); color: #fff; }
+.hv-scn-grp.part { box-shadow: inset 0 0 0 1px rgba(251, 191, 36, .4); }
+.hv-scn-grp.edit { cursor: default; }
+.hv-scn-grp b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hv-scn-arrow { flex: 0 0 14px; width: 14px; text-align: center; color: #fbbf24; font-size: 12px; }
+.hv-scn-gico { flex: 0 0 auto; font-size: 12px; }
+.hv-scn-cnt {
+  flex: 0 0 auto; font-style: normal; font-size: 10px; padding: 0 6px; border-radius: 9px;
+  background: #2a2238; color: #c4b5fd; line-height: 16px;
+}
+.hv-scn-gin { flex: 1; min-width: 0; width: auto; padding: 3px 6px; font-size: 12px; }
+.hv-scn-kids {
+  margin-inline-start: 9px; padding-inline-start: 8px; margin-bottom: 4px;
+  border-inline-start: 1px dashed rgba(251, 191, 36, .32);
+}
+.hv-scn-empty { font-size: 10.5px; color: #8b8497; padding: 3px 6px 6px; }
+.hv-scn-gmenu { padding-inline-start: 8px; }
+.hv-scn-gmenu .hv-btn { flex: 1; padding: 6px 4px; font-size: 11px; }
+.hv-scn-menu { flex-wrap: wrap; }
+.hv-scn-menu .hv-btn { font-size: 11px; padding: 6px 6px; }
+
+/* الهدف اللي السحب واقف عليه */
+.hv-drop-in {
+  background: rgba(45, 226, 196, .2) !important;
+  box-shadow: inset 0 0 0 1px #2de2c4 !important;
+  border-color: #2de2c4 !important;
+}
+.hv-scn-rootdrop {
+  margin-top: 8px; padding: 8px 6px; border-radius: 8px; text-align: center; box-sizing: border-box;
+  border: 1px dashed rgba(255, 255, 255, .16); color: #8b8497; font: 700 10.5px/1.4 Cairo, Tahoma, sans-serif;
+}
+.hv-scn-rootdrop.hv-drop-in { color: #9ff5e7; }
+.hv-drag-ghost { white-space: nowrap; }
+/* القائمة اليسار تملا العمود بتاعها (عرضها بيتحدد بالمقبض) — ومن غير أنيميشن عشان السحب يبقى لحظي */
+body.hv-on:not(.is-mobile) #dock { width: auto !important; min-width: 0 !important; justify-self: stretch !important; }
+body.hv-on:not(.is-mobile) #app, body.hv-on:not(.is-mobile) #dock { transition: none !important; }
+
+/* ===== v141: خاص محدد (مربعات العلامات) + ترتيب الصفوف بالسحب ===== */
+.hv-chk {
+  flex: 0 0 14px; width: 14px; height: 14px; box-sizing: border-box; border: 1.5px solid #64748b; border-radius: 4px;
+  display: inline-flex; align-items: center; justify-content: center; background: #0a1020; cursor: pointer;
+}
+.hv-chk:hover { border-color: #2de2c4; }
+.hv-chk.on { background: #2de2c4; border-color: #2de2c4; }
+.hv-chk.on::after { content: '✓'; color: #0a1020; font: 900 10px/1 Cairo, Tahoma, sans-serif; }
+.hv-chk.part { border-color: #2de2c4; }
+.hv-chk.part::after { content: ''; width: 6px; height: 2px; border-radius: 2px; background: #2de2c4; }
+.hv-scn .hv-chk { margin-inline-end: 2px; }
+.hv-scn-grp .hv-chk { margin-inline-end: 2px; }
+.hv-drop-before { box-shadow: inset 0 3px 0 #2de2c4 !important; }
+.hv-drop-after { box-shadow: inset 0 -3px 0 #2de2c4 !important; }
+.hv-scn-note { font: 600 10px/1.45 Cairo, Tahoma, sans-serif; color: #8b8497; padding: 0 4px 6px; }
+.hv-scn-h { z-index: 3; }
+
+/* ===== v142: لون لكل كائن في الشريط الزمني (والطبقات بنفس اللون بس أخف) ===== */
+#hvRows .hv-row[data-hue] > .hv-rl {
+  background: hsl(var(--h) 50% 19%) !important;
+  box-shadow: inset 3px 0 0 hsl(var(--h) 85% 62%);
+}
+#hvRows .hv-row[data-hue] > .hv-rl b { color: hsl(var(--h) 95% 90%); }
+#hvRows .hv-row[data-hue] > .hv-rt { background-color: hsl(var(--h) 42% 13%) !important; }
+#hvRows .hv-row.sub[data-hue] > .hv-rl { background: hsl(var(--h) 38% 14%) !important; box-shadow: inset 2px 0 0 hsl(var(--h) 70% 55% / .6); }
+#hvRows .hv-row.sub[data-hue] > .hv-rt { background-color: hsl(var(--h) 34% 10%) !important; }
+#hvRows .hv-row[data-hue].sel > .hv-rl { background: hsl(var(--h) 60% 30%) !important; }
+#hvRows .hv-row[data-hue].sel > .hv-rt { background-color: hsl(var(--h) 50% 20%) !important; }
+/* الطبقات: نفس درجة اللون بس أخف (في الـ style inline)، وخفيفة الشكل */
+#hvRows .hv-layer { border-radius: 7px; box-shadow: none; }
+#hvRows .hv-layer.bad { background: rgba(248,113,113,.25) !important; }
+
+/* زرار إلغاء التحديد */
+#hvDeselect { color: #fca5a5 !important; }
+
+/* ===== v143: نقط الحركة على الشريط (تسجيل حمرا / كي فريم ماسة) + زرار التحويل ===== */
+.hv-akey {
+  position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; box-sizing: border-box;
+  border-radius: 50%; background: #f87171; cursor: ew-resize; z-index: 4;
+  box-shadow: 0 0 0 2px rgba(10, 16, 32, .85), 0 0 8px rgba(248, 113, 113, .7);
+}
+.hv-akey.kf {
+  width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 2px; transform: rotate(45deg);
+  background: #fde047; box-shadow: 0 0 0 2px rgba(10, 16, 32, .85), 0 0 8px rgba(253, 224, 71, .6);
+}
+.hv-akey:hover { filter: brightness(1.35); }
+#hvBake:disabled { opacity: .45; cursor: default; }
+/* الصفر على الشريط: الخط الأصفر (الوقت صفر) مايغطيش الرقم، والأزرار بتبدأ بعيد عنه */
+.hv-ruler em:first-of-type { left: 8px !important; transform: none !important; }
+#hvRows .hv-rt.hv-chips { padding-inline-start: 16px; box-sizing: border-box; }
+
+/* ===== v144: زرار تصدير المشهد + قائمة الاختيارين (فيديو / بارمتري) ===== */
+.hv-exp-wrap { position: relative; display: inline-flex; }
+.hv-exp-menu {
+  position: absolute; top: calc(100% + 8px); inset-inline-start: 0; z-index: 40;
+  display: flex; flex-direction: column; gap: 6px; min-width: 220px; padding: 8px;
+  border-radius: 12px; background: #0d1020; border: 1px solid rgba(45, 226, 196, .35);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .6);
+}
+.hv-exp-menu[hidden], #hvExport + [hidden] { display: none !important; }
+.hv-exp-menu .hv-btn { text-align: start; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.hv-exp-menu small { font-size: 10px; opacity: .72; font-weight: 500; }
+
+/* ===== v145: أسهم إخفاء القوائم + زوايا الكاميرا ===== */
+/* سهم قائمة المشهد: فوق شمال القائمة (وبيفضل فوق يمين لما تتخفي) */
+.hv-pane-arrow {
+  position: absolute; top: 58px; right: 278px; z-index: 6; width: 26px; height: 34px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer;
+  border-radius: 9px; border: 1px solid rgba(45, 226, 196, .45); background: rgba(9, 7, 13, .92);
+  color: #9ff5e7; font: 900 18px/1 Cairo, Tahoma, sans-serif;
+  transition: right .25s ease, background .15s ease;
+}
+.hv-pane-arrow:hover { background: rgba(45, 226, 196, .18); }
+/* collapsed يتحكم فيه .hv-arrow-stack.far-right */
+/* قائمة المشهد بتنزلق لبرّه وتختفي */
+.hv-scenes { transition: transform .25s ease, opacity .25s ease; }
+.hv-scenes.hv-scn-collapsed { transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none; }
+/* سهم القائمة اليسار (بيتحرك مع حدود القائمة) */
+.hv-dock-arrow {
+  position: fixed; z-index: 60; width: 26px; height: 34px; box-sizing: border-box; top: 70px; left: 300px;
+  display: none; align-items: center; justify-content: center; padding: 0; cursor: pointer;
+  border-radius: 9px; border: 1px solid rgba(45, 226, 196, .45); background: rgba(9, 7, 13, .92);
+  color: #9ff5e7; font: 900 18px/1 Cairo, Tahoma, sans-serif;
+  transition: left .25s ease, background .15s ease;
+}
+.hv-dock-arrow:hover { background: rgba(45, 226, 196, .18); }
+body.hv-on:not(.is-mobile) .hv-dock-arrow { display: flex; }
+/* الأنيميشن بتاع الإخفاء: بس وقت الضغط على السهم (السحب بيفضل لحظي) */
+body.hv-anim:not(.is-mobile) #app,
+body.hv-anim:not(.is-mobile) #dock { transition: grid-template-columns .25s ease, transform .25s ease, opacity .25s ease !important; }
+body.hv-on:not(.is-mobile).hv-dock-collapsed #app { grid-template-columns: 0px 0px minmax(0, 1fr) !important; }
+body.hv-on:not(.is-mobile).hv-dock-collapsed #dock { transform: translateX(-110%); opacity: 0; }
+body.hv-on:not(.is-mobile).hv-dock-off #dock,
+body.hv-on:not(.is-mobile).hv-dock-off #hvDockGrip { display: none !important; }
+
+/* ترس عرض بارامترات الملف (للمشاهدة فقط) */
+.hv-pgear { min-width: 26px; color: #fbbf24; }
+.sobj-card > .hv-pgear { position: absolute; top: 6px; right: 6px; padding: 0 5px; height: 20px; line-height: 16px; border: 0; border-radius: 6px; background: rgba(0,0,0,.4); cursor: pointer; }
+.hv-pv-row b { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.hv-pv-row small { color: #94a3b8; font-weight: 600; }
+.hv-pv-key { font-family: Consolas, 'Courier New', monospace; direction: ltr; opacity: .7; }
+.hv-pv-sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(255,255,255,.4); }
+.hv-pv-opt { padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,.08); }
+.hv-pv-opt.on { background: rgba(251,191,36,.4); color: #111; }
+.hv-pv-note { color: #94a3b8; flex: 1; }
+
+/* مكونات الكائن (أب / أبناء) */
+.hv-scn.has-comps { position: relative; }
+.hv-scn .hv-scn-arrow { cursor: pointer; opacity: .85; margin-inline-end: 2px; }
+.hv-scn-comps { margin: 0 0 4px 18px; display: flex; flex-direction: column; gap: 2px; }
+.hv-scn-comp { font-size: 12px !important; opacity: .92; background: rgba(45, 226, 196, .06) !important; }
+.hv-scn-comp.on { background: rgba(45, 226, 196, .22) !important; }
+.hv-scn-comp-indent { opacity: .5; margin-inline-end: 4px; }
+.hv-comp-undo { padding: 0 6px !important; min-width: 22px; height: 20px; font-size: 12px; margin-inline-start: 4px; }
+.hv-comp-row .hv-rl b { font-size: 12px; }
+.hv-comp-row { opacity: .95; }
+
+/* حواف تمديد/تقصير شريط الحركة */
+.hv-layer { position: relative; }
+.hv-layer-h {
+  position: absolute; top: 0; bottom: 0; width: 8px; z-index: 3;
+  background: rgba(45, 226, 196, .55); cursor: ew-resize; border-radius: 4px;
+  opacity: 0; transition: opacity .12s;
+}
+.hv-layer:hover .hv-layer-h, .hv-layer.sel .hv-layer-h { opacity: 1; }
+.hv-layer-h.l { left: 0; }
+.hv-layer-h.r { right: 0; }
+.hv-layer-stretch { box-shadow: inset 0 0 0 1px rgba(251, 191, 36, .55); }
+.hv-layer-stretch .hv-lname { color: #fde68a; }
+
+/* نافذة تفعيل المكونات */
+.hv-compact {
+  position: fixed; inset: 0; z-index: 12000;
+  background: rgba(0,0,0,.55);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+}
+.hv-compact[hidden] { display: none !important; }
+.hv-compact-card {
+  width: min(560px, 96vw); max-height: 90vh; overflow: auto;
+  background: #12101c; border: 1px solid rgba(45,226,196,.45);
+  border-radius: 14px; padding: 14px 16px; box-shadow: 0 20px 60px rgba(0,0,0,.55);
+  color: #e8e6f0;
+}
+.hv-compact-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.hv-compact-ta {
+  width: 100%; min-height: 220px; font-family: Consolas, 'Courier New', monospace;
+  direction: ltr; text-align: left; font-size: 12.5px; line-height: 1.45;
+  margin: 8px 0 12px;
+}
+.hv-compact-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.hv-pbtns { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+.sobj-card .hv-pbtns .hv-btn { font-size: 11px; padding: 2px 8px; }
+
+
+/* v171: مستطيل الكاميرا ما يختفيش */
+#hvPipBox.hv-pip {
+  display: block !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  min-width: 120px;
+  min-height: 68px;
+}
+#hvPipBox.hv-pip.hv-pip-collapsed {
+  width: 36px !important;
+  min-width: 36px;
+  overflow: hidden;
+}
+#hvPipBox.hv-pip.hv-pip-collapsed canvas {
+  opacity: 0;
+}
+
+
+/* v174: HUD الوسائط داخل عدسة الكاميرا فقط */
+#hvPipBox { position: absolute; overflow: hidden; }
+#hvPipBox .hv-hud {
+  position: absolute; inset: 0; z-index: 8; pointer-events: none;
+  border-radius: inherit; overflow: hidden;
+}
+#hvPipBox .hv-hud-el { pointer-events: none; }
+#hvPipBox .hv-hud-img, #hvPipBox .hv-hud video {
+  max-width: 100%; max-height: 100%; object-fit: contain; background: rgba(0,0,0,.35);
+}
+/* ما يظهرش HUD فوق قائمة المشهد */
+#hvScn .hv-hud, .hv-scn-h .hv-hud { display: none !important; }
+
+
+/* v175-pip-fix: إحداثيات مستطيل الكاميرا ثابتة داخل .hv-view */
+#hvStage .hv-view {
+  position: relative !important;
+  overflow: hidden !important;
+}
+#hvPipBox.hv-pip,
+#hvStage .hv-view > .hv-pip {
+  position: absolute !important;
+  left: 12px;
+  top: 58px;
+  right: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+  transform: none !important;
+  width: 280px;
+  max-width: min(280px, calc(100% - 24px));
+  z-index: 35;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+#hvPipBox.hv-pip.dragging {
+  z-index: 80 !important;
+  transition: none !important;
+}
+#hvPipBox.hv-pip.hv-pip-collapsed {
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+}
+/* قائمة المشهد تحت المستطيل أثناء السحب */
+#hvStage .hv-scenes { z-index: 20; }
+#hvStage .hv-view > .hv-pip { z-index: 35; }
+
+
+/* ===== v176+ UI: أدوات التحويل + ألوان Hawa Video ===== */
+.hv-xf-panel {
+  position: absolute;
+  top: 54px;
+  left: 12px;
+  z-index: 40;
+  width: 92px;
+  padding: 10px 8px 12px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(18,12,32,.92), rgba(8,18,36,.94));
+  border: 1px solid rgba(45,226,196,.28);
+  box-shadow: 0 12px 40px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.04) inset, 0 0 28px rgba(45,226,196,.08);
+  pointer-events: auto;
+  backdrop-filter: blur(12px);
+  animation: hvXfIn .22s ease-out;
+}
+.hv-xf-panel[hidden] { display: none !important; }
+@keyframes hvXfIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.hv-xf-title {
+  font-size: 10px;
+  letter-spacing: .06em;
+  text-align: center;
+  color: #7ee8d4;
+  margin-bottom: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  opacity: .9;
+}
+.hv-xf-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hv-xf-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
+  color: #e8f7ff;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  transition: transform .12s, border-color .15s, box-shadow .15s, background .15s;
+}
+.hv-xf-btn .hv-xf-ico {
+  font-size: 16px;
+  line-height: 1.1;
+}
+.hv-xf-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(45,226,196,.45);
+  box-shadow: 0 4px 14px rgba(45,226,196,.15);
+}
+.hv-xf-btn.on {
+  background: linear-gradient(180deg, rgba(45,226,196,.28), rgba(45,226,196,.1));
+  border-color: rgba(45,226,196,.65);
+  color: #b8fff0;
+  box-shadow: 0 0 16px rgba(45,226,196,.2);
+}
+.hv-xf-btn.hv-xf-dup {
+  border-color: rgba(167,139,250,.35);
+}
+.hv-xf-btn.hv-xf-dup:hover, .hv-xf-btn.hv-xf-dup.on {
+  border-color: rgba(167,139,250,.7);
+  box-shadow: 0 0 14px rgba(167,139,250,.2);
+}
+.hv-xf-btn.hv-xf-desel {
+  border-color: rgba(251,113,133,.35);
+  color: #fecdd3;
+}
+.hv-xf-btn.hv-xf-desel:hover {
+  border-color: rgba(251,113,133,.7);
+  box-shadow: 0 0 14px rgba(251,113,133,.18);
+}
+
+/* شريط الأدوات العلوي أخف */
+.hv-toolbar {
+  justify-content: flex-start;
+}
+.hv-seg-util {
+  background: linear-gradient(135deg, rgba(14,10,24,.82), rgba(10,22,40,.85));
+  border-color: rgba(45,226,196,.18);
+}
+
+/* أزرار العرض في شريط الزمن */
+.hv-tl-views {
+  display: inline-flex;
+  gap: 3px;
+  padding: 2px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(45,226,196,.12), rgba(167,139,250,.12));
+  border: 1px solid rgba(255,255,255,.08);
+}
+.hv-tl-views .hv-btn {
+  font-size: 11px;
+  padding: 4px 8px;
+}
+.hv-tl-views .hv-btn.on {
+  background: linear-gradient(180deg, rgba(45,226,196,.35), rgba(45,226,196,.15));
+  color: #d7fff6;
+}
+
+/* لمسة لونية عامة */
+.hv-tl-bar {
+  background: linear-gradient(90deg, rgba(12,8,22,.95), rgba(8,16,32,.95));
+  border-bottom: 1px solid rgba(45,226,196,.15);
+}
+.hv-btn.pri, button.pri {
+  background: linear-gradient(135deg, #2de2c4, #38bdf8) !important;
+  color: #0a1220 !important;
+  border: none !important;
+  font-weight: 700;
+}
+.hv-btn.hv-rec.on, .hv-rec.on {
+  background: linear-gradient(135deg, #fb7185, #f43f5e) !important;
+  box-shadow: 0 0 18px rgba(244,63,94,.35);
+}
+.hv-title {
+  background: linear-gradient(90deg, #2de2c4, #a78bfa, #f472b6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  font-weight: 800;
+}
+
+
+/* سهام قائمة المشهد / الكاميرا فوق بعض */
+.hv-arrow-stack {
+  position: absolute;
+  top: 58px;
+  right: 278px;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: right .25s ease;
+}
+.hv-arrow-stack.far-right {
+  right: 10px !important;
+}
+.hv-arrow-stack .hv-pane-arrow,
+.hv-arrow-stack .hv-cam-arrow {
+  position: static;
+  right: auto; top: auto;
+  width: 26px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0; cursor: pointer;
+  border-radius: 9px;
+  border: 1px solid rgba(45,226,196,.35);
+  background: linear-gradient(180deg, rgba(20,16,36,.92), rgba(10,18,32,.95));
+  color: #9ff5e4;
+  font-size: 14px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.35);
+}
+.hv-arrow-stack .hv-pane-arrow:hover,
+.hv-arrow-stack .hv-cam-arrow:hover {
+  border-color: rgba(45,226,196,.7);
+  color: #fff;
+}
+/* مستطيل الكاميرا: إخفاء كامل (مش طي صغير) */
+#hvPipBox[hidden] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.hv-pip-tab {
+  right: 10px !important;
+  left: auto !important;
+}
+
+/* نافذة تحرير الكود العامة */
+.hv-code-modal {
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(4,6,12,.72);
+  backdrop-filter: blur(6px);
+}
+.hv-code-modal[hidden] { display: none !important; }
+.hv-code-card {
+  width: min(720px, 94vw);
+  max-height: 88vh;
+  display: flex; flex-direction: column;
+  background: linear-gradient(160deg, #14101f, #0b1524);
+  border: 1px solid rgba(45,226,196,.3);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.55);
+  overflow: hidden;
+}
+.hv-code-card .hv-code-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  color: #e8f7ff; font-weight: 700;
+}
+.hv-code-card textarea {
+  flex: 1; min-height: 280px; resize: vertical;
+  margin: 12px 14px; padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: #070b14; color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px; line-height: 1.45;
+}
+.hv-code-actions {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 10px 14px 14px;
+  border-top: 1px solid rgba(255,255,255,.06);
+}
+.hv-code-actions .pri {
+  background: linear-gradient(135deg, #2de2c4, #38bdf8) !important;
+  color: #0a1220 !important; border: 0 !important; font-weight: 700;
+}
+
+/* سحب نوافذ البارامترات */
+.hv-pw-win .hv-pw-head,
+.hv-code-card .hv-code-head {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.hv-pw-win.hv-pw-dragging .hv-pw-head,
+.hv-code-card .hv-code-head:active {
+  cursor: grabbing;
+}
+.hv-pw-win.hv-pw-dragging {
+  opacity: 0.97;
+  box-shadow: 0 22px 60px rgba(0,0,0,.65), 0 0 0 1px rgba(45,226,196,.35);
+}
+.hv-code-modal {
+  /* السحب على الكرت نفسه */
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 8vh;
+}
+.hv-code-modal .hv-code-card {
+  position: relative;
+  max-height: 84vh;
+}
+
+/* ---------- الأب المؤقت (v187) ---------- */
+.hv-pseg.hv-tpseg { background: rgba(251, 146, 60, .28); border: 1px solid #fb923c; }
+.hv-pseg.hv-tpseg .hv-pseg-h { background: #fb923c; }
+.hv-lane-menu { position: fixed; z-index: 9600; display: flex; flex-direction: column; gap: 4px; min-width: 170px; padding: 6px; background: #0f172a; border: 1px solid rgba(45, 226, 196, .45); border-radius: 10px; box-shadow: 0 12px 34px rgba(0, 0, 0, .5); direction: rtl; }
+.hv-lane-menu button { text-align: right; padding: 8px 10px; border: 0; border-radius: 7px; background: transparent; color: #e2e8f0; font: 700 12px Cairo, Tahoma, sans-serif; cursor: pointer; }
+.hv-lane-menu button:hover { background: rgba(45, 226, 196, .15); }
+.hv-tp-sum { padding: 6px 12px; color: #fdba74; font-size: 11px; }
+.hv-tp-q { margin: 6px 12px; width: calc(100% - 24px); }
+.hv-tp-list { overflow-y: auto; padding: 4px 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+.hv-tp-row { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: center; padding: 6px 8px; border-radius: 8px; background: rgba(148, 163, 184, .08); cursor: pointer; }
+.hv-tp-row small { grid-column: 2; color: #94a3b8; font-size: 10px; }
+.hv-tp-row em { grid-column: 2; color: #f87171; font-style: normal; font-size: 10px; }
+.hv-tp-row.dis { opacity: .55; cursor: not-allowed; }
+.hv-tp-foot { padding: 8px 12px 12px; border-top: 1px solid rgba(148, 163, 184, .2); }
+.hv-scn-q { width: calc(100% - 12px); margin: 4px 6px; }
+
+/* تسجيل الطبقة أثناء الريكورد */
+.hv-rec-lay-lab{display:inline-flex;align-items:center;gap:2px;margin:0 4px;cursor:pointer;font-size:11px;opacity:.95}
+.hv-rec-lay-lab input{accent-color:#ef4444;width:14px;height:14px;cursor:pointer}
+.hv-row.hv-rec-target{outline:1px solid rgba(239,68,68,.55);background:rgba(239,68,68,.08)}
+.hv-row.hv-rec-target .hv-rl{box-shadow:inset 3px 0 0 #ef4444}

@@ -1,0 +1,271 @@
+/* ==========================================================================
+   Hawa Engine — شاشة البناء على الموبايل (إعادة تصميم كاملة)
+   الفكرة: منطقة البناء ملء الشاشة بالكامل، وكل الأدوات عايمة فوقها وشفافة:
+   - شريط علوي نحيف (40px)           - شريط أدوات سفلي عايم قابل للطي
+   - شريط تحديد واحد (بدل الأزرار المتفرقة) مكانه بتختاره: تحت / فوق / جنب
+   - وضع تركيز يخفي كل شيء         - اللوحات السفلية بتتسحب وتتغير ارتفاعها
+   بيتحمّل بعد style.css، وبيتغلب عليه بالـ specificity.
+   ========================================================================== */
+
+html body.is-mobile{
+  --mb-top:50px;
+  --mb-rail-h:64px;
+  --mb-glass:rgba(11,9,17,.90);
+  --mb-glass2:rgba(18,14,26,.92);
+  --mb-line:rgba(255,214,150,.16);
+  --mb-acc:#2de2c4;
+  --mb-btn:42px;
+  --mb-sat:env(safe-area-inset-top,0px);
+  --mb-sab:env(safe-area-inset-bottom,0px);
+  --mb-sal:env(safe-area-inset-left,0px);
+  --mb-sar:env(safe-area-inset-right,0px);
+  --m-top:var(--mb-top);
+  --m-rail:var(--mb-rail-h);
+}
+html body.is-mobile.mb-rail-off{--mb-rail-h:34px}
+
+/* ---------- 1) منطقة البناء ملء الشاشة ---------- */
+html body.is-mobile:not(.pure-play):not(.mob-live) #app{
+  display:block!important;position:absolute!important;z-index:auto!important;inset:0!important;
+  width:100%!important;height:100vh!important;height:var(--mb-vh,100dvh)!important;max-height:none!important;
+  grid-template:none!important;grid-template-areas:none!important;gap:0!important;padding:0!important;
+  background:#09070d!important;overflow:hidden!important;
+}
+html body.is-mobile:not(.pure-play):not(.mob-live):not(.intro-on) #vp{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  margin:0!important;min-height:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+html body.is-mobile:not(.pure-play):not(.mob-live) #vp::before,html body.is-mobile:not(.pure-play):not(.mob-live) #vp::after{display:none!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #cv{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block}
+html body.is-mobile:not(.pure-play):not(.mob-live) #bar{display:none!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) .pnl-tgl{display:none!important}
+
+/* ---------- 2) الشريط العلوي: نحيف وزجاجي ---------- */
+html body.is-mobile:not(.pure-play):not(.mob-live) #mBar{
+  display:flex!important;position:fixed!important;top:0!important;left:0!important;right:0!important;
+  height:calc(var(--mb-top) + var(--mb-sat))!important;
+  padding:var(--mb-sat) calc(6px + var(--mb-sar)) 0 calc(6px + var(--mb-sal))!important;
+  gap:4px!important;align-items:center!important;z-index:30!important;
+  background:linear-gradient(180deg,rgba(11,9,17,.92),rgba(11,9,17,.62))!important;
+  border-bottom:1px solid var(--mb-line)!important;
+  
+  overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;
+  transition:transform .22s ease,opacity .2s ease;
+}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mBar::-webkit-scrollbar{display:none}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mBar button{
+  height:42px!important;min-height:42px!important;min-width:0!important;padding:0 5px!important;flex:0 0 auto!important;
+  border-radius:10px!important;flex-direction:column!important;gap:1px!important;justify-content:center!important;align-items:center!important;
+}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mBar button span{font-size:15px!important;line-height:1!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mBar button i{display:block!important;font-style:normal!important;font-size:8.5px!important;line-height:1!important;color:#c9bfd6!important;
+  max-width:none!important;overflow:visible!important;white-space:nowrap!important;margin:0!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mBar .m-bar-sec,html body.is-mobile:not(.pure-play):not(.mob-live) #mBar .m-bar-hist{gap:1px!important;padding:2px!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mBar .m-bar-sec button{min-width:38px!important;padding:0 3px!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mBar .m-bar-sec button.on i{color:#9ff5e8!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mBar .m-bar-hist button{min-width:30px!important;width:30px!important;padding:0!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mBar .m-bar-hist button i{display:none!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mBar #mDeselect{min-width:32px!important;padding:0 3px!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mBar #mMoreBtn,html body.is-mobile:not(.pure-play):not(.mob-live) #mBar #mSideBtn{min-width:36px!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mBar button.go{min-width:46px!important;padding:0 8px!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mBar button.go i{color:#eafff0!important;font-size:9px!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mBar .m-grow{flex:1 1 2px!important;min-width:0!important}
+
+/* ---------- 3) شريط الأدوات: كبسولة عايمة قابلة للطي ---------- */
+html body.is-mobile:not(.pure-play):not(.mob-live) #rail{
+  position:fixed!important;left:50%!important;right:auto!important;top:auto!important;
+  bottom:calc(8px + var(--mb-sab))!important;transform:translateX(-50%)!important;
+  width:auto!important;max-width:calc(100vw - 14px - var(--mb-sal) - var(--mb-sar))!important;height:auto!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;gap:4px!important;
+  padding:5px 6px!important;margin:0!important;
+  background:var(--mb-glass)!important;border:1px solid var(--mb-line)!important;border-radius:20px!important;
+  box-shadow:0 8px 26px rgba(0,0,0,.5)!important;
+  
+  overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;z-index:50!important;
+  transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .2s ease;
+}
+html body.is-mobile:not(.pure-play):not(.mob-live) #rail::-webkit-scrollbar{display:none}
+html body.is-mobile:not(.pure-play):not(.mob-live) #rail .rail-group{flex:none!important;display:flex!important;flex-direction:row!important;gap:4px!important;margin:0!important;padding:0!important;border:0!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #rail .rail-group + .rail-group{padding-inline-start:5px!important;margin-inline-start:2px!important;border-inline-start:1px solid var(--mb-line)!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #rail button{
+  flex:none!important;width:var(--mb-btn)!important;height:var(--mb-btn)!important;min-width:var(--mb-btn)!important;min-height:var(--mb-btn)!important;
+  padding:0!important;border-radius:13px!important;position:relative;
+}
+html body.is-mobile:not(.pure-play):not(.mob-live) #rail button svg{width:21px!important;height:21px!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #rail .bcap{display:none!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #rail .rail-hist{display:none!important}     /* موجودين فوق في الشريط العلوي */
+html body.is-mobile:not(.pure-play):not(.mob-live) #rail .pad-stat-line{display:none!important}
+/* طي شريط الأدوات: بيتحول لمقبض صغير */
+html body.is-mobile:not(.pure-play):not(.mob-live).mb-rail-off #rail{transform:translate(-50%,calc(100% + 24px))!important;opacity:0;pointer-events:none}
+html body.is-mobile:not(.pure-play):not(.mob-live).mb-focus #rail{transform:translate(-50%,calc(100% + 24px))!important;opacity:0;pointer-events:none}
+
+#mbRailToggle,#mbFocusExit{display:none}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mbRailToggle{
+  display:flex;position:fixed;left:50%;bottom:calc(var(--mb-rail-h) + var(--mb-sab) - 2px);transform:translateX(-50%);
+  width:54px;height:20px;align-items:center;justify-content:center;padding:0;margin:0;z-index:51;
+  border-radius:10px 10px 0 0;border:1px solid var(--mb-line);border-bottom:0;background:var(--mb-glass2);color:#b6adc4;font-size:11px;line-height:1;
+  touch-action:manipulation;transition:bottom .24s cubic-bezier(.22,1,.36,1);
+}
+html body.is-mobile:not(.pure-play):not(.mob-live).mb-rail-off #mbRailToggle{bottom:var(--mb-sab);border-radius:10px 10px 0 0}
+html body.is-mobile:not(.pure-play):not(.mob-live).mb-focus #mbRailToggle{display:none}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mbRailToggle b{display:block;width:26px;height:4px;border-radius:3px;background:currentColor;opacity:.7}
+
+/* ---------- 4) شريط التحديد (الأزرار اللي بتظهر بعد تحديد كائن) ---------- */
+html body.is-mobile:not(.pure-play):not(.mob-live) #gz{
+  position:fixed!important;display:flex!important;flex-direction:row!important;align-items:center!important;
+  left:50%!important;right:auto!important;top:auto!important;bottom:auto!important;
+  transform:translateX(-50%)!important;width:auto!important;
+  max-width:calc(100vw - 12px - var(--mb-sal) - var(--mb-sar))!important;
+  padding:5px!important;gap:3px!important;margin:0!important;
+  background:var(--mb-glass2)!important;border:1px solid rgba(45,226,196,.42)!important;border-radius:18px!important;
+  box-shadow:0 8px 26px rgba(0,0,0,.55)!important;
+  
+  overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;z-index:52!important;pointer-events:auto!important;
+  animation:mbGzIn .18s ease-out;
+}
+html body.is-mobile:not(.pure-play):not(.mob-live) #gz::-webkit-scrollbar{display:none}
+html body.is-mobile:not(.pure-play):not(.mob-live) #gz[hidden]{display:none!important}
+@keyframes mbGzIn{from{opacity:0;transform:translateX(-50%) translateY(8px) scale(.97)}to{opacity:1;transform:translateX(-50%)}}
+html body.is-mobile:not(.pure-play):not(.mob-live) #gz .gz-row{display:flex!important;flex-direction:row!important;gap:3px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;align-items:center}
+html body.is-mobile:not(.pure-play):not(.mob-live) #gz .gseg{
+  display:flex!important;flex-direction:row!important;gap:3px!important;padding:0!important;position:static!important;transform:none!important;
+  background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;pointer-events:auto!important;
+}
+html body.is-mobile:not(.pure-play):not(.mob-live) #gz .gseg + .gseg{padding-inline-start:4px!important;margin-inline-start:2px!important;border-inline-start:1px solid var(--mb-line)!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #gz .gz-row > .gseg:nth-child(1){position:static!important;top:auto!important;right:auto!important;transform:none!important;flex-direction:row!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #gz button{
+  flex:none!important;width:46px!important;min-width:46px!important;height:46px!important;min-height:46px!important;padding:2px!important;gap:2px!important;
+  border-radius:13px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  background:rgba(255,255,255,.04)!important;border:1px solid transparent!important;box-shadow:none!important;color:#d6cdbd!important;pointer-events:auto!important;
+}
+html body.is-mobile:not(.pure-play):not(.mob-live) #gz button svg{width:19px!important;height:19px!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #gz button i{display:block!important;font-size:9px!important;line-height:1!important;font-style:normal;color:inherit}
+html body.is-mobile:not(.pure-play):not(.mob-live) #gz button.on{color:#c8fff4!important;background:rgba(45,226,196,.2)!important;border-color:rgba(45,226,196,.6)!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #gz button.red{color:#ff9fb0!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #gz #gzHint,html body.is-mobile:not(.pure-play):not(.mob-live) #gz .gz-hint{display:none!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #gz button[style*="display: none"]{display:none!important}
+
+/* زر تغيير مكان الشريط */
+html body.is-mobile:not(.pure-play):not(.mob-live) #gz .mb-pos{
+  flex:none;width:30px!important;min-width:30px!important;height:46px!important;padding:0!important;border-radius:11px!important;
+  background:rgba(255,255,255,.06)!important;color:#9fb0c4!important;font-size:14px;border:1px solid var(--mb-line)!important;
+}
+html body.is-mobile:not(.pure-play):not(.mob-live) #gz .mb-pos i{display:none!important}
+
+/* مكان الشريط: تحت (افتراضي) */
+html body.is-mobile:not(.pure-play):not(.mob-live)[data-gzpos="bottom"] #gz,html body.is-mobile:not(.pure-play):not(.mob-live):not([data-gzpos]) #gz{bottom:calc(var(--mb-rail-h) + var(--mb-sab) + 8px)!important;top:auto!important}
+/* فوق */
+html body.is-mobile:not(.pure-play):not(.mob-live)[data-gzpos="top"] #gz{top:calc(var(--mb-top) + var(--mb-sat) + 8px)!important;bottom:auto!important}
+/* جنب: عمود على الحافة (اليمين) */
+html body.is-mobile:not(.pure-play):not(.mob-live)[data-gzpos="side"] #gz{
+  left:auto!important;right:calc(6px + var(--mb-sar))!important;transform:none!important;
+  top:calc(var(--mb-top) + var(--mb-sat) + 10px)!important;bottom:auto!important;
+  flex-direction:column!important;max-width:none!important;
+  max-height:calc(var(--mb-vh,100dvh) - var(--mb-top) - var(--mb-sat) - var(--mb-rail-h) - 170px)!important;
+  overflow-x:hidden!important;overflow-y:auto!important;animation:none;
+}
+html body.is-mobile:not(.pure-play):not(.mob-live)[data-gzpos="side"] #gz .gz-row{flex-direction:column!important}
+html body.is-mobile:not(.pure-play):not(.mob-live)[data-gzpos="side"] #gz .gseg{flex-direction:column!important}
+html body.is-mobile:not(.pure-play):not(.mob-live)[data-gzpos="side"] #gz .gseg + .gseg{padding-inline-start:0!important;margin-inline-start:0!important;border-inline-start:0!important;
+  padding-top:4px!important;margin-top:2px!important;border-top:1px solid var(--mb-line)!important}
+html body.is-mobile:not(.pure-play):not(.mob-live)[data-gzpos="side"] #gz .mb-pos{width:46px!important;height:30px!important}
+
+/* لما الشريط تحت: الجويستيك وأزرار الطلوع/النزول ترتفع فوقه بس وقت التحديد */
+html body.is-mobile:not(.pure-play):not(.mob-live) #mJoy,html body.is-mobile:not(.pure-play):not(.mob-live) #mAct{transition:bottom .2s ease}
+html body.is-mobile:not(.pure-play):not(.mob-live):not(.mb-rail-off) #mJoy{bottom:calc(var(--mb-rail-h) + var(--mb-sab) + 12px)!important}
+html body.is-mobile:not(.pure-play):not(.mob-live):not(.mb-rail-off) #mAct{bottom:calc(var(--mb-rail-h) + var(--mb-sab) + 12px)!important}
+html body.is-mobile:not(.pure-play):not(.mob-live).mb-rail-off #mJoy,html body.is-mobile:not(.pure-play):not(.mob-live).mb-rail-off #mAct,html body.is-mobile:not(.pure-play):not(.mob-live).mb-focus #mJoy,html body.is-mobile:not(.pure-play):not(.mob-live).mb-focus #mAct{bottom:calc(var(--mb-rail-h) + var(--mb-sab) + 12px)!important}
+html body.is-mobile:not(.pure-play):not(.mob-live)[data-gzpos="bottom"]:has(#gz:not([hidden])) #mJoy,
+html body.is-mobile:not(.pure-play):not(.mob-live)[data-gzpos="bottom"]:has(#gz:not([hidden])) #mAct,
+html body.is-mobile:not(.pure-play):not(.mob-live):not([data-gzpos]):has(#gz:not([hidden])) #mJoy,
+html body.is-mobile:not(.pure-play):not(.mob-live):not([data-gzpos]):has(#gz:not([hidden])) #mAct{bottom:calc(var(--mb-rail-h) + var(--mb-sab) + 72px)!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mJoy{width:88px!important;height:88px!important;left:calc(10px + var(--mb-sal))!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mAct{right:calc(10px + var(--mb-sar))!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mAct button,html body.is-mobile:not(.pure-play):not(.mob-live) #mJump,html body.is-mobile:not(.pure-play):not(.mob-live) #mRun{width:50px!important;height:50px!important;border-radius:16px!important}
+
+/* ---------- 5) عناصر عايمة تانية ---------- */
+html body.is-mobile:not(.pure-play):not(.mob-live) #coordPanel{top:calc(var(--mb-top) + var(--mb-sat) + 8px)!important;inset-inline-start:6px!important;inset-inline-end:auto!important;max-width:44vw!important;font-size:10px!important;padding:6px 8px!important;border-radius:12px!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #tip{bottom:calc(var(--mb-rail-h) + var(--mb-sab) + 72px)!important;max-width:78vw!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mBuildHint{top:calc(var(--mb-top) + var(--mb-sat) + 8px)!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #paramPanel,html body.is-mobile:not(.pure-play):not(.mob-live) .param-panel{max-height:min(58dvh,460px)!important}
+
+/* ---------- 6) وضع التركيز: كل الأدوات مخفية ---------- */
+html body.is-mobile:not(.pure-play):not(.mob-live).mb-focus #mBar{transform:translateY(-110%);opacity:0;pointer-events:none}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mbFocusExit{
+  display:none;position:fixed;top:calc(8px + var(--mb-sat));inset-inline-end:calc(8px + var(--mb-sar));
+  width:36px;height:36px;padding:0;align-items:center;justify-content:center;z-index:53;
+  border-radius:12px;border:1px solid var(--mb-line);background:var(--mb-glass2);color:#cfc6b6;font-size:16px;touch-action:manipulation;
+}
+html body.is-mobile:not(.pure-play):not(.mob-live).mb-focus #mbFocusExit{display:flex}
+
+/* ---------- 7) اللوحات السفلية (الأقسام / المشهد): قابلة للسحب ---------- */
+html body.is-mobile:not(.pure-play):not(.mob-live) #dock,html body.is-mobile:not(.pure-play):not(.mob-live) #side{
+  height:var(--mb-sheet-h,58dvh)!important;max-height:calc(var(--mb-vh,100dvh) - var(--mb-top) - var(--mb-sat) - 12px)!important;
+  border-radius:20px 20px 0 0!important;border:1px solid var(--mb-line)!important;border-bottom:0!important;
+  box-shadow:0 -12px 34px rgba(0,0,0,.55)!important;overscroll-behavior:contain;
+}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mOverlay{background:rgba(0,0,0,.28)!important}
+.mb-grab{display:none}
+html body.is-mobile:not(.pure-play):not(.mob-live) .mb-grab{
+  display:flex;position:sticky;top:0;z-index:6;flex:none;height:22px;margin:0 -10px;align-items:center;justify-content:center;
+  background:inherit;touch-action:none;cursor:ns-resize;
+}
+html body.is-mobile:not(.pure-play):not(.mob-live) .mb-grab::before{content:"";width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.28)}
+html body.is-mobile:not(.pure-play):not(.mob-live) .mb-grab:active::before{background:var(--mb-acc)}
+
+/* ---------- 8) أفقي (Landscape): الأدوات عمود جنب بدل ما تاكل الارتفاع ---------- */
+@media (orientation:landscape) and (max-height:520px){
+  html body.is-mobile{--mb-top:44px;--mb-btn:38px;--mb-rail-h:0px}
+  html body.is-mobile:not(.pure-play):not(.mob-live) #rail{
+    left:calc(6px + var(--mb-sal))!important;bottom:auto!important;top:calc(var(--mb-top) + var(--mb-sat) + 6px)!important;max-height:calc(var(--mb-vh,100dvh) - var(--mb-top) - var(--mb-sat) - 12px - var(--mb-sab))!important;
+    transform:none!important;flex-direction:column!important;max-width:none!important;width:auto!important;
+    overflow-x:hidden!important;overflow-y:auto!important;border-radius:18px!important;
+  }
+  html body.is-mobile:not(.pure-play):not(.mob-live) #rail .rail-group{flex-direction:column!important}
+  html body.is-mobile:not(.pure-play):not(.mob-live) #rail .rail-group + .rail-group{padding-inline-start:0!important;margin-inline-start:0!important;border-inline-start:0!important;
+    padding-top:5px!important;margin-top:2px!important;border-top:1px solid var(--mb-line)!important}
+  html body.is-mobile:not(.pure-play):not(.mob-live).mb-rail-off #rail,html body.is-mobile:not(.pure-play):not(.mob-live).mb-focus #rail{transform:translateX(-120%)!important}
+  html body.is-mobile:not(.pure-play):not(.mob-live) #mbRailToggle{display:none}
+  html body.is-mobile:not(.pure-play):not(.mob-live) #mJoy{left:calc(var(--mb-btn) + 28px + var(--mb-sal))!important;bottom:calc(10px + var(--mb-sab))!important}
+  html body.is-mobile:not(.pure-play):not(.mob-live) #mAct{bottom:calc(10px + var(--mb-sab))!important}
+  html body.is-mobile:not(.pure-play):not(.mob-live)[data-gzpos="bottom"] #gz,html body.is-mobile:not(.pure-play):not(.mob-live):not([data-gzpos]) #gz{bottom:calc(8px + var(--mb-sab))!important}
+  html body.is-mobile:not(.pure-play):not(.mob-live)[data-gzpos="bottom"]:has(#gz:not([hidden])) #mJoy,html body.is-mobile:not(.pure-play):not(.mob-live):not([data-gzpos]):has(#gz:not([hidden])) #mJoy,
+  html body.is-mobile:not(.pure-play):not(.mob-live)[data-gzpos="bottom"]:has(#gz:not([hidden])) #mAct,html body.is-mobile:not(.pure-play):not(.mob-live):not([data-gzpos]):has(#gz:not([hidden])) #mAct{bottom:calc(72px + var(--mb-sab))!important}
+  html body.is-mobile:not(.pure-play):not(.mob-live) #dock,html body.is-mobile:not(.pure-play):not(.mob-live) #side{height:min(var(--mb-sheet-h,70dvh),calc(var(--mb-vh,100dvh) - var(--mb-top) - 8px))!important;
+    left:auto!important;right:0!important;width:min(52vw,420px)!important;border-radius:20px 0 0 0!important}
+  html body.is-mobile:not(.pure-play):not(.mob-live) #tip{bottom:calc(8px + var(--mb-sab))!important}
+}
+
+/* رؤوس اللوحات بتنزل تحت مقبض السحب */
+html body.is-mobile:not(.pure-play):not(.mob-live) #dock .dock-head{top:22px!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #side .sub{top:22px!important}
+
+
+/* ---------- لما أي نافذة تتفتح: الجويستيك وطلوع/نزول وشريط التحديد يختفوا ---------- */
+html body.is-mobile:not(.pure-play):not(.mob-live).sheet-dock #mTouch,html body.is-mobile:not(.pure-play):not(.mob-live).sheet-side #mTouch,html body.is-mobile:not(.pure-play):not(.mob-live).sheet-more #mTouch,html body.is-mobile:not(.pure-play):not(.mob-live).mb-win-open #mTouch,
+html body.is-mobile:not(.pure-play):not(.mob-live).sheet-dock #mJoy,html body.is-mobile:not(.pure-play):not(.mob-live).sheet-side #mJoy,html body.is-mobile:not(.pure-play):not(.mob-live).sheet-more #mJoy,html body.is-mobile:not(.pure-play):not(.mob-live).mb-win-open #mJoy,
+html body.is-mobile:not(.pure-play):not(.mob-live).sheet-dock #mAct,html body.is-mobile:not(.pure-play):not(.mob-live).sheet-side #mAct,html body.is-mobile:not(.pure-play):not(.mob-live).sheet-more #mAct,html body.is-mobile:not(.pure-play):not(.mob-live).mb-win-open #mAct,
+html body.is-mobile:not(.pure-play):not(.mob-live).sheet-dock #mAct button,html body.is-mobile:not(.pure-play):not(.mob-live).sheet-side #mAct button,html body.is-mobile:not(.pure-play):not(.mob-live).sheet-more #mAct button,html body.is-mobile:not(.pure-play):not(.mob-live).mb-win-open #mAct button,
+html body.is-mobile:not(.pure-play):not(.mob-live).sheet-dock #mJoy i,html body.is-mobile:not(.pure-play):not(.mob-live).sheet-side #mJoy i,html body.is-mobile:not(.pure-play):not(.mob-live).sheet-more #mJoy i,html body.is-mobile:not(.pure-play):not(.mob-live).mb-win-open #mJoy i{
+  display:none!important;visibility:hidden!important;pointer-events:none!important;opacity:0!important}
+html body.is-mobile:not(.pure-play):not(.mob-live).sheet-dock #gz,html body.is-mobile:not(.pure-play):not(.mob-live).sheet-side #gz,html body.is-mobile:not(.pure-play):not(.mob-live).sheet-more #gz,html body.is-mobile:not(.pure-play):not(.mob-live).mb-win-open #gz,
+html body.is-mobile:not(.pure-play):not(.mob-live).sheet-dock #mbRailToggle,html body.is-mobile:not(.pure-play):not(.mob-live).sheet-side #mbRailToggle,html body.is-mobile:not(.pure-play):not(.mob-live).sheet-more #mbRailToggle,html body.is-mobile:not(.pure-play):not(.mob-live).mb-win-open #mbRailToggle{display:none!important}
+html body.is-mobile:not(.pure-play):not(.mob-live).mb-win-open #mPlaceConfirm{display:none!important}
+
+/* بدون blur ولا ظل تقيل: الكانفس ملء الشاشة والـ blur فوقه بيبطّأ الموبايل */
+html body.is-mobile:not(.pure-play):not(.mob-live) #mBar,html body.is-mobile:not(.pure-play):not(.mob-live) #rail,html body.is-mobile:not(.pure-play):not(.mob-live) #gz,html body.is-mobile:not(.pure-play):not(.mob-live) #dock,html body.is-mobile:not(.pure-play):not(.mob-live) #side,html body.is-mobile:not(.pure-play):not(.mob-live) #coordPanel,html body.is-mobile:not(.pure-play):not(.mob-live) #paramPanel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mOverlay{background:rgba(0,0,0,.12)!important}
+
+/* ===== v40: زر الحذف في محرر الملف على الموبايل ما يتقطعش ولا يتغطّاش =====
+   السبب: صف الهيدر فيه اسم الملف بعرض ثابت 260px، فالزرار بيتدفع برا الصندوق على شاشات الموبايل. */
+html body.is-mobile #ed .eh{flex-wrap:wrap;row-gap:6px;min-width:0}
+html body.is-mobile #ed .eh input{width:auto!important;flex:1 1 120px;min-width:0}
+html body.is-mobile #ed .eh .grow{display:none}
+html body.is-mobile #ed .eh > *{flex:0 0 auto}
+html body.is-mobile #ed .eh input{flex:1 1 120px}
+html body.is-mobile #ed .box{max-width:calc(100vw - 12px);overflow:hidden}
+html body.is-mobile #ed #edD{position:relative;z-index:3;pointer-events:auto!important}
+
+/* ===== v40: شريط الأدوات فوق كل الطبقات التانية على الموبايل (زر الحذف مايتغطّاش) ===== */
+html body.is-mobile:not(.pure-play):not(.mob-live) #rail{z-index:60!important;isolation:isolate}
+html body.is-mobile:not(.pure-play):not(.mob-live) #rail [data-tool="delete"]{position:relative;z-index:1;pointer-events:auto!important}

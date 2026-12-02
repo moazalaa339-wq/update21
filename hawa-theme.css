@@ -1,0 +1,136 @@
+/* =====================================================================
+   Hawa Theme — الأساس البصري (المرحلة 1)
+   ---------------------------------------------------------------------
+   الفكرة: أداة إنتاج دقيقة وهادية. الأسطح بتتدرج في 4 درجات دافية
+   (مش أسود ميت)، والفواصل خطوط رفيعة بدل الكروت، والتركواز هو إشارة
+   "شغّال/مختار"، والذهبي محجوز لحالات التركيز والتسجيل بس.
+   الخط: Cairo للعربي والأرقام، وكل الأرقام في التايم لاين بأرقام ثابتة
+   العرض (tabular) عشان الأعمدة تفضل متراصة.
+   هذا الملف بيتحمّل آخر حاجة، ومعظم قواعده منخفضة الوزن (:where)
+   عشان الستايلات الموجودة تفضل شغالة.
+   ===================================================================== */
+
+/* ---------- الخط ----------
+   ملفات الخط بتتحط في مجلد fonts/ جنب الملفات دي. لو مش موجودة،
+   المتصفح بيرجع للخط المثبت على الجهاز بالاسم، وبعدين للخطوط الاحتياطية. */
+@font-face {
+  font-family: "Hawa Cairo";
+  src: url("fonts/Cairo-Variable.woff2") format("woff2"), local("Cairo");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* ----- الأسطح: 4 درجات دافية (من الأعمق للأعلى) ----- */
+  --hv-surface-0: #07060a;   /* خلفية المسرح والكانفاس */
+  --hv-surface-1: #0d0b12;   /* الشريط الجانبي والدوك */
+  --hv-surface-2: #161320;   /* اللوحات والقوائم */
+  --hv-surface-3: #201b2c;   /* عناصر مرفوعة: الكروت المختارة والحقول */
+  --hv-surface-4: #2a2439;   /* التحويم والحالة النشطة */
+
+  /* ----- الفواصل: خطوط رفيعة بدل الإطارات الثقيلة ----- */
+  --hv-hairline: rgba(255, 221, 170, 0.08);
+  --hv-hairline-strong: rgba(255, 221, 170, 0.16);
+
+  /* ----- النص: 3 مستويات ----- */
+  --hv-text-1: #f3eee3;      /* الأساسي */
+  --hv-text-2: #b4acc0;      /* الثانوي والوصف */
+  --hv-text-3: #7b7289;      /* التلميحات والتسميات الخافتة */
+
+  /* ----- الإشارات ----- */
+  --hv-accent: #2de2c4;             /* شغّال / مختار */
+  --hv-accent-ink: #06201b;         /* النص فوق التركواز */
+  --hv-accent-soft: rgba(45, 226, 196, 0.12);
+  --hv-accent-line: rgba(45, 226, 196, 0.42);
+  --hv-record: #ffbe3d;             /* ذهبي: تركيز + تسجيل فقط */
+  --hv-record-soft: rgba(255, 190, 61, 0.14);
+  --hv-ok: #3fd98a;
+  --hv-danger: #ff5c7a;
+  --hv-danger-soft: rgba(255, 92, 122, 0.12);
+
+  /* ----- المسافات (أساس 4px) ----- */
+  --hv-s1: 4px;
+  --hv-s2: 8px;
+  --hv-s3: 12px;
+  --hv-s4: 16px;
+  --hv-s5: 24px;
+  --hv-s6: 32px;
+
+  /* ----- الزوايا: كل دور ليه زاوية خاصة ----- */
+  --hv-r-xs: 4px;    /* علامات وشرايط صغيرة */
+  --hv-r-sm: 6px;    /* أزرار وحقول */
+  --hv-r-md: 10px;   /* لوحات وكروت */
+  --hv-r-lg: 14px;   /* نوافذ منبثقة */
+  --hv-r-pill: 999px;
+
+  /* ----- الظلال: طبقات خفيفة (مش ظل رمادي موحّد) ----- */
+  --hv-shadow-1: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.35);
+  --hv-shadow-2: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px rgba(0, 0, 0, 0.4);
+  --hv-shadow-3: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 64px rgba(0, 0, 0, 0.55);
+
+  /* ----- الحركة: دقيقة وقصيرة ----- */
+  --hv-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --hv-dur-fast: 120ms;
+  --hv-dur-base: 180ms;
+
+  /* ----- التركيز: حلقة ذهبية واضحة للكيبورد ----- */
+  --hv-focus: var(--hv-record);
+  --hv-focus-w: 2px;
+
+  /* ----- الأرقام: ثابتة العرض ----- */
+  --hv-num: "tnum" 1, "lnum" 1;
+}
+
+/* ---------- قاعدة الخط والنص ---------- */
+:where(html, body) {
+  font-family: "Hawa Cairo", Cairo, Tahoma, "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* الأرقام والتايم كود: أعمدة متراصة بدون ما تتحرك لما الرقم يتغير */
+:where(.tc, .timecode, .hv-time, [data-num], .hv-tc, .hv-num, time, output, td.num, .num) {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: var(--hv-num);
+}
+
+/* ---------- التحديد (لون النص المختار) ---------- */
+::selection {
+  background: var(--hv-accent-soft);
+  color: var(--hv-text-1);
+}
+
+/* ---------- حلقة التركيز للكيبورد (ذهبي) ----------
+   بتظهر بس لما الكيبورد يكون مستخدم، مش مع الماوس. */
+:where(button, [role="button"], a, input, select, textarea, [tabindex]):focus {
+  outline: none;
+}
+:where(button, [role="button"], a, input, select, textarea, [tabindex]):focus-visible {
+  outline: var(--hv-focus-w) solid var(--hv-focus);
+  outline-offset: 2px;
+  border-radius: inherit;
+}
+
+/* ---------- حقول الإدخال: حالة التركيز ---------- */
+:where(input[type="text"], input[type="number"], input[type="search"], textarea, select):focus {
+  border-color: var(--hv-accent-line);
+  box-shadow: 0 0 0 3px var(--hv-accent-soft);
+}
+
+/* ---------- الحركة: احترم تفضيل تقليل الحركة ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- الفواصل والتمرير الموحّد ----------
+   تجنّب الألوان الميتة: الفواصل بتستخدم نفس درجة الدفء. */
+:where(hr) {
+  border: 0;
+  border-top: 1px solid var(--hv-hairline);
+}

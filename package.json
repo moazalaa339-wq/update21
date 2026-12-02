@@ -1,0 +1,62 @@
+{
+  "name": "hawa-engine",
+  "productName": "HawaEngine",
+  "version": "2.89.7",
+  "description": "Hawa Engine - محرك ألعاب مصري",
+  "main": "main.js",
+  "private": true,
+  "author": "Hawa",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never",
+    "release": "node set-publish.js && electron-builder --win --publish always"
+  },
+  "devDependencies": {
+    "electron": "28.3.3",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "build": {
+    "appId": "com.hawa.engine",
+    "productName": "HawaEngine",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "**/*",
+      "!release/**",
+      "!dist/**",
+      "!dist-android/**",
+      "!android/**",
+      "!www/**",
+      "!hawa_data/**",
+      "!node_modules/**",
+      "!.github/**",
+      "!تحميل متطلبات الكامله/**",
+      "!**/*.map"
+    ],
+    "asar": false,
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "favicon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "REPLACE_OWNER",
+        "repo": "REPLACE_REPO",
+        "releaseType": "release"
+      }
+    ]
+  }
+}
