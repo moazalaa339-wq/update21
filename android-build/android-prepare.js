@@ -43,7 +43,7 @@ fs.writeFileSync(path.join(WWW, 'mode-select.html'), pcHome);
 (function patchWebForMobile() {
   const VIEWPORT = '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">';
   const INJECT_CSS = '<meta name="color-scheme" content="dark"><link rel="stylesheet" href="hawa-mobile.css">';
-  const INJECT_JS = '<script src="hawa-mobile.js"></script>';
+  const INJECT_JS = '<script src="hawa-mobile.js"></script><script src="hawa-mobile-update.js"></script>';
   const SA = { top: 'sat', bottom: 'sab', left: 'sal', right: 'sar' };
   const envRe = /env\(\s*safe-area-inset-(top|bottom|left|right)\s*(?:,[^)]*)?\)/g;
   let pages = 0, vp = 0, envFix = 0, fonts = 0;

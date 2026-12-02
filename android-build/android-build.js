@@ -317,6 +317,21 @@ run('npx', ['cap', 'sync', 'android']);
 
 
 
+/* رقم الإصدار للموبايل: versionName = package.json، versionCode = رقم متزايد عشان الأندرويد يعرف إن فيه تحديث */
+try {
+  const gAppV = path.join(androidDir, 'app', 'build.gradle');
+  const pkgVer = String(require(path.join(ROOT, 'package.json')).version || '1.0.0');
+  const [vA, vB, vC] = pkgVer.split('.').map((n) => parseInt(n, 10) || 0);
+  const vCode = vA * 10000 + vB * 100 + vC;
+  if (fs.existsSync(gAppV)) {
+    let g = fs.readFileSync(gAppV, 'utf8');
+    g = g.replace(/versionCode\s+\d+/, 'versionCode ' + vCode)
+         .replace(/versionName\s+"[^"]*"/, 'versionName "' + pkgVer + '"');
+    fs.writeFileSync(gAppV, g);
+    console.log('[mobile] versionName=' + pkgVer + ' versionCode=' + vCode);
+  }
+} catch (e) { console.warn('[mobile] version warn', e && e.message || e); }
+
 /* اعتماد DocumentFile لاختيار المجلد */
 try {
   const gApp = path.join(androidDir, 'app', 'build.gradle');
