@@ -1,7 +1,7 @@
 {
   "name": "hawa-engine",
   "productName": "HawaEngine",
-  "version": "2.89.10",
+  "version": "2.89.11",
   "description": "Hawa Engine - محرك ألعاب مصري",
   "main": "main.js",
   "private": true,
@@ -10,11 +10,16 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win --publish never",
-    "release": "node set-publish.js && electron-builder --win --publish always"
+    "release": "node set-publish.js && electron-builder --win --publish always",
+    "android": "node android-build/android-build.js",
+    "android:prepare": "node android-build/android-prepare.js"
   },
   "devDependencies": {
     "electron": "28.3.3",
-    "electron-builder": "^24.13.3"
+    "electron-builder": "^24.13.3",
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
   },
   "dependencies": {
     "electron-updater": "^6.3.9"
@@ -35,7 +40,14 @@
       "!hawa_data/**",
       "!.github/**",
       "!تحميل متطلبات الكامله/**",
-      "!**/*.map"
+      "!**/*.map",
+      "!android-build/**",
+      "!native-android/**",
+      "!android-icons/**",
+      "!build-android.sh",
+      "!build-android.bat",
+      "!ANDROID_README.txt",
+      "!capacitor.config.json"
     ],
     "asar": false,
     "win": {

@@ -3,3 +3,5 @@ release/
 dist/
 dist-android/
 hawa_data/
+android/
+www/
