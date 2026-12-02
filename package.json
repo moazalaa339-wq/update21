@@ -1,7 +1,7 @@
 {
   "name": "hawa-engine",
   "productName": "HawaEngine",
-  "version": "2.89.9",
+  "version": "2.89.7",
   "description": "Hawa Engine - محرك ألعاب مصري",
   "main": "main.js",
   "private": true,
@@ -33,7 +33,6 @@
       "!android/**",
       "!www/**",
       "!hawa_data/**",
-      "!node_modules/**",
       "!.github/**",
       "!تحميل متطلبات الكامله/**",
       "!**/*.map"
