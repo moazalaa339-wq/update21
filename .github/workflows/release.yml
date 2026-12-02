@@ -9,7 +9,8 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  windows:
+    name: Windows installer (كمبيوتر)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,6 +18,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      - name: Download hand-tracking models (MediaPipe)
+        shell: bash
+        run: bash GET_HAND_MODELS.sh
 
       - name: Install dependencies
         run: npm install
@@ -30,3 +35,55 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npx electron-builder --win --publish always
+
+  android:
+    name: Android APK (موبايل)
+    needs: windows          # الـ Windows job بيعمل الـ Release الأول، والـ APK بيتحط عليه
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'    # Capacitor 6 / Gradle 8.2 محتاجين JDK 17 لحد 20
+
+      - name: Install Android SDK packages
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+
+      - name: Download hand-tracking models (MediaPipe)
+        run: bash GET_HAND_MODELS.sh
+
+      - name: Restore signing keystore (عشان التحديث يتنصّب فوق القديم)
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_B64" ]; then
+            mkdir -p "$HOME/.android"
+            echo "$DEBUG_KEYSTORE_B64" | base64 -d > "$HOME/.android/debug.keystore"
+            echo "تم استخدام المفتاح المحفوظ"
+          else
+            echo "تحذير: مفيش secret ANDROID_DEBUG_KEYSTORE_B64 — الـ APK هيتوقّع بمفتاح جديد، والتحديث على الموبايل ممكن ميتنصّبش فوق القديم"
+          fi
+
+      - name: Install npm packages
+        run: npm install
+
+      - name: Build APK
+        run: node android-build/android-build.js
+
+      - name: Upload APK to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          cp dist-android/HawaEngine-debug.apk "dist-android/HawaEngine-$VER.apk"
+          gh release upload "$GITHUB_REF_NAME" "dist-android/HawaEngine-$VER.apk" --clobber
