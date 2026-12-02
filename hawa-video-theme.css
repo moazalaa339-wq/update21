@@ -1,0 +1,503 @@
+/* =====================================================================
+   هوا فيديو — الستايل البصري (تصميم المحرر)
+   ---------------------------------------------------------------------
+   الفكرة: كونسول مونتاج سينمائي. ثلاث طبقات دافية متدرجة (المسرح، الدوك،
+   التايم لاين) بتتقرا كأداة واحدة. التركواز = مفاتيح الكيز والاختيار،
+   الذهبي = رأس التشغيل والتركيز، والأحمر محجوز لزرار التسجيل بس.
+   الشغل ده فوق hawa-video.css بنفس السلكتورات، من غير تغيير في الهيكل
+   أو في أسماء الكلاسات (السكربتات بتعتمد عليها).
+   ===================================================================== */
+
+#videoP[hidden], #hvStage[hidden] { display: none !important; }
+
+:root {
+  --hvv-s0: #07060a;               /* المسرح */
+  --hvv-s1: #0d0b12;               /* الدوك والتايم لاين */
+  --hvv-s2: #161320;               /* الكروت واللوحات */
+  --hvv-s3: #201b2c;               /* المختار والحقول */
+  --hvv-s4: #2a2439;               /* التحويم */
+  --hvv-line: rgba(255, 221, 170, 0.08);
+  --hvv-line-2: rgba(255, 221, 170, 0.16);
+  --hvv-t1: #f3eee3;
+  --hvv-t2: #b4acc0;
+  --hvv-t3: #7b7289;
+  --hvv-teal: #2de2c4;
+  --hvv-teal-soft: rgba(45, 226, 196, 0.12);
+  --hvv-gold: #ffbe3d;
+  --hvv-gold-soft: rgba(255, 190, 61, 0.13);
+  --hvv-red: #e5484d;
+  --hvv-r-sm: 6px;
+  --hvv-r-md: 10px;
+  --hvv-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ---------- الدوك ---------- */
+#videoP {
+  color: var(--hvv-t1);
+  font-family: "Hawa Cairo", Cairo, Tahoma, "Segoe UI", sans-serif;
+}
+#videoP .hv-title { font-weight: 800; font-size: 14px; color: var(--hvv-t1); letter-spacing: 0; }
+#videoP .hv-muted { color: var(--hvv-t3); font-size: 12px; }
+
+/* الأزرار: 3 مستويات واضحة */
+.hv-btn {
+  font: 700 12px/1 "Hawa Cairo", Cairo, Tahoma, sans-serif;
+  color: var(--hvv-t1);
+  background: var(--hvv-s2);
+  border: 1px solid var(--hvv-line-2);
+  border-radius: var(--hvv-r-sm);
+  padding: 8px 11px;
+  min-height: 32px;
+  transition: background-color 120ms var(--hvv-ease), border-color 120ms var(--hvv-ease), color 120ms var(--hvv-ease);
+}
+.hv-btn:hover { background: var(--hvv-s3); border-color: rgba(255, 221, 170, 0.26); }
+.hv-btn:active { background: var(--hvv-s4); }
+.hv-btn.pri {
+  background: var(--hvv-gold);
+  color: #1a1204;
+  border-color: transparent;
+  font-weight: 800;
+}
+.hv-btn.pri:hover { background: #ffc955; border-color: transparent; }
+.hv-btn.ghost { background: transparent; border-color: transparent; color: var(--hvv-t2); }
+.hv-btn.ghost:hover { background: var(--hvv-s2); color: var(--hvv-t1); }
+.hv-btn.danger { color: #ff8a96; background: transparent; border-color: rgba(229, 72, 77, 0.32); }
+.hv-btn.danger:hover { background: rgba(229, 72, 77, 0.1); }
+.hv-btn.on { background: var(--hvv-teal-soft); border-color: rgba(45, 226, 196, 0.5); color: #bff8ee; }
+.hv-btn:disabled { opacity: 0.4; }
+.hv-btn.big { min-height: 42px; font-size: 13px; border-radius: var(--hvv-r-md); }
+
+/* الحقول */
+.hv-input {
+  background: var(--hvv-s0);
+  color: var(--hvv-t1);
+  border: 1px solid var(--hvv-line-2);
+  border-radius: var(--hvv-r-sm);
+  padding: 8px 10px;
+  font: 600 13px "Hawa Cairo", Cairo, Tahoma, sans-serif;
+  transition: border-color 120ms var(--hvv-ease), box-shadow 120ms var(--hvv-ease);
+}
+.hv-input:focus { outline: none; border-color: rgba(45, 226, 196, 0.6); box-shadow: 0 0 0 3px var(--hvv-teal-soft); }
+.hv-input.num { font-variant-numeric: tabular-nums; }
+
+/* الأقسام (تابات بشكل قطعة سيجمنت، بدون ملء ذهبي) */
+.hv-subtabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 3px;
+  background: var(--hvv-s0); border: 1px solid var(--hvv-line); border-radius: 9px;
+}
+.hv-subtabs .hv-btn {
+  background: transparent; border: 0; color: var(--hvv-t2); min-height: 30px; padding: 6px 6px;
+}
+.hv-subtabs .hv-btn:hover { background: var(--hvv-s2); color: var(--hvv-t1); }
+.hv-subtabs .hv-btn.on {
+  background: var(--hvv-s3); color: var(--hvv-t1);
+  box-shadow: inset 0 -2px 0 var(--hvv-gold);
+}
+
+/* عناوين الأقسام: جملة عادية، مش بنفسجي */
+.hv-cat { font-weight: 700; font-size: 12px; color: var(--hvv-t2); margin: 10px 0 6px; }
+
+/* كروت الكائنات والكروت الجاهزة */
+.hv-card {
+  background: var(--hvv-s2);
+  border: 1px solid var(--hvv-line);
+  border-radius: var(--hvv-r-md);
+  color: var(--hvv-t1);
+  font: 600 11px/1.3 "Hawa Cairo", Cairo, Tahoma, sans-serif;
+  transition: background-color 120ms var(--hvv-ease), border-color 120ms var(--hvv-ease);
+}
+.hv-card span { font-size: 18px; }
+.hv-card:hover { background: var(--hvv-s3); border-color: var(--hvv-line-2); }
+.hv-card.on {
+  background: var(--hvv-teal-soft);
+  border-color: rgba(45, 226, 196, 0.5);
+  box-shadow: inset 2px 0 0 var(--hvv-teal);
+}
+.hv-grid { gap: 6px; }
+
+/* المشاريع */
+.hv-proj {
+  background: var(--hvv-s2);
+  border: 1px solid var(--hvv-line);
+  border-radius: var(--hvv-r-md);
+  padding: 10px 10px;
+}
+.hv-proj:hover { border-color: var(--hvv-line-2); }
+.hv-proj b { font-weight: 700; font-size: 13px; }
+.hv-proj small { color: var(--hvv-t3); font-variant-numeric: tabular-nums; }
+
+/* صفوف الاختيار (الكائنات في القائمة) */
+.hv-row-item {
+  background: var(--hvv-s2);
+  border: 1px solid var(--hvv-line);
+  border-radius: 8px;
+  padding: 7px 9px;
+  transition: background-color 120ms var(--hvv-ease);
+}
+.hv-row-item:hover { background: var(--hvv-s3); }
+.hv-row-item.on {
+  background: var(--hvv-teal-soft);
+  border-color: rgba(45, 226, 196, 0.45);
+  box-shadow: inset 2px 0 0 var(--hvv-teal);
+}
+.hv-row-item small { color: var(--hvv-t3); font-variant-numeric: tabular-nums; }
+
+/* حقول الإحداثيات */
+.hv-field > span { color: var(--hvv-t2); font-weight: 600; font-size: 12px; }
+.hv-field .hv-input { font-variant-numeric: tabular-nums; }
+
+/* ملاحظة الاختيار */
+.hv-sel-note {
+  color: var(--hvv-t2);
+  background: var(--hvv-gold-soft);
+  border: 1px solid rgba(255, 190, 61, 0.22);
+  border-radius: var(--hvv-r-md);
+}
+
+/* ---------- المسرح ---------- */
+#hvStage {
+  background: var(--hvv-s0);
+  color: var(--hvv-t1);
+  font-family: "Hawa Cairo", Cairo, Tahoma, sans-serif;
+}
+#hvCv { cursor: default; }
+#hvStage.hv-armed #hvCv { cursor: copy; }
+
+/* شريط الأدوات العائم: زجاج داكن خفيف */
+.hv-seg {
+  background: rgba(13, 11, 18, 0.72);
+  border: 1px solid var(--hvv-line-2);
+  border-radius: 11px;
+  padding: 3px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.hv-seg .hv-btn { background: transparent; border: 0; color: var(--hvv-t2); min-height: 30px; }
+.hv-seg .hv-btn:hover { background: var(--hvv-s3); color: var(--hvv-t1); }
+.hv-seg .hv-btn.on { background: var(--hvv-s4); color: var(--hvv-t1); box-shadow: inset 0 -2px 0 var(--hvv-gold); }
+
+/* سطر التلميح أسفل المسرح */
+.hv-hint {
+  background: rgba(13, 11, 18, 0.78);
+  border: 1px solid var(--hvv-line);
+  border-radius: var(--hvv-r-sm);
+  color: var(--hvv-t2);
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* نافذة المعاينة (PiP) */
+.hv-pip {
+  background: #000;
+  border: 1px solid var(--hvv-line-2);
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+.hv-pip span {
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--hvv-t1);
+  font-weight: 700;
+  border-radius: 5px;
+}
+
+/* الحالة الفاضية */
+.hv-empty { color: var(--hvv-t3); }
+.hv-empty b { font-size: 16px; color: var(--hvv-t1); font-weight: 800; }
+
+/* مربع التحديد */
+.hv-marq { border: 1px solid var(--hvv-teal); background: var(--hvv-teal-soft); border-radius: 2px; }
+.hv-marq.del { border-color: #ff8a96; background: rgba(229, 72, 77, 0.1); }
+
+/* ---------- التايم لاين ---------- */
+#hvTL {
+  background: var(--hvv-s1);
+  border-top: 1px solid var(--hvv-line-2);
+}
+.hv-tl-bar {
+  background: var(--hvv-s1);
+  border-bottom: 1px solid var(--hvv-line);
+  padding: 8px 12px;
+}
+.hv-tl-bar .hv-btn { min-height: 30px; }
+
+/* زرار التسجيل: الأحمر هنا بس، ومعاه نقطة بدل كتلة كاملة */
+.hv-rec {
+  background: var(--hvv-red) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  min-width: 36px;
+}
+.hv-rec:hover { background: #f05a5f !important; }
+.hv-rec.live { box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.28); }
+
+/* عداد الوقت: أرقام ثابتة العرض، ذهبي خافت */
+.hv-time {
+  font: 700 13px/1 "Hawa Cairo", Cairo, Tahoma, sans-serif;
+  color: var(--hvv-gold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  min-width: 150px;
+  padding: 6px 10px;
+  background: var(--hvv-s0);
+  border: 1px solid var(--hvv-line);
+  border-radius: var(--hvv-r-sm);
+}
+
+.hv-zoom input[type=range] { accent-color: var(--hvv-teal); }
+
+/* المسطرة */
+.hv-ruler-row { background: var(--hvv-s1); }
+.hv-ruler-row .hv-rl { background: var(--hvv-s1); color: var(--hvv-t3); font-weight: 600; }
+.hv-ruler { border-bottom: 1px solid var(--hvv-line-2); }
+.hv-ruler i { background: rgba(255, 221, 170, 0.22); }
+.hv-ruler em {
+  color: var(--hvv-t3);
+  font-family: "Hawa Cairo", Cairo, Tahoma, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* تسجيل الكيز: منطقة مميزة خفيفة */
+.hv-rec-span { background: rgba(229, 72, 77, 0.14); border-inline-start: 2px solid var(--hvv-red); }
+
+/* الصفوف */
+.hv-row { border-bottom: 1px solid var(--hvv-line); }
+.hv-row:hover .hv-rt { background-color: rgba(255, 221, 170, 0.02); }
+.hv-row.sel .hv-rl { background: var(--hvv-teal-soft); box-shadow: inset 2px 0 0 var(--hvv-teal); }
+.hv-rl {
+  background: var(--hvv-s1);
+  border-inline-end: 1px solid var(--hvv-line);
+  color: var(--hvv-t1);
+  font-weight: 600;
+}
+.hv-rl small { color: var(--hvv-t3); font-variant-numeric: tabular-nums; }
+.hv-rl:hover { background: var(--hvv-s2); }
+.hv-row.sel .hv-rl:hover { background: var(--hvv-teal-soft); }
+
+/* المفاتيح: ماسة تركواز، والمختار بحلقة ذهبية */
+.hv-key {
+  background: var(--hvv-teal);
+  border: 2px solid var(--hvv-s1);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  transition: transform 120ms var(--hvv-ease);
+}
+.hv-key:hover { transform: rotate(45deg) scale(1.15); }
+.hv-key.cam { background: #ff9d5c; }
+.hv-key.sel { background: #fff3cf; outline: 2px solid var(--hvv-gold); outline-offset: 2px; }
+
+/* رأس التشغيل: خط ذهبي رفيع وكابيتال واضح */
+.hv-head-line {
+  background: var(--hvv-gold);
+  width: 1px;
+  box-shadow: 0 0 8px rgba(255, 190, 61, 0.45);
+}
+.hv-head-cap {
+  background: var(--hvv-gold);
+  border-radius: 3px 3px 6px 6px;
+  width: 12px;
+  height: 12px;
+  margin: 0 0 0 -6px;
+}
+
+/* صفوف الكائن الفرعية */
+.hv-row.sub { background: rgba(255, 221, 170, 0.015); }
+.hv-row.sub .hv-rl { color: var(--hvv-t2); font-weight: 500; }
+.hv-row.sub .hv-rl small { color: var(--hvv-gold); }
+
+/* وقت الكائن الخاص (المحلي) */
+.hv-own { background: var(--hvv-gold); box-shadow: 0 0 6px rgba(255, 190, 61, 0.45); }
+
+/* الطبقات الزمنية: شريط هادئ بدل البرتقالي الصارخ */
+.hv-layer {
+  background: rgba(255, 190, 61, 0.14);
+  border: 1px solid rgba(255, 190, 61, 0.42);
+  color: #ffe2a0;
+  font-weight: 600;
+  border-radius: 6px;
+}
+.hv-layer:hover { background: rgba(255, 190, 61, 0.22); }
+.hv-layer.bad { background: rgba(229, 72, 77, 0.18); border-color: rgba(229, 72, 77, 0.5); color: #ffc2c6; }
+
+/* قائمة المشاهد */
+.hv-scenes {
+  background: rgba(13, 11, 18, 0.9);
+  border: 1px solid var(--hvv-line-2);
+  border-radius: var(--hvv-r-md);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.hv-scn-h { color: var(--hvv-t1); font-weight: 800; }
+.hv-scn-h small { color: var(--hvv-t3); }
+.hv-scn { color: var(--hvv-t1); border-radius: 7px; }
+.hv-scn:hover { background: var(--hvv-s2); }
+.hv-scn.on {
+  background: var(--hvv-teal-soft);
+  border-color: rgba(45, 226, 196, 0.42);
+  box-shadow: inset 2px 0 0 var(--hvv-teal);
+}
+
+/* أزرار الصف الصغيرة (طبقات / عام-خاص / حذف) */
+.hv-rl .hv-open, .hv-rl .hv-mode, .hv-x {
+  background: var(--hvv-s2);
+  color: var(--hvv-t2);
+  border: 1px solid var(--hvv-line);
+  border-radius: 5px;
+  font-weight: 700;
+}
+.hv-rl .hv-open:hover, .hv-rl .hv-mode:hover { background: var(--hvv-s3); color: var(--hvv-t1); }
+.hv-rl .hv-open.on { color: var(--hvv-gold); background: var(--hvv-gold-soft); border-color: rgba(255, 190, 61, 0.4); }
+.hv-rl .hv-mode.priv { color: #ff9aa2; background: rgba(229, 72, 77, 0.14); border-color: rgba(229, 72, 77, 0.35); }
+.hv-x { color: #ff9aa2; background: transparent; border-color: transparent; }
+.hv-x:hover { background: rgba(229, 72, 77, 0.12); }
+
+/* قسم الحركات */
+.hv-anim-card {
+  background: var(--hvv-s2);
+  border: 1px solid var(--hvv-line);
+  border-radius: var(--hvv-r-md);
+  transition: border-color 120ms var(--hvv-ease), background-color 120ms var(--hvv-ease);
+}
+.hv-anim-card:hover { border-color: var(--hvv-line-2); }
+.hv-anim-card.on {
+  background: var(--hvv-gold-soft);
+  border-color: rgba(255, 190, 61, 0.45);
+  box-shadow: inset 2px 0 0 var(--hvv-gold);
+}
+.hv-anim-meta b { color: var(--hvv-t1); font-weight: 700; }
+.hv-anim-meta small { color: var(--hvv-t3); }
+.hv-code { color: var(--hvv-t2); }
+
+/* ---------- الحركة مع تقليل الحركة ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hv-key, .hv-btn, .hv-card, .hv-row-item { transition: none !important; }
+  .hv-rec.live { animation: none !important; }
+}
+
+/* ---------- الموبايل ---------- */
+@media (max-width: 760px) {
+  .hv-time { min-width: 0; font-size: 12px; }
+  .hv-subtabs .hv-btn { min-height: 34px; }
+}
+
+/* =====================================================================
+   v121 — أسماء كاملة، عمود قابل للسحب، ظبط الجو، الأماكن المحفوظة
+   ===================================================================== */
+
+/* عمود الأسماء: عرض من المتغير (ينسحب بالمقبض) */
+#hvTL { --hv-lw: 190px; }
+.hv-rl, .hv-ruler-row .hv-rl {
+  flex: 0 0 var(--hv-lw, 190px);
+  width: var(--hv-lw, 190px);
+}
+
+/* الاسم: ما يتقطعش بـ "…" — بيتصغر (من الـ JS)، ولو لسه طويل بيلف على سطرين */
+.hv-rl b {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.2;
+}
+.hv-scn b {
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: clip;
+}
+.hv-row-item b { white-space: normal; word-break: break-word; line-height: 1.2; }
+
+/* مقبض سحب عرض العمود */
+.hv-lw-grip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -4px;
+  width: 8px;
+  cursor: col-resize;
+  z-index: 8;
+  background: transparent;
+}
+.hv-lw-grip:hover,
+.hv-lw-grip:active {
+  background: linear-gradient(to right, transparent 3px, var(--hvv-gold) 3px, var(--hvv-gold) 5px, transparent 5px);
+}
+
+/* لوحة الجو والأماكن */
+.hv-presets { grid-template-columns: repeat(4, 1fr); margin-bottom: 4px; }
+.hv-presets .hv-btn { font-size: 11.5px; padding: 7px 4px; }
+.hv-slider-row {
+  display: grid;
+  grid-template-columns: 46px 1fr minmax(64px, auto);
+  gap: 8px;
+  align-items: center;
+  margin: 10px 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--hvv-t2);
+}
+.hv-slider-row input[type=range] { width: 100%; accent-color: var(--hvv-gold); }
+.hv-slider-row b {
+  color: var(--hvv-t1);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: end;
+}
+.hv-slider-row b:empty { display: none; }
+
+/* ===== v122: قسم الكائنات البرمجية والحركات بنفس شكل قسم البناء ===== */
+#videoP .sub { margin: 2px 0 8px; }
+#videoP .hv-pbar { margin-bottom: 8px; flex-wrap: wrap; }
+#videoP .hv-search { margin-bottom: 8px; }
+#videoP .hv-pgrid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 10px; margin: 6px 0 10px;
+}
+#videoP .hv-pcard.pcard {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  min-width: 0; padding: 12px 10px 10px; text-align: center; overflow: visible; cursor: pointer;
+  border-radius: 14px; border: 1px solid rgba(167, 139, 250, .28);
+  background: linear-gradient(165deg, #16122a 0%, #0f0d18 100%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .04);
+  transition: transform .18s, border-color .18s, box-shadow .18s;
+}
+#videoP .hv-pcard.pcard::before {
+  content: ""; position: absolute; inset-inline-start: 0; top: 10%; bottom: 10%; width: 3px;
+  border-radius: 0 3px 3px 0; background: linear-gradient(180deg, #a78bfa, #2de2c4); opacity: .85;
+}
+#videoP .hv-pcard.pcard:hover {
+  transform: translateY(-3px); border-color: rgba(45, 226, 196, .55);
+  box-shadow: 0 14px 32px rgba(45, 226, 196, .12), 0 8px 20px rgba(0, 0, 0, .35);
+}
+#videoP .hv-pcard.pcard.hv-picked {
+  border-color: rgba(45, 226, 196, .65);
+  background: linear-gradient(165deg, rgba(45, 226, 196, .14), #0f0d18 70%);
+}
+#videoP .hv-pico {
+  font-size: 22px; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+  background: linear-gradient(145deg, rgba(167, 139, 250, .25), rgba(45, 226, 196, .12));
+  border: 1px solid rgba(167, 139, 250, .35); box-shadow: 0 0 18px rgba(167, 139, 250, .18);
+}
+#videoP .hv-pcard .pc-name { font-weight: 800; color: #f0e9ff; max-width: 100%; line-height: 1.25; }
+#videoP .hv-pcard .pc-meta { width: 100%; }
+#videoP .hv-pcard .pc-meta em { font-size: 10.5px; color: #9aa3b8; font-style: normal; }
+#videoP .hv-pbtns { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; width: 100%; }
+#videoP .hv-pbtns button { flex: 1 1 auto; min-width: 0; padding: 4px 6px; font-size: 11px; border-radius: 8px; }
+#videoP .hv-pbtns button.red { flex: 0 0 auto; color: #fca5a5; }
+#videoP .hv-acard.hv-edit { grid-column: 1 / -1; align-items: stretch; text-align: start; }
+#videoP .hv-acard .hv-anim-edit { width: 100%; margin-top: 4px; display: flex; flex-direction: column; gap: 6px; }
+#videoP .hv-fold { margin-top: 10px; }
+#videoP .hv-empty-note {
+  font-size: 12px; color: #8b8497; text-align: center; padding: 14px 10px; line-height: 1.5;
+  border: 1px dashed rgba(167, 139, 250, .25); border-radius: 12px;
+}

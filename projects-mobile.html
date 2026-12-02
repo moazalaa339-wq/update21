@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0806">
+<title>مشاريع محرك هوا</title>
+<script src="hawa-dir.js"></script>
+<script src="hawa-fx.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;font-family:Cairo,Tahoma,sans-serif;user-select:none;overflow:hidden;color:#fef3c7;
+  background:linear-gradient(160deg,#0a0806 0%,#16100c 40%,#0e0a06 100%)}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column}
+.top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;flex-wrap:wrap;
+  border-bottom:1px solid rgba(251,191,36,.22);background:rgba(12,9,6,.92)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:40px;height:40px;border-radius:12px;border:1.5px solid rgba(251,191,36,.5)}
+.brand h1{font-size:1.05rem;font-weight:900;color:#fde68a}
+.brand p{font-size:.7rem;color:#d4a84b}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+button{border:0;cursor:pointer;font-family:inherit;font-weight:800;border-radius:12px;min-height:44px;padding:10px 14px;font-size:.86rem}
+.btn-gold{background:linear-gradient(135deg,#fbbf24,#d97706);color:#1c1005}
+.btn-dark{background:rgba(30,22,14,.95);color:#fde68a;border:1px solid rgba(251,191,36,.28)}
+.btn-red{background:rgba(127,29,29,.9);color:#fecaca;border:1px solid rgba(248,113,113,.4)}
+.btn-teal{background:linear-gradient(135deg,#2de2c4,#0f766e);color:#042f2e}
+.store-bar{flex:none;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(20,14,10,.85);border-bottom:1px solid rgba(251,191,36,.15);flex-wrap:wrap}
+.store-bar .path{flex:1;min-width:120px;font-size:.8rem;color:#fcd34d;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wrap{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px}
+.msg{text-align:center;font-size:.84rem;margin:0 0 12px;font-weight:700;min-height:1.2em;color:#c4a35a}
+.msg.ok{color:#5ff0a4}.msg.err{color:#f87171}
+.hint{text-align:center;font-size:.76rem;color:rgba(253,230,138,.5);margin-bottom:14px;line-height:1.45}
+.grid{display:grid;grid-template-columns:1fr;gap:12px;max-width:560px;margin:0 auto}
+@media(min-width:520px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:linear-gradient(165deg,rgba(32,24,16,.98),rgba(14,10,8,.99));border:1px solid rgba(251,191,36,.22);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.card.selected{border-color:#fbbf24;box-shadow:0 0 0 2px rgba(251,191,36,.35)}
+.card .nm{font-size:1rem;font-weight:900;color:#fde68a}
+.card .meta{font-size:.75rem;color:#c4a35a;line-height:1.4}
+.card .row{display:flex;gap:8px;flex-wrap:wrap}
+.card .row button{flex:1;min-width:90px;min-height:42px}
+.empty{text-align:center;padding:40px 16px;color:#c4a35a;font-weight:700;line-height:1.6}
+.modal{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);padding:0}
+.modal.show{display:flex}
+.modal .box{width:100%;max-width:480px;background:#16100c;border:1px solid rgba(251,191,36,.35);border-radius:18px 18px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
+.modal h3{color:#fde68a;margin-bottom:12px}
+.modal label{display:block;font-size:.78rem;color:#c4a35a;margin:0 0 6px;font-weight:700}
+.modal input{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(251,191,36,.3);background:#0a0806;color:#fef3c7;font:700 16px Cairo,Tahoma,sans-serif;margin-bottom:12px}
+.modal .loc{padding:12px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(251,191,36,.2);color:#fde68a;font-size:.85rem;margin-bottom:12px;word-break:break-all}
+.modal .row{display:flex;gap:8px;flex-wrap:wrap}
+.modal .row button{flex:1;min-width:40%}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="logo.png" alt="" onerror="this.style.display='none'"/>
+    <div><h1>المشاريع</h1><p>حدد مشروعاً ثم افتحه</p></div>
+  </div>
+  <div class="acts">
+    <button type="button" class="btn-dark" id="btnBack">رجوع</button>
+    <button type="button" class="btn-dark" id="btnImport">⬆ رفع مشروع</button>
+    <button type="button" class="btn-gold" id="btnNew">+ جديد</button>
+    <input type="file" id="fileImport" accept=".zip,.json,application/zip,application/json"/>
+  </div>
+</header>
+<div class="wrap">
+  <div class="msg" id="msg"></div>
+  <p class="hint">كل مشاريعك تظهر هنا معاً. مكان التخزين بيتحدد عند <b>إنشاء</b> المشروع أو من <b>إعداداته</b> فقط — مش من القائمة.</p>
+  <div class="grid" id="list"></div>
+  <div class="empty" id="empty" hidden>لا يوجد مشاريع.<br>أنشئ مشروعاً أو ارفع ملف.</div>
+</div>
+<div class="modal" id="modal">
+  <div class="box">
+    <h3 id="modalTitle">إعدادات المشروع</h3>
+    <label for="projName">اسم المشروع</label>
+    <input id="projName" maxlength="48" placeholder="اسم المشروع" autocomplete="off"/>
+    <label>مكان حفظ هذا المشروع</label>
+    <div class="loc" id="projLoc">—</div>
+    <div class="row">
+      <button type="button" class="btn-dark" id="btnChangeProjStore">📁 اختيار مجلد للحفظ</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="btn-dark" id="modalCancel">إلغاء</button>
+      <button type="button" class="btn-teal" id="modalOk">حفظ</button>
+    </div>
+  </div>
+</div>
+<script src="jszip.min.js"></script>
+<script>
+(function(){
+  var STORES_KEY = 'hawa_mproj_stores';
+  var ACTIVE_STORE = 'hawa_mproj_store_active';
+  var selectedId = null;
+  var selectedStoreId = null;
+  var modalMode = 'settings';
+  var modalTarget = null; // {id, name, storeId, ...}
+  var pendingImport = null;
+  var pendingStore = null; // {id,name,uri,path,kind}
+
+  function setMsg(t, ok){
+    var el = document.getElementById('msg');
+    el.textContent = t || '';
+    el.className = 'msg' + (ok === true ? ' ok' : ok === false ? ' err' : '');
+  }
+  function uid(){ return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function fmtDate(ts){
+    try { return new Date(ts).toLocaleString('ar-EG', { dateStyle:'medium', timeStyle:'short' }); }
+    catch(_){ return ''; }
+  }
+  function loadStores(){
+    try {
+      var a = JSON.parse(localStorage.getItem(STORES_KEY) || '[]');
+      if (Array.isArray(a) && a.length) return a;
+    } catch(_){}
+    var def = [{ id: 'default', name: 'التخزين الافتراضي (التطبيق)', kind: 'app' }];
+    saveStores(def); return def;
+  }
+  function saveStores(a){ try { localStorage.setItem(STORES_KEY, JSON.stringify(a)); } catch(_){} }
+  function activeStoreId(){ try { return localStorage.getItem(ACTIVE_STORE) || 'default'; } catch(_){ return 'default'; } }
+  function setActiveStore(id){ try { localStorage.setItem(ACTIVE_STORE, id); } catch(_){} }
+  function storeById(id){
+    return loadStores().find(function(s){ return s.id === id; }) || { id: id || 'default', name: 'التخزين الافتراضي (التطبيق)', kind: 'app' };
+  }
+  function idxKey(storeId){ return 'hawa_mproj_index_' + storeId; }
+  function dataKey(storeId, pid){ return 'hawa_mproj_data_' + storeId + '_' + pid; }
+  function loadIndex(storeId){ try { return JSON.parse(localStorage.getItem(idxKey(storeId)) || '[]') || []; } catch(_){ return []; } }
+  function saveIndex(storeId, arr){ try { localStorage.setItem(idxKey(storeId), JSON.stringify(arr)); } catch(e){ setMsg('مساحة التخزين ممتلئة؟', false); } }
+
+  /** كل المشاريع من كل أماكن التخزين — عشان مفيش مشروع يختفي لما تغيّر مكان */
+  function loadAllProjects(){
+    var stores = loadStores();
+    var out = [];
+    var seen = {};
+    stores.forEach(function(s){
+      loadIndex(s.id).forEach(function(p){
+        if (!p || !p.id) return;
+        var key = s.id + '::' + p.id;
+        if (seen[key]) return;
+        seen[key] = 1;
+        out.push({
+          id: p.id,
+          name: p.name || 'بدون اسم',
+          createdAt: p.createdAt || 0,
+          updatedAt: p.updatedAt || p.createdAt || 0,
+          storeId: s.id,
+          storeName: s.name || s.id
+        });
+      });
+    });
+    // هجرة: لو فيه مفاتيح قديمة لمخزن default فقط
+    out.sort(function(a,b){ return (b.updatedAt||0) - (a.updatedAt||0); });
+    return out;
+  }
+
+  function emptyProject(name){
+    return { name: name || 'مشروع جديد', objs: [], scripts: [], sdefs: [], nid: 1, media: {}, mediaOrder: [], mediaFolders: [], progressScripts: [], savedAt: Date.now() };
+  }
+
+  /** اختيار مجلد لحفظ مشروع معيّن — مش لتغيير «العرض» كله */
+  async function pickFolderForProject(){
+    setMsg('اختر مجلد من ملفات الجهاز لهذا المشروع…', true);
+    if (!window.HawaDeviceFS || !HawaDeviceFS.pickDirectory) {
+      setMsg('اختيار المجلد غير متاح — أعد بناء التطبيق (HawaDir)', false);
+      return null;
+    }
+    try {
+      var r = await HawaDeviceFS.pickDirectory();
+      if (!r) { setMsg('لم يتم اختيار مجلد', false); return null; }
+      var stores = loadStores();
+      // لو نفس الـ URI موجود قبل كده، استخدمه
+      var same = stores.find(function(s){ return s.uri && r.uri && s.uri === r.uri; });
+      if (same) {
+        setMsg('تم اختيار: ' + (same.name || r.name), true);
+        return same;
+      }
+      var id = 'dir_' + Date.now().toString(36);
+      var entry = { id: id, name: '📁 ' + (r.name || r.path || 'مجلد'), kind: r.kind || 'device', path: r.path || r.name, uri: r.uri || null };
+      stores.push(entry);
+      saveStores(stores);
+      setMsg('تم اختيار المجلد: ' + (r.name || r.path), true);
+      return entry;
+    } catch (e) {
+      var msg = String((e && e.message) || e || '');
+      if (/cancel/i.test(msg)) { setMsg('تم الإلغاء', false); return null; }
+      setMsg('فشل اختيار المجلد: ' + msg, false);
+      return null;
+    }
+  }
+
+  function render(){
+    var all = loadAllProjects();
+    var listEl = document.getElementById('list');
+    var emptyEl = document.getElementById('empty');
+    listEl.innerHTML = '';
+    emptyEl.hidden = all.length > 0;
+    all.forEach(function(p){
+      var card = document.createElement('div');
+      var isSel = selectedId === p.id && selectedStoreId === p.storeId;
+      card.className = 'card' + (isSel ? ' selected' : '');
+      card.innerHTML = '<div class="nm"></div><div class="meta"></div><div class="row">' +
+        '<button type="button" class="btn-teal b-open">فتح</button>' +
+        '<button type="button" class="btn-dark b-settings">إعدادات</button>' +
+        '<button type="button" class="btn-red b-del">حذف</button></div>';
+      card.querySelector('.nm').textContent = p.name || 'بدون اسم';
+      card.querySelector('.meta').textContent = 'آخر تعديل: ' + fmtDate(p.updatedAt || p.createdAt || 0) +
+        '\nالمكان: ' + (p.storeName || '—');
+      card.onclick = function(e){
+        if (e.target.closest('button')) return;
+        selectedId = p.id; selectedStoreId = p.storeId; render();
+      };
+      card.querySelector('.b-open').onclick = function(e){ e.stopPropagation(); openProject(p.storeId, p.id); };
+      card.querySelector('.b-settings').onclick = function(e){ e.stopPropagation(); openSettings(p); };
+      card.querySelector('.b-del').onclick = function(e){
+        e.stopPropagation();
+        if (!confirm('حذف «' + (p.name||'') + '»؟')) return;
+        saveIndex(p.storeId, loadIndex(p.storeId).filter(function(x){ return x.id !== p.id; }));
+        try { localStorage.removeItem(dataKey(p.storeId, p.id)); } catch(_){}
+        if (selectedId === p.id && selectedStoreId === p.storeId) { selectedId = null; selectedStoreId = null; }
+        setMsg('تم الحذف', true); render();
+      };
+      listEl.appendChild(card);
+    });
+  }
+
+  async function openProject(storeId, id){
+    var raw = null;
+    try { raw = localStorage.getItem(dataKey(storeId, id)); } catch(_){}
+    // لو فيه مجلد SAF — حمّل النسخة الكاملة (ميديا من الملفات)
+    try {
+      var st = storeById(storeId);
+      var meta = loadIndex(storeId).find(function(x){ return x.id === id; });
+      var folderHint = null;
+      try { folderHint = localStorage.getItem('hawa_mproj_folder_' + id); } catch(_){}
+      var pname = folderHint || (meta && meta.name) || null;
+      if (st && st.uri && pname && window.HawaDeviceFS && HawaDeviceFS.loadFullProject) {
+        try {
+          var full = await HawaDeviceFS.loadFullProject(st.uri, pname);
+          if (full) {
+            raw = JSON.stringify(full);
+            try { localStorage.setItem(dataKey(storeId, id), raw); } catch(_){}
+          }
+        } catch (le) { console.warn('SAF load project', le); }
+      }
+    } catch (_) {}
+    if (!raw) {
+      var name = 'مشروع';
+      try { var f = loadIndex(storeId).find(function(x){ return x.id === id; }); if (f) name = f.name; } catch(_){}
+      raw = JSON.stringify(emptyProject(name));
+      try { localStorage.setItem(dataKey(storeId, id), raw); } catch(e){ setMsg('تعذّر تجهيز المشروع', false); return; }
+    }
+    try {
+      localStorage.setItem('hawa_game', raw);
+      sessionStorage.setItem('hawa_game', raw);
+      sessionStorage.setItem('hawa_game_data', raw);
+      sessionStorage.setItem('hawa_mproj_active', id);
+      localStorage.setItem('hawa_mproj_active', id);
+      sessionStorage.setItem('hawa_mproj_store', storeId);
+      localStorage.setItem('hawa_mproj_store', storeId);
+      setActiveStore(storeId);
+    } catch(e){ setMsg('مساحة التخزين غير كافية', false); return; }
+    var __u = 'build.html?mproj=' + encodeURIComponent(id) + '&mstore=' + encodeURIComponent(storeId) + '&t=' + Date.now(); if (window.HawaFX && !HawaFX.busy) HawaFX.navigate('build', __u); else location.href = __u;
+  }
+
+  function openSettings(p){
+    modalMode = 'settings';
+    modalTarget = p;
+    pendingStore = null;
+    document.getElementById('modalTitle').textContent = 'إعدادات المشروع';
+    document.getElementById('projName').value = (p && p.name) || '';
+    document.getElementById('projLoc').textContent = (p && p.storeName) || storeById(p && p.storeId).name || 'التخزين الافتراضي';
+    document.getElementById('modal').classList.add('show');
+  }
+  function openCreate(mode){
+    modalMode = mode || 'new';
+    modalTarget = null;
+    pendingStore = null;
+    pendingImport = mode === 'import' ? pendingImport : null;
+    document.getElementById('modalTitle').textContent = mode === 'import' ? 'رفع مشروع' : 'مشروع جديد';
+    document.getElementById('projName').value = (pendingImport && pendingImport.name) || '';
+    // افتراضي: تخزين التطبيق — المستخدم يقدر يغيّر من الزر
+    var def = storeById('default');
+    pendingStore = def;
+    document.getElementById('projLoc').textContent = def.name + ' — أو اختر مجلد';
+    document.getElementById('modal').classList.add('show');
+  }
+  function closeModal(){ document.getElementById('modal').classList.remove('show'); }
+
+  document.getElementById('btnChangeProjStore').onclick = async function(){
+    var e = await pickFolderForProject();
+    if (e) {
+      pendingStore = e;
+      document.getElementById('projLoc').textContent = e.name;
+    }
+  };
+  document.getElementById('btnNew').onclick = function(){ pendingImport = null; openCreate('new'); };
+  document.getElementById('btnImport').onclick = function(){ document.getElementById('fileImport').click(); };
+  document.getElementById('fileImport').onchange = async function(){
+    var f = this.files && this.files[0]; this.value = '';
+    if (!f) return;
+    try {
+      var data = null, name = f.name.replace(/\.(zip|json)$/i,'');
+      if (/\.json$/i.test(f.name)) data = JSON.parse(await f.text());
+      else if (window.JSZip) {
+        var zip = await JSZip.loadAsync(await f.arrayBuffer());
+        var file = zip.file(/project.*\.json$/i)[0] || zip.file(/\.json$/i)[0];
+        if (!file) {
+          var names = Object.keys(zip.files).filter(function(n){ return /\.json$/i.test(n) && !zip.files[n].dir; });
+          if (names[0]) file = zip.file(names[0]);
+        }
+        if (!file) { setMsg('لا يوجد JSON داخل الـ ZIP', false); return; }
+        data = JSON.parse(await file.async('text'));
+      } else { setMsg('JSZip غير متاح', false); return; }
+      if (data && data.name) name = data.name;
+      pendingImport = { name: name, data: data };
+      openCreate('import');
+    } catch(e){ setMsg('فشل قراءة الملف', false); }
+  };
+  document.getElementById('modalCancel').onclick = closeModal;
+  document.getElementById('modalOk').onclick = async function(){
+    var name = (document.getElementById('projName').value || '').trim();
+    if (!name) { setMsg('اكتب اسم المشروع', false); return; }
+
+    if (modalMode === 'settings' && modalTarget) {
+      var oldStore = modalTarget.storeId || 'default';
+      var arr = loadIndex(oldStore).filter(function(x){ return x.id !== modalTarget.id; });
+      var item = null;
+      try {
+        item = loadIndex(oldStore).find(function(x){ return x.id === modalTarget.id; }) || {
+          id: modalTarget.id, name: modalTarget.name, createdAt: modalTarget.createdAt || Date.now(), updatedAt: Date.now()
+        };
+      } catch(_){}
+      if (!item) item = { id: modalTarget.id, name: name, createdAt: Date.now(), updatedAt: Date.now() };
+      item.name = name;
+      item.updatedAt = Date.now();
+
+      var newStoreId = (pendingStore && pendingStore.id) ? pendingStore.id : oldStore;
+      if (newStoreId !== oldStore) {
+        // نقل البيانات
+        var data = null;
+        try { data = localStorage.getItem(dataKey(oldStore, modalTarget.id)); } catch(_){}
+        try { localStorage.removeItem(dataKey(oldStore, modalTarget.id)); } catch(_){}
+        saveIndex(oldStore, arr);
+        var arr2 = loadIndex(newStoreId);
+        arr2 = arr2.filter(function(x){ return x.id !== item.id; });
+        arr2.push(item);
+        saveIndex(newStoreId, arr2);
+        if (data) {
+          try {
+            var d = JSON.parse(data);
+            if (d) d.name = name;
+            localStorage.setItem(dataKey(newStoreId, modalTarget.id), JSON.stringify(d || JSON.parse(data)));
+          } catch(_){
+            try { localStorage.setItem(dataKey(newStoreId, modalTarget.id), data); } catch(__){}
+          }
+        }
+      } else {
+        arr.push(item);
+        saveIndex(oldStore, arr);
+        try {
+          var d2 = JSON.parse(localStorage.getItem(dataKey(oldStore, modalTarget.id)) || 'null');
+          if (d2) { d2.name = name; localStorage.setItem(dataKey(oldStore, modalTarget.id), JSON.stringify(d2)); }
+        } catch(_){}
+      }
+      closeModal(); setMsg('تم حفظ الإعدادات', true); render(); return;
+    }
+
+    // إنشاء / استيراد — التخزين الافتراضي مسموح، أو المجلد اللي اختاره المستخدم
+    var storeId = (pendingStore && pendingStore.id) || 'default';
+    var id = uid();
+    var payload = pendingImport && pendingImport.data ? pendingImport.data : emptyProject(name);
+    payload.name = name;
+    var arrN = loadIndex(storeId);
+    arrN.push({ id: id, name: name, createdAt: Date.now(), updatedAt: Date.now() });
+    saveIndex(storeId, arrN);
+    try { localStorage.setItem(dataKey(storeId, id), JSON.stringify(payload)); }
+    catch(err){ setMsg('فشل الحفظ', false); return; }
+    // كتابة فعلية في مجلد الجهاز لو متاح
+    try {
+      var st = storeById(storeId);
+      if (st && st.uri && window.HawaDeviceFS && HawaDeviceFS.saveProjectToFolder) {
+        await HawaDeviceFS.saveFullProject ? await HawaDeviceFS.saveFullProject(st.uri, name, payload) : await HawaDeviceFS.saveProjectToFolder(st.uri, name, payload);
+      }
+    } catch (we) {
+      console.warn(we);
+      setMsg('اتحفظ محلياً لكن فشل الكتابة في المجلد: ' + (we.message||we), false);
+      setActiveStore(storeId);
+      closeModal(); selectedId = id; selectedStoreId = storeId; pendingImport = null; pendingStore = null;
+      render();
+      return;
+    }
+    setActiveStore(storeId);
+    closeModal(); selectedId = id; selectedStoreId = storeId; pendingImport = null; pendingStore = null;
+    setMsg(modalMode === 'import' ? 'تم الرفع — حدده ثم افتح' : 'تم الإنشاء والحفظ', true);
+    render();
+  };
+  document.getElementById('btnBack').onclick = function(){ location.href = 'mode-select.html'; };
+  document.getElementById('modal').onclick = function(e){ if (e.target.id === 'modal') closeModal(); };
+
+  render();
+})();
+</script>
+</body>
+</html>

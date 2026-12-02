@@ -1,0 +1,329 @@
+/* ==========================================================================
+   Hawa Engine — طبقة الموبايل (أندرويد)
+   بتتحقن تلقائياً في كل صفحات www أثناء البناء (scripts/android-prepare.js)
+   القيم --hawa-sat/sab/sal/sar بتيجي من النظام (MainActivity) أو من env()
+   ========================================================================== */
+
+:root{
+  --hawa-bg:#0b0a12;
+  --hawa-sat:env(safe-area-inset-top,0px);
+  --hawa-sab:env(safe-area-inset-bottom,0px);
+  --hawa-sal:env(safe-area-inset-left,0px);
+  --hawa-sar:env(safe-area-inset-right,0px);
+}
+
+/* ---- 1) أي فراغ أو وميض أبيض ممنوع: كل الطبقات الخلفية غامقة ---- */
+html{background:var(--hawa-bg);color-scheme:dark}
+html.hawa-app,html.hawa-app body{
+  background-color:var(--hawa-bg);
+  overscroll-behavior:none;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;
+}
+html.hawa-app{height:100%}
+html.hawa-app body{min-height:100%}
+@supports (height:100dvh){
+  html.hawa-app body{min-height:100dvh}
+}
+html.hawa-app img,html.hawa-app svg{-webkit-user-drag:none}
+html.hawa-app input,html.hawa-app textarea,html.hawa-app select{font-size:16px} /* يمنع زوم الكيبورد */
+html.hawa-app button,html.hawa-app .file-btn,html.hawa-app a.btn{min-height:42px;touch-action:manipulation}
+html.hawa-app button:hover,html.hawa-app .file-btn:hover{transform:none}   /* hover عالق على اللمس */
+html.hawa-app ::-webkit-scrollbar{width:0;height:0}
+
+/* ---- 2) صفحات "شريط علوي + محتوى بيتمرر" (الألعاب / المتجر / المشاريع / وضع اللعب) ----
+   المشكلة الأصلية: .wrap كان height:calc(100% - 72px) والشريط بيلف لسطرين على الموبايل
+   فكان آخر المحتوى بيختفي تحت الشاشة. الحل: عمود flex والمحتوى بياخد الباقي. */
+html.hawa-app.hawa-split,
+html.hawa-app.hawa-split body{height:100%;overflow:hidden}
+html.hawa-app.hawa-split body{
+  display:flex;flex-direction:column;
+  padding:0!important;
+}
+@supports (height:100dvh){
+  html.hawa-app.hawa-split,
+  html.hawa-app.hawa-split body{height:100dvh}
+}
+html.hawa-app.hawa-split .top{
+  flex:none;position:relative;z-index:5;
+  padding:calc(10px + var(--hawa-sat)) calc(12px + var(--hawa-sar)) 10px calc(12px + var(--hawa-sal))!important;
+  gap:8px!important;
+}
+html.hawa-app.hawa-split .top .brand img{width:36px;height:36px}
+html.hawa-app.hawa-split .top .brand h1{font-size:1.02rem}
+html.hawa-app.hawa-split .top .brand p{display:none}
+html.hawa-app.hawa-split .top .acts{
+  flex:1 1 100%;flex-wrap:nowrap!important;overflow-x:auto;gap:8px;
+  padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+html.hawa-app.hawa-split .top .acts>*{flex:none;white-space:nowrap}
+html.hawa-app.hawa-split .folder-chip{max-width:60vw}
+html.hawa-app.hawa-split .wrap{
+  flex:1 1 auto;min-height:0;height:auto!important;
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  padding:14px calc(14px + var(--hawa-sar)) calc(28px + var(--hawa-sab)) calc(14px + var(--hawa-sal))!important;
+}
+
+/* ---- 3) صفحة اختيار الوضع (الرئيسية): تتمرر بدل ما تتقص ---- */
+html.hawa-app.hawa-menu,
+html.hawa-app.hawa-menu body{height:auto;min-height:100%;overflow-y:auto;overflow-x:hidden}
+@supports (height:100dvh){
+  html.hawa-app.hawa-menu body{min-height:100dvh}
+}
+html.hawa-app.hawa-menu body{
+  display:flex;align-items:flex-start;justify-content:center;
+  padding:var(--hawa-sat) var(--hawa-sar) var(--hawa-sab) var(--hawa-sal)!important;
+}
+html.hawa-app.hawa-menu .box{margin:auto;padding-top:20px;padding-bottom:20px}
+html.hawa-app.hawa-menu #bg-anim{position:fixed}
+@media (orientation:landscape) and (max-height:520px){
+  html.hawa-app.hawa-menu .box{width:min(92vw,720px);padding:12px 16px}
+  html.hawa-app.hawa-menu .logo-wrap{display:none}
+  html.hawa-app.hawa-menu .orn{display:none}
+  html.hawa-app.hawa-menu h1{font-size:1.25rem;margin-bottom:2px}
+  html.hawa-app.hawa-menu .box p{margin-bottom:10px}
+  html.hawa-app.hawa-menu .btns{flex-direction:row;gap:10px}
+  html.hawa-app.hawa-menu button.mode-btn{flex:1;flex-direction:column;gap:4px;padding:12px 8px;min-height:84px;font-size:.92rem}
+  html.hawa-app.hawa-menu .hint{display:none}
+  html.hawa-app.hawa-menu .ver{margin-top:8px}
+}
+
+/* ---- 4) صفحات اللعب / البناء بملء الشاشة (الـ canvas بياخد الشاشة كلها) ---- */
+html.hawa-app.hawa-fullscreen,
+html.hawa-app.hawa-fullscreen body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0}
+@supports (height:100dvh){
+  html.hawa-app.hawa-fullscreen,
+  html.hawa-app.hawa-fullscreen body{height:100dvh}
+}
+
+/* ---- 5) القوائم المنبثقة (bottom sheet) ---- */
+html.hawa-app .modal .box{
+  max-height:calc(100% - var(--hawa-sat) - 24px);overflow-y:auto;
+  padding-bottom:calc(16px + var(--hawa-sab))!important;
+}
+html.hawa-app .modal input,html.hawa-app .modal select{font-size:16px}
+
+/* ======================================================================
+   الترانزيشنز
+   ====================================================================== */
+@keyframes hawaPageIn{
+  from{opacity:0;transform:translate3d(0,16px,0) scale(.985)}
+  to{opacity:1;transform:none}
+}
+@keyframes hawaPageOut{
+  from{opacity:1;transform:none}
+  to{opacity:0;transform:scale(1.015)}
+}
+@keyframes hawaFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes hawaSheetUp{
+  from{transform:translate3d(0,40px,0);opacity:0}
+  to{transform:none;opacity:1}
+}
+@keyframes hawaPop{
+  from{transform:scale(.94);opacity:0}
+  to{transform:none;opacity:1}
+}
+@keyframes hawaRise{
+  from{transform:translate3d(0,14px,0);opacity:0}
+  to{transform:none;opacity:1}
+}
+
+/* (أ) انتقال بين الصفحات — View Transitions (WebView 126+) */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:hawaPageOut .2s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:hawaPageIn .34s cubic-bezier(.22,1,.36,1) both}
+::view-transition-group(root){animation-duration:.34s}
+
+/* (ب) لو الـ WebView قديم ومفيهوش View Transitions: fade-in بسيط عند الفتح
+   (opacity فقط — من غير transform عشان ما نكسرش position:fixed) */
+@supports not (view-transition-name:none){
+  html.hawa-app body{animation:hawaFadeIn .3s ease both}
+}
+
+/* (ج) شاشة الخروج من الصفحة — بتتفعّل من hawa-mobile.js قبل التنقل */
+html.hawa-app.hawa-leaving body{opacity:0;transition:opacity .16s ease}
+
+/* (د) ظهور العناصر المنبثقة */
+html.hawa-app .modal.show{animation:hawaFadeIn .2s ease both}
+html.hawa-app .modal.show .box{animation:hawaSheetUp .32s cubic-bezier(.22,1,.36,1) both}
+html.hawa-app [id$="Ov"]:not([hidden]){animation:hawaFadeIn .22s ease both}
+html.hawa-app [id$="Ov"]>*:first-child{animation:hawaPop .3s cubic-bezier(.22,1,.36,1) both}
+
+/* (هـ) ظهور الكروت متتابع */
+html.hawa-app .grid>.card,
+html.hawa-app .grid>*{animation:hawaRise .38s cubic-bezier(.22,1,.36,1) both}
+html.hawa-app .grid>*:nth-child(1){animation-delay:.02s}
+html.hawa-app .grid>*:nth-child(2){animation-delay:.06s}
+html.hawa-app .grid>*:nth-child(3){animation-delay:.10s}
+html.hawa-app .grid>*:nth-child(4){animation-delay:.14s}
+html.hawa-app .grid>*:nth-child(5){animation-delay:.18s}
+html.hawa-app .grid>*:nth-child(n+6){animation-delay:.22s}
+
+/* (و) ضغطة الأزرار */
+html.hawa-app button,html.hawa-app .file-btn,html.hawa-app .card{
+  transition:transform .14s cubic-bezier(.22,1,.36,1),filter .14s,opacity .14s,box-shadow .14s,border-color .14s;
+}
+html.hawa-app button:active,html.hawa-app .file-btn:active{transform:scale(.96);filter:brightness(1.12)}
+html.hawa-app .card:active{transform:scale(.985)}
+
+/* وصول من HawaFX: من غير انتقال WebView فوق المشهد */
+html.hawa-fx-arrive::view-transition-old(root),
+html.hawa-fx-arrive::view-transition-new(root){animation:none!important}
+
+/* ======================================================================
+   صفحة البناء (build.html) على الموبايل
+   ====================================================================== */
+html[data-hawa-page="build"] .m-bar-fixed{display:flex;gap:6px;flex:none}
+
+/* --- الشريط السفلي: خلايا بعرض ثابت وأسماء مقصوصة (كانت بتتزاحم وتتداخل) --- */
+html[data-hawa-page="build"] body.is-mobile #rail{gap:4px;padding-inline:max(8px,var(--hawa-sal)) max(8px,var(--hawa-sar))}
+html[data-hawa-page="build"] body.is-mobile #rail .rail-group{gap:4px;padding:0 6px}
+html[data-hawa-page="build"] body.is-mobile #rail button{
+  width:60px;min-width:60px;height:54px;gap:3px;justify-content:center;overflow:hidden;
+}
+html[data-hawa-page="build"] body.is-mobile #rail button .bcap{
+  display:block;max-width:100%;padding:0 2px;font-size:9px;line-height:1.1;font-style:normal;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+html[data-hawa-page="build"] body.is-mobile #rail .rail-hist{display:flex;gap:4px;flex:none}
+
+/* --- الوضع الطولي: الشريط العلوي يتمرر وزرّا «المزيد/اختبر» ثابتين --- */
+@media (orientation:portrait){
+  html[data-hawa-page="build"] body.is-mobile #mBar{
+    overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    padding-inline:max(6px,var(--hawa-sal)) max(6px,var(--hawa-sar));
+  }
+  html[data-hawa-page="build"] body.is-mobile #mBar::-webkit-scrollbar{display:none}
+  html[data-hawa-page="build"] body.is-mobile #mBar button{min-width:46px;padding:0 7px}
+  html[data-hawa-page="build"] body.is-mobile #mBar .m-grow{display:none}
+  html[data-hawa-page="build"] body.is-mobile #mBar .m-bar-fixed{
+    position:sticky;left:0;margin-right:auto;padding:0 0 0 8px;z-index:3;
+    background:linear-gradient(90deg,#0b0910 70%,rgba(11,9,16,0));
+  }
+  html[data-hawa-page="build"] body.is-mobile{--m-rail:72px}
+  html[data-hawa-page="build"] body.is-mobile #rail{
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
+            mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
+  }
+}
+
+/* --- الوضع الأفقي: المجسّم بملء الشاشة والأشرطة بتطفو فوقه (بدل الإطارات السودا) --- */
+@media (orientation:landscape) and (max-height:560px){
+  html[data-hawa-page="build"] body.is-mobile{--m-top:40px;--m-rail:62px}
+  html[data-hawa-page="build"] body.is-mobile #app{
+    grid-template:minmax(0,1fr) / minmax(0,1fr)!important;
+    grid-template-areas:"vp"!important;
+  }
+  html[data-hawa-page="build"] body.is-mobile #vp{grid-area:vp;width:100%;height:100%}
+
+  html[data-hawa-page="build"] body.is-mobile #mBar{
+    background:linear-gradient(180deg,rgba(11,9,16,.72),rgba(11,9,16,0));
+    border-bottom:0;pointer-events:none;
+    padding-inline:max(8px,var(--hawa-sal)) max(8px,var(--hawa-sar));
+  }
+  html[data-hawa-page="build"] body.is-mobile #mBar>*,
+  html[data-hawa-page="build"] body.is-mobile #mBar button{pointer-events:auto}
+  html[data-hawa-page="build"] body.is-mobile #mBar button{
+    height:36px;min-width:42px;padding:0 8px;flex-direction:row;gap:5px;
+    background:rgba(21,34,64,.72);
+  }
+  html[data-hawa-page="build"] body.is-mobile #mBar button span{font-size:16px}
+  html[data-hawa-page="build"] body.is-mobile #mBar button i{font-size:10px;max-width:none}
+  html[data-hawa-page="build"] body.is-mobile #mBar button.go{min-width:64px;background:linear-gradient(180deg,rgba(22,163,74,.92),rgba(21,128,61,.92))}
+
+  html[data-hawa-page="build"] body.is-mobile #rail{
+    position:fixed;left:0;right:0;bottom:0;grid-area:auto;z-index:20;
+    background:linear-gradient(0deg,rgba(11,9,16,.78),rgba(11,9,16,0));
+    border-top:0;pointer-events:none;
+    padding:6px max(10px,var(--hawa-sar)) calc(6px + var(--hawa-sab)) max(10px,var(--hawa-sal));
+    justify-content:center;
+  }
+  html[data-hawa-page="build"] body.is-mobile #rail>*,
+  html[data-hawa-page="build"] body.is-mobile #rail button{pointer-events:auto}
+  html[data-hawa-page="build"] body.is-mobile #rail button{height:50px}
+}
+
+/* ======================================================================
+   v12 — مجموعة الأزرار اليمين (كائنات / برمجة / برمجي / مشهد)
+   نفس تصميم الكمبيوتر: بالعرض جنب بعض، وبالطول فوق بعض
+   ====================================================================== */
+html[data-hawa-page="build"] body.is-mobile #mBarSecs{
+  position:fixed;
+  top:calc(8px + var(--hawa-sat));
+  right:calc(8px + var(--hawa-sar));
+  z-index:30;
+  display:flex;flex-direction:row;align-items:center;gap:6px;
+  padding:6px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(23,18,31,.92),rgba(11,9,16,.92));
+  border:1px solid rgba(255,190,61,.35);
+  box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 18px rgba(255,190,61,.12);
+  overflow:visible;
+  pointer-events:auto;
+}
+html[data-hawa-page="build"] body.is-mobile #mBarSecs button{
+  width:52px;min-width:52px;height:46px;padding:0;
+  flex-direction:column;gap:2px;
+  border-radius:10px;
+  background:linear-gradient(180deg,#1b1626,#120f19);
+  border:1px solid rgba(255,190,61,.28);
+  color:#f4efe4;
+}
+html[data-hawa-page="build"] body.is-mobile #mBarSecs button span{font-size:17px;line-height:1}
+html[data-hawa-page="build"] body.is-mobile #mBarSecs button i{font-size:9px;max-width:100%;color:#e6dcc9}
+html[data-hawa-page="build"] body.is-mobile #mBarSecs button.on{
+  border-color:#2de2c4;box-shadow:0 0 14px rgba(45,226,196,.35);
+}
+html[data-hawa-page="build"] body.is-mobile #mBarSecs button.on i{color:#9ff5e8}
+
+/* بالطول: الـ3 فوق بعض */
+@media (orientation:portrait){
+  html[data-hawa-page="build"] body.is-mobile #mBarSecs{flex-direction:column;align-items:stretch}
+}
+/* بالعرض: جنب بعض */
+@media (orientation:landscape){
+  html[data-hawa-page="build"] body.is-mobile #mBarSecs{flex-direction:row}
+}
+
+/* ======================================================================
+   v12 — شريط البناء السفلي: لما يزدحم يظهر سكرول بنفس شكل المحرك
+   ====================================================================== */
+html[data-hawa-page="build"] body.is-mobile #rail{
+  flex-wrap:nowrap;
+  overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(255,190,61,.75) rgba(255,255,255,.07);
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+  padding-bottom:calc(8px + var(--hawa-sab));
+}
+html[data-hawa-page="build"] body.is-mobile #rail::-webkit-scrollbar{display:block;height:5px}
+html[data-hawa-page="build"] body.is-mobile #rail::-webkit-scrollbar-track{
+  background:rgba(255,255,255,.07);border-radius:99px;margin:0 14px;
+}
+html[data-hawa-page="build"] body.is-mobile #rail::-webkit-scrollbar-thumb{
+  background:linear-gradient(90deg,#ffbe3d,#2de2c4);border-radius:99px;
+}
+html[data-hawa-page="build"] body.is-mobile #rail > *{flex:none}
+html[data-hawa-page="build"] body.is-mobile #rail{pointer-events:auto}
+
+/* v14 — الوضع الأفقي على الموبايل: المجسّم بياخد الشاشة كلها بدون grid.
+   الخصائص والأشرطة كلها fixed أصلاً، فنشيل المجسّم من الـ grid خالص ونحطه fixed بملء الشاشة. */
+@media (orientation:landscape) and (max-height:560px){
+  html[data-hawa-page="build"] body.is-mobile #app{
+    display:block!important;
+    grid-template:none!important;
+    grid-template-areas:none!important;
+    height:100%!important;
+    width:100%!important;
+  }
+  html[data-hawa-page="build"] body.is-mobile #app > #vp{
+    position:fixed!important;
+    inset:0!important;
+    width:100%!important;
+    height:100%!important;
+    z-index:0;
+    grid-area:auto!important;
+  }
+  html[data-hawa-page="build"] body.is-mobile #app > #bar{display:none!important}
+}

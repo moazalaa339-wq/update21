@@ -1,0 +1,3633 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script>
+(function(){
+  try {
+    var q = new URLSearchParams(location.search||'');
+    if (q.get('lib')==='1' || q.get('auto') || q.get('play')==='1') {
+      var st=document.createElement('style');
+      st.id='hawaBootHideCss';
+      st.textContent='#app,#bar{visibility:hidden!important;opacity:0!important}body{background:#06050a!important}';
+      document.documentElement.appendChild(st);
+      var cov=document.createElement('div');
+      cov.id='hawaBootLoad';
+      cov.style.cssText='position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:#06050a;color:#f4efe4;font-family:Cairo,Tahoma,sans-serif';
+      cov.innerHTML='<div style="font-weight:800;font-size:14px">جاري تحميل اللعبة…</div>';
+      function put(){ (document.body||document.documentElement).appendChild(cov); }
+      if(document.body) put(); else document.addEventListener('DOMContentLoaded', put);
+    }
+  } catch(e) {}
+})();
+</script>
+
+<script>
+/* قائمة الألعاب العادية مخفية: أي فتح بدون جلسة ألعابي → ألعابي */
+(function(){
+  try {
+    var q = location.search || '';
+    var lib = /[?&]lib=1/.test(q) || /[?&]auto=/.test(q);
+    if (!lib) {
+      // متخزن من جلسة سابقة؟ لو مفيش lib في الرابط اعتبر الصفحة ملغاة
+      location.replace('my-games.html?desktop=1');
+    }
+  } catch (e) {}
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06050a">
+<title>Games Menu</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="favicon-180.png">
+<meta name="description" content="Hawa Engine — محرك ألعاب مصري لبناء وتشغيل ألعاب 3D أونلاين وأوفلاين بسهولة.">
+<meta property="og:title" content="Hawa Engine">
+<meta property="og:description" content="محرك ألعاب مصري — بناء وتشغيل ألعاب ثلاثية الأبعاد مع دعم الأونلاين.">
+<meta property="og:image" content="favicon.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Hawa Engine">
+<meta name="twitter:description" content="محرك ألعاب مصري لبناء وتشغيل ألعاب 3D.">
+
+<style>
+:root{
+  --bg:#06050a;--pan:#0e0c14;--card:#14121c;--tx:#f4efe4;--mu:#a199ae;
+  --tq:#2de2c4;--tq2:#14b8a0;--au:#ffbe3d;--au2:#ff9d1c;--rd:#e8456a;
+  --line:rgba(255,214,150,.12);--line2:rgba(255,214,150,.26);
+  --leaf:22px 4px 22px 4px;--leaf-s:12px 3px 12px 3px;
+  --brk:linear-gradient(var(--au),var(--au)) left top/22px 3px no-repeat,
+        linear-gradient(var(--au),var(--au)) left top/3px 22px no-repeat,
+        linear-gradient(var(--tq),var(--tq)) right bottom/22px 3px no-repeat,
+        linear-gradient(var(--tq),var(--tq)) right bottom/3px 22px no-repeat;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);
+  font:14px/1.55 Cairo,Tahoma,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none}
+a{color:inherit;text-decoration:none}
+
+/* خلفية سينمائية */
+.stage{position:fixed;inset:0;z-index:0;overflow:hidden}
+#charCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage-glow{position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(900px 520px at 18% 10%,rgba(255,190,61,.11),transparent 60%),
+    radial-gradient(900px 560px at 90% 90%,rgba(45,226,196,.10),transparent 60%),
+    radial-gradient(ellipse at 50% 100%,rgba(0,0,0,.55),transparent 55%)}
+.stage-vig{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.78) 100%)}
+.stage-grid{position:absolute;inset:0;pointer-events:none;opacity:.035;
+  background:repeating-linear-gradient(45deg,rgba(255,214,150,.9) 0 1px,transparent 1px 22px)}
+
+/* شريط علوي */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+  padding:max(14px,env(safe-area-inset-top)) 18px 10px;gap:12px;
+  background:linear-gradient(180deg,rgba(6,5,10,.92),rgba(6,5,10,0));pointer-events:none}
+.topbar>*{pointer-events:auto}
+
+.lib-btn{
+  display:inline-flex;align-items:center;gap:8px;margin-inline-start:auto;
+  height:40px;padding:0 16px;border-radius:10px;text-decoration:none;font-weight:900;font-size:13px;
+  color:#1c140e;background:linear-gradient(135deg,#fbbf24,#d97706);
+  border:1px solid rgba(254,243,199,.5);box-shadow:0 6px 18px rgba(251,191,36,.35);
+  white-space:nowrap
+}
+.lib-btn:hover{filter:brightness(1.08)}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+
+.home{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:var(--leaf-s);
+  font-weight:800;font-size:13px;color:#ffe2a6;
+  background:linear-gradient(180deg,rgba(255,190,61,.16),rgba(255,190,61,.04));
+  border:1px solid rgba(255,190,61,.5);transition:box-shadow .15s,transform .15s}
+.home:hover{box-shadow:0 0 0 1px var(--au),0 0 20px rgba(255,190,61,.28);transform:translateY(-1px)}
+.home span{font-size:18px;color:var(--au)}
+.brand{font-weight:900;font-size:15px;letter-spacing:.6px;opacity:.9}
+.brand b{color:var(--au)}
+.mode-switch{display:flex;gap:6px;background:rgba(14,12,20,.75);border:1px solid var(--line2);
+  border-radius:999px;padding:4px;backdrop-filter:blur(10px)}
+.mode-switch button{border:0;cursor:pointer;font:inherit;font-weight:800;font-size:13px;
+  padding:9px 18px;border-radius:999px;color:var(--mu);background:transparent;transition:all .2s}
+.mode-switch button.on{color:#0a0810;background:linear-gradient(135deg,var(--au),var(--au2));
+  box-shadow:0 4px 18px rgba(255,190,61,.35)}
+.mode-switch button:not(.on):hover{color:var(--tx);background:rgba(255,255,255,.05)}
+
+/* لوحة المحتوى — جنب الشاشة عشان المنصات والشخصيات تبان في النص */
+.ui{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;
+  padding:max(64px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));pointer-events:none}
+body.lobby-open .ui{align-items:stretch;justify-content:flex-start;padding-inline-end:0}
+.panel-card{pointer-events:auto;width:min(480px,94vw);max-height:min(68vh,560px);overflow-y:auto;overflow-x:hidden;
+  padding:16px 16px 14px;border-radius:var(--leaf);align-self:auto;margin-top:0;
+  background:var(--brk),linear-gradient(180deg,rgba(255,255,255,.045),transparent 160px),rgba(14,12,20,.88);
+  border:1px solid var(--line2);box-shadow:0 24px 60px rgba(0,0,0,.55);
+  animation:rise .65s cubic-bezier(.16,1,.3,1) both;backdrop-filter:blur(14px);
+  scrollbar-width:thin;scrollbar-color:#3d3454 transparent}
+.panel-card::-webkit-scrollbar{width:8px;height:8px}
+.panel-card::-webkit-scrollbar-track{background:transparent}
+.panel-card::-webkit-scrollbar-thumb{background:#3d3454;border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+.panel-card::-webkit-scrollbar-thumb:hover{background:#52486e;background-clip:padding-box}
+.panel-card::-webkit-scrollbar-corner{background:transparent}
+@keyframes rise{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+/* لوبي مفتوح: لوحة ضيقة شفافة على الطرف — الشخصيات في النص بدون تشتيت */
+body.lobby-open .ui{justify-content:flex-start}
+body.lobby-open .panel-card{
+  width:min(300px,86vw);max-height:calc(100vh - 72px);
+  padding:10px 10px 12px;border-radius:16px;
+  background:rgba(10,8,16,.72);
+  border:1px solid rgba(127,240,220,.22);
+  box-shadow:0 12px 40px rgba(0,0,0,.45);
+  backdrop-filter:blur(16px) saturate(1.1);
+  margin-inline-start:8px;
+}
+body.lobby-open .stage-vig{background:radial-gradient(ellipse at 58% 52%,transparent 42%,rgba(0,0,0,.42) 100%)}
+/* إخفاء إعدادات الإنشاء/الانضمام لما اللوبي يفتح — يفضل الشخصيات */
+body.lobby-open #pOn > .panel-head,
+body.lobby-open #pOn > .upload-zone,
+body.lobby-open #pOn > #onFileMsg,
+body.lobby-open #pOn > label,
+body.lobby-open #pOn > #netTypeRow,
+body.lobby-open #pOn > #netTypeHint,
+body.lobby-open #pOn > #netStatus,
+body.lobby-open #pOn > #lanInfo,
+body.lobby-open #pOn > .row:not(.lobby-controls),
+body.lobby-open #pOn > #createBox,
+body.lobby-open #pOn > #joinBox,
+body.lobby-open #pOn > #codesBox{display:none!important}
+body.lobby-open #pOn > #hostCodeBox{display:none!important}
+body.lobby-open .lobby{margin-top:0;gap:8px}
+body.lobby-open .lobby-controls{
+  position:static;display:flex!important;flex-wrap:wrap;gap:8px;
+  margin-top:12px;padding-top:12px;border-top:1px solid rgba(127,240,220,.18);
+}
+body.lobby-open .slots{
+  grid-template-columns:1fr;gap:5px;
+  scrollbar-width:thin;scrollbar-color:#3d3454 transparent;
+}
+body.lobby-open .slots::-webkit-scrollbar{width:7px}
+body.lobby-open .slots::-webkit-scrollbar-track{background:transparent}
+body.lobby-open .slots::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,#52486e,#3d3454);
+  border-radius:8px;border:2px solid transparent;background-clip:padding-box
+}
+body.lobby-open .slots::-webkit-scrollbar-thumb:hover{background:#6b5f8a;background-clip:padding-box}
+body.lobby-open .slot{
+  min-height:0;padding:8px 10px;display:flex;align-items:center;gap:8px;text-align:start;
+  border-radius:10px
+}
+body.lobby-open .slot .av{font-size:16px;line-height:1;flex-shrink:0}
+body.lobby-open .slot .nm{font-size:12.5px;font-weight:900;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.lobby-open .slot .mut{font-size:10px;opacity:.75}
+body.lobby-open .slot .rdy{margin:0;font-size:9.5px;padding:2px 6px}
+body.lobby-open .slot .kick-btn{
+  margin:0;padding:3px 8px;font-size:11px;line-height:1.2;border-radius:8px;flex-shrink:0;
+  opacity:.85
+}
+body.lobby-open .slot .kick-btn:hover{opacity:1}
+body.lobby-open .slot-meta{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+body.lobby-open .slot-badges{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+/* شريط تحكم عائم خفيف في اللوبي (يظهر دائماً مع قائمة التحكم) */
+#lobbyFloatBar{
+  display:none;position:fixed;z-index:12;left:50%;transform:translateX(-50%);
+  bottom:max(12px,env(safe-area-inset-bottom));
+  background:rgba(12,10,20,.88);border:1px solid rgba(127,240,220,.35);
+  border-radius:14px;padding:8px 10px;gap:6px;align-items:center;flex-wrap:wrap;
+  backdrop-filter:blur(12px);box-shadow:0 10px 32px rgba(0,0,0,.45);
+  max-width:min(96vw,520px);justify-content:center;pointer-events:auto
+}
+body.lobby-open #lobbyFloatBar{display:flex}
+#lobbyFloatBar button,#lobbyFloatBar label{
+  margin:0;padding:8px 12px;font-size:12.5px;border-radius:10px
+}
+#lobbyFloatBar .mic-opt{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;cursor:pointer;user-select:none}
+/* زر سهم على حافة لوحة اللوبي — يخفي/يظهر بسلاسة */
+#btnToggleLobbyPanel{
+  position:fixed;z-index:30;top:50%;right:8px;transform:translateY(-50%);
+  display:none;width:40px;height:52px;padding:0;margin:0;
+  border:1.5px solid rgba(127,240,220,.55);border-right:none;
+  border-radius:14px 0 0 14px;
+  background:linear-gradient(180deg,rgba(30,24,48,.98),rgba(12,10,20,.96));
+  color:#7ff0dc;
+  font:900 22px Cairo,Tahoma,sans-serif;cursor:pointer;
+  backdrop-filter:blur(12px);pointer-events:auto;
+  align-items:center;justify-content:center;
+  box-shadow:-8px 6px 22px rgba(0,0,0,.5),0 0 16px rgba(45,226,196,.12);
+  transition:right .48s cubic-bezier(.22,1,.36,1),background .2s,color .2s,box-shadow .2s
+}
+#btnToggleLobbyPanel:hover{
+  background:linear-gradient(180deg,rgba(45,36,70,.98),rgba(20,16,32,.98));
+  color:#b8fff0;box-shadow:-8px 6px 24px rgba(0,0,0,.55),0 0 20px rgba(45,226,196,.22)
+}
+body.lobby-open #btnToggleLobbyPanel{display:inline-flex}
+body.lobby-open .panel-card{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}
+body.lobby-open .panel-card{
+  transition:transform .48s cubic-bezier(.22,1,.36,1),opacity .35s ease;
+  will-change:transform
+}
+/* إخفاء اللوحة كلها (الكارت نفسه) لبره الشاشة — السهم بيفضل ظاهر على حافة الشاشة */
+body.lobby-panel-hidden .panel-card{
+  transform:translateX(110%);opacity:0;visibility:hidden;pointer-events:none
+}
+body.lobby-panel-hidden #btnToggleLobbyPanel{
+  color:#fbbf24;border-color:rgba(251,191,36,.55)
+}
+body.lobby-panel-hidden #lobbyFloatBar{display:flex!important}
+/* لما اللوحة متخفية: الشخصيات تاخد العرض كله */
+body.lobby-open.lobby-panel-hidden .stage-vig{
+  background:radial-gradient(ellipse at 50% 52%,transparent 45%,rgba(0,0,0,.4) 100%)
+}
+.panel{display:none}.panel.on{display:block}
+.panel-head{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.panel-head h2{flex:1;font-size:17px;font-weight:900;letter-spacing:.3px}
+.panel-head .tag{font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;
+  background:rgba(45,226,196,.12);color:var(--tq);border:1px solid rgba(45,226,196,.3)}
+
+label{display:block;font-size:12px;font-weight:800;color:var(--mu);margin:12px 0 6px;letter-spacing:.2px}
+input[type=text],input[type=file],textarea,input:not([type]){
+  width:100%;padding:11px 14px;border-radius:var(--leaf-s);border:1px solid #2a2538;
+  background:#0a0810;color:var(--tx);font:inherit;outline:none;transition:border .15s,box-shadow .15s}
+input:focus,textarea:focus{border-color:rgba(255,190,61,.55);box-shadow:0 0 0 3px rgba(255,190,61,.1)}
+input[type=file]{padding:10px;cursor:pointer}
+textarea{resize:vertical;min-height:72px}
+
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button,.btn{cursor:pointer;border:1px solid #3a3150;background:#16121f;color:var(--tx);
+  font:inherit;font-weight:800;padding:11px 18px;border-radius:var(--leaf-s);transition:all .15s}
+button:hover,.btn:hover{border-color:var(--line2);background:#1c1828}
+button.pri{border-color:rgba(255,190,61,.65);background:linear-gradient(135deg,var(--au),var(--au2));color:#1a1200;
+  box-shadow:0 6px 22px rgba(255,190,61,.28)}
+button.pri:hover{filter:brightness(1.08);transform:translateY(-1px)}
+button.pri:disabled{opacity:.4;cursor:not-allowed;transform:none;filter:none}
+button.tq{border-color:rgba(45,226,196,.55);background:linear-gradient(135deg,var(--tq),var(--tq2));color:#041512}
+button.red{border-color:rgba(232,69,106,.55);background:linear-gradient(135deg,#e8456a,#b01e42);color:#fff}
+button.ghost{background:transparent;border-color:var(--line)}
+button.on{border-color:rgba(45,226,196,.6);background:linear-gradient(180deg,rgba(45,226,196,.18),rgba(45,226,196,.05));color:var(--tq)}
+
+.msg{font-size:12.5px;margin-top:8px;line-height:1.5;color:var(--mu);min-height:1.2em}
+.msg.ok{color:#5ff0a4}.msg.err{color:#ff7b9a}
+.fileok{color:#5ff0a4}
+
+.net-row{display:flex;gap:6px;flex-wrap:wrap}
+.net-row button{flex:1;min-width:100px;font-size:12px;padding:10px 8px}
+
+/* لوبي */
+.lobby{display:none;flex-direction:column;gap:10px;margin-top:8px}
+.lobby.on{display:flex}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+.slot{background:#0a0810;border:1px dashed #3a3150;border-radius:var(--leaf-s);padding:14px 8px;text-align:center;min-height:110px;
+  transition:border .2s,background .2s,transform .2s}
+.slot.filled{border-style:solid;border-color:var(--tq);background:linear-gradient(180deg,rgba(45,226,196,.14),rgba(45,226,196,.03))}
+.kick-btn{margin-top:6px;padding:4px 10px;font-size:12px}
+.slot.ready{border-color:var(--au);background:linear-gradient(180deg,rgba(255,190,61,.16),rgba(255,190,61,.03));
+  box-shadow:0 0 18px rgba(255,190,61,.15)}
+.slot .av{font-size:28px;margin-bottom:4px}
+.slot .nm{font-size:12px;font-weight:800}
+.slot .mut{font-size:11px;color:#7d7690}
+.slot .rdy{display:inline-block;margin-top:4px;font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px;
+  background:rgba(255,190,61,.15);color:var(--au);border:1px solid rgba(255,190,61,.35)}
+.slot .rdy.off{background:rgba(125,118,144,.12);color:#7d7690;border-color:#3a3150}
+.codebox{background:#0a0810;border:1px solid rgba(255,190,61,.5);border-radius:var(--leaf-s);padding:12px;
+  font-family:Consolas,monospace;font-size:14px;letter-spacing:2px;text-align:center;direction:ltr;color:#ffe2a6}
+.mic-opt{border-radius:var(--leaf-s)!important;border-color:#3a3150!important;background:#0a0810!important}
+.join-flash{animation:jflash .6s ease;background:linear-gradient(180deg,rgba(45,226,196,.22),rgba(45,226,196,.05))!important;
+  border-color:var(--tq)!important}
+@keyframes jflash{0%{transform:scale(.92);opacity:.5}60%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
+
+/* تحميل */
+#hawaLoad{display:none;position:fixed;inset:0;z-index:100000;background:radial-gradient(ellipse at 50% 30%,#1a1530 0%,#08060f 70%);
+  color:#f4efe4;align-items:center;justify-content:center;flex-direction:column;gap:18px;font-family:Cairo,Tahoma,sans-serif}
+#hawaLoad.on{display:flex}
+
+#playRoot{position:fixed;inset:0;display:none;background:#000;z-index:50}
+#playRoot.on{display:block}
+#playRoot canvas{width:100%;height:100%;display:block}
+#hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none;z-index:2}
+#hud .chip{pointer-events:auto;background:rgba(10,8,15,.78);border:1px solid rgba(255,190,61,.45);color:#ffe2a6;padding:8px 16px;border-radius:999px 5px 999px 5px;font-size:13px;font-weight:800;backdrop-filter:blur(6px)}
+#hud .hbtns{display:flex;gap:8px}
+#hud button,#hud a{pointer-events:auto;cursor:pointer;border:1px solid rgba(255,138,163,.7);background:linear-gradient(135deg,#d62f55,#8a1730);color:#fff;padding:8px 18px;border-radius:5px 999px 5px 999px;font:inherit;font-weight:800;text-decoration:none;backdrop-filter:blur(6px)}
+#hud a.hh{border-color:rgba(255,190,61,.6);background:linear-gradient(180deg,rgba(255,190,61,.26),rgba(10,8,15,.85));color:#ffe2a6}
+
+.upload-zone{border:1px dashed #3a3150;border-radius:var(--leaf-s);padding:18px 14px;text-align:center;
+  background:rgba(10,8,16,.6);cursor:pointer;transition:border .2s,background .2s;position:relative}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--au);background:rgba(255,190,61,.06)}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upload-zone .uz-icon{font-size:28px;margin-bottom:6px}
+.upload-zone .uz-t{font-weight:800;font-size:13px}
+.upload-zone .uz-s{font-size:11px;color:var(--mu);margin-top:4px}
+
+.ready-btn{width:100%;margin-top:4px}
+.ready-btn.is-ready{border-color:rgba(255,190,61,.65)!important;background:linear-gradient(135deg,var(--au),var(--au2))!important;color:#1a1200!important}
+
+@media (max-width:480px){
+  .panel-card{max-height:calc(100vh - 88px);padding:14px;width:min(100%,420px)}
+  .mode-switch button{padding:8px 12px;font-size:12px}
+}
+.brand{display:flex;align-items:center;gap:8px}
+.gbrand-logo{width:32px;height:32px;object-fit:contain;border-radius:50%;filter:drop-shadow(0 0 10px rgba(255,190,61,.45)) drop-shadow(0 2px 6px rgba(0,0,0,.3))}
+
+.net-status{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ns-chip{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:var(--mu);transition:all .25s}
+.ns-chip[data-s="ok"]{color:#5ff0a4;border-color:rgba(95,240,164,.5);background:rgba(95,240,164,.1)}
+.ns-chip[data-s="bad"]{color:#ff8a9b;border-color:rgba(255,138,155,.5);background:rgba(255,138,155,.1)}
+.net-compare{margin-top:8px;border:1px solid rgba(45,226,196,.3);border-radius:10px;background:rgba(10,14,24,.6);padding:6px 10px}
+.net-compare summary{cursor:pointer;font-size:12.5px;font-weight:800;color:#7ff0dc;padding:4px 0}
+.nc-grid{display:grid;gap:8px;margin:8px 0 4px}
+.nc-card{border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:8px 10px;background:rgba(255,255,255,.03);font-size:12px;line-height:1.55}
+.nc-card ul{margin:4px 0 0;padding-inline-start:18px;color:#cbd5e1}
+.pad-stat{font-size:12px;font-weight:800;padding:6px 10px;border-radius:8px;margin:6px 0}
+.pad-stat.ok{color:#86efac;background:rgba(10,28,18,.6);border:1px solid rgba(74,222,128,.35)}
+.pad-stat.bad{color:#fca5a5;background:rgba(40,12,16,.6);border:1px solid rgba(248,113,113,.35)}
+.pad-tag{font-size:11px;font-weight:800;color:#86efac}
+.pad-tag:not(.ok){color:#fca5a5}
+
+/* وضع جلسة ألعابي — بدون رفع ملف */
+body.lib-session .upload-zone,
+body.lib-session #offZone,
+body.lib-session #onZone,
+body.lib-session .mode-switch,
+body.lib-session a.home,
+body.lib-session #playHome { display:none !important; }
+body.lib-session .lib-session-bar{display:flex !important;visibility:visible !important;opacity:1 !important}
+.lib-session-bar{
+  display:none;position:fixed;top:0;left:0;right:0;z-index:10060;
+  align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:12px 16px;background:rgba(14,12,20,.92);border-bottom:1px solid rgba(255,190,61,.35);
+  backdrop-filter:blur(12px);font-family:inherit
+}
+.lib-session-bar .lib-back{
+  border:1px solid rgba(255,190,61,.45);background:rgba(255,190,61,.1);color:#fde68a;
+  font-weight:900;font-family:inherit;padding:9px 14px;border-radius:10px;cursor:pointer
+}
+.lib-session-bar .lib-back:hover{filter:brightness(1.1)}
+.lib-session-bar .lib-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.lib-session-bar .lib-name{font-weight:900;font-size:15px;color:#fef3c7}
+.lib-session-bar .lib-badge{
+  font-size:12px;font-weight:900;padding:5px 12px;border-radius:999px;
+  border:1px solid rgba(45,226,196,.4);background:rgba(45,226,196,.12);color:#5ff0d0
+}
+.lib-session-bar .lib-badge.on{
+  border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.15);color:#fbbf24
+}
+body.lib-session .ui{padding-top:64px}
+</style>
+<script src="hawa-fx.js"></script>
+<meta name="theme-color" content="#0b0912">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hawa">
+<link rel="apple-touch-icon" href="favicon-180.png">
+<style id="lobby-layout-fix">
+/* ===== إصلاحات تخطيط اللوبي: لوحة واحدة بس، أزرار مش متداخلة ===== */
+body.lobby-open #lobbyFloatBar{display:none}
+body.lobby-panel-hidden #lobbyFloatBar{display:flex!important}
+body.lobby-open .lobby-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+body.lobby-open .lobby-controls > *{flex:0 0 auto;margin:0}
+body.lobby-open #btnStart{flex:1 1 100%;white-space:normal;line-height:1.35;min-height:44px;text-align:center}
+body.lobby-open #btnLockRoom{flex:1 1 auto;white-space:nowrap}
+body.lobby-open #lobbyMicWrap{white-space:nowrap}
+body.lobby-open #btnLeave{margin-inline-start:auto}
+body.lobby-open .panel-card{max-height:calc(100vh - 24px)}
+</style>
+<style id="lobby-layout-fix2">
+body.lobby-open #lobbyProgressBox{position:relative;display:block;clear:both}
+body.lobby-open #lobbyProgressBox[hidden]{display:none!important}
+body.lobby-open #lobbyProgressLibPick[hidden],
+body.lobby-open #lobbyProgressHostActs[hidden],
+body.lobby-open #lobbyProgressWaivedBanner[hidden],
+body.lobby-open #btnLobbyProgressReplace[hidden],
+body.lobby-open #btnLobbyProgressClear[hidden]{display:none!important}
+body.lobby-open #lobbyProgressBox .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+body.lobby-open #lobbyProgressBox button{min-height:40px}
+body.lobby-open #btnLobbyBackGames{background:rgba(20,16,32,.9);border:1.5px solid rgba(127,240,220,.45);color:#7ff0dc;font-weight:900}
+body.lobby-open #btnLobbyBackGames:hover{border-color:#7ff0dc}
+</style>
+</head>
+<body>
+<div class="lib-session-bar" id="libSessionBar">
+  <button type="button" class="lib-back" id="libBackMyGames">← رجوع لقائمة ألعابي</button>
+  <div class="lib-meta">
+    <span class="lib-name" id="libSessionName">—</span>
+    <span class="lib-badge" id="libSessionBadge">—</span>
+  </div>
+</div>
+
+
+<div class="stage">
+  <canvas id="charCv"></canvas>
+  <div class="stage-glow"></div>
+  <div class="stage-grid"></div>
+  <div class="stage-vig"></div>
+</div>
+
+<div class="topbar">
+  <a class="home hawa-icon-btn" href="index.html?desktop=1&intro=1"><span class="hawa-ico-frame"><svg class="hawa-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5L12 4l8 7.5"/><path d="M6.5 10.5V20h11V10.5"/><path d="M10 20v-5h4v5"/></svg></span><i>الرئيسية</i></a>
+  <div class="brand"><img src="logo-64.png" alt="Hawa" class="gbrand-logo"><b>HAWA</b> · وضع اللعب</div>
+  <div class="mode-switch">
+    <button type="button" id="mOff" class="on">🏠 أوفلاين</button>
+    <button type="button" id="mOn">🌐 أونلاين</button>
+  </div>
+  <a class="lib-btn" id="btnMyGamesList" href="my-games.html" title="قائمة ألعابي">📁 قائمة ألعابي</a>
+</div>
+
+<!-- شريط تحكم اللوبي العائم -->
+<div id="lobbyFloatBar" aria-label="قائمة التحكم">
+  <button type="button" class="ready-btn ghost" id="btnReadyFloat">✋ مستعد</button>
+  <button type="button" class="pri" id="btnStartFloat" style="display:none">▶ بدء</button>
+  <label class="mic-opt" id="lobbyMicWrapFloat" style="display:none">
+    <input type="checkbox" id="lobbyMicFloat" checked style="width:15px;height:15px;accent-color:#22c55e">
+    <span>🎙</span>
+  </label>
+  <button type="button" class="red" id="btnLockRoomFloat" style="display:none" title="قفل الرووم">🔒</button>
+  <button type="button" id="btnLeaveFloat">خروج</button>
+</div>
+
+<div class="ui">
+  <button type="button" id="btnToggleLobbyPanel" title="إخفاء/إظهار لوحة اللوبي" aria-label="طي اللوبي">‹</button>
+  <div class="panel-card" id="ui">
+
+    <!-- أوفلاين -->
+    <div class="panel on" id="pOff">
+      <div class="panel-head">
+        <h2>وضع الأوفلاين</h2>
+        <span class="tag">لاعب واحد</span>
+      </div>
+      <div class="upload-zone" id="offZone">
+        <input type="file" id="offFile" accept="*/*">
+        <div class="uz-icon">📦</div>
+        <div class="uz-t">ارفع ملف اللعبة</div>
+      </div>
+      <div class="pad-stat" id="padStatOff" style="display:none"></div>
+      <div class="msg" id="offMsg"></div>
+      <div class="row">
+        <button type="button" class="pri" id="btnOffPlay" style="flex:1">▶ ابدأ اللعب</button>
+      </div>
+    </div>
+
+    <!-- أونلاين -->
+    <div class="panel" id="pOn">
+      <div class="panel-head">
+        <h2>وضع الأونلاين</h2>
+        <span class="tag">متعدد اللاعبين</span>
+      </div>
+
+      <div class="upload-zone" id="onZone">
+        <input type="file" id="onFile" accept="*/*">
+        <div class="uz-icon">🌐</div>
+        <div class="uz-t">ارفع ملف لعبة أونلاين</div>
+      </div>
+      <div class="msg" id="onFileMsg"></div>
+
+      <label>الشبكة</label>
+      <div class="row net-row" id="netTypeRow">
+        <button type="button" id="ntPeer" class="on">🌐 إنترنت</button>
+        <button type="button" id="ntLan">📡 شبكة محلية</button>
+        <button type="button" id="ntCodes">🔑 تبادل أكواد</button>
+      </div>
+      <div class="msg" id="netTypeHint"></div>
+      <div id="netStatus" class="net-status">
+        <span class="ns-chip" id="nsNet" data-s="wait">🌐 الإنترنت: بيتفحص…</span>
+        <span class="ns-chip" id="nsLan" data-s="wait">📡 السيرفر المحلي: بيتفحص…</span>
+      </div>
+      <div class="msg ok" id="lanInfo" style="display:none"></div>
+
+      <div class="row">
+        <button type="button" id="btnCreate" class="tq" style="flex:1">＋ إنشاء رووم</button>
+        <button type="button" id="btnJoin" style="flex:1">↗ انضمام</button>
+      </div>
+
+      <div id="createBox" style="display:none;flex-direction:column;gap:10px;margin-top:8px">
+        <div id="lanCreateIp" style="display:none;flex-direction:column;gap:8px">
+          <label>📡 اختر الـ IP اللي هتفتح عليه الرووم</label>
+          <select id="lanCreateIpSel" style="background:#0b1424;color:#e2e8f0;border:1px solid #2a3a5a;border-radius:10px;padding:11px 12px;font:inherit;direction:ltr;text-align:left"></select>
+          <div class="msg" id="lanCreateIpHint" style="opacity:.85"></div>
+        </div>
+        <div id="createPeerLanFields" style="display:flex;flex-direction:column;gap:10px">
+          <label>اسم الرووم</label>
+          <input id="roomName" placeholder="مثلاً: غرفة الأصدقاء" maxlength="40">
+        </div>
+        <label>اسمك في اللوبي</label>
+        <input id="hostName" placeholder="المضيف" maxlength="20" value="مضيف">
+        <label class="mic-opt" style="display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;padding:10px 12px">
+          <input type="checkbox" id="roomMic" checked style="width:18px;height:18px;accent-color:#22c55e;cursor:pointer">
+          <span style="flex:1;line-height:1.4"><b style="color:#e2e8f0">🎙 تفعيل المايك في الرووم</b></span>
+        </label>
+        <div class="msg" id="createMsg"></div>
+        <div class="row"><button type="button" class="pri" id="btnDoCreate" style="flex:1">إنشاء وبدء اللوبي</button></div>
+      </div>
+
+      <div id="joinBox" style="display:none;flex-direction:column;gap:10px;margin-top:8px">
+        <div id="lanJoinPicker" style="display:none;flex-direction:column;gap:10px">
+          <label>📡 اختر الـ IP اللي هتنضم عليه</label>
+          <div class="row">
+            <select id="lanJoinIpSel" style="flex:1;background:#0b1424;color:#e2e8f0;border:1px solid #2a3a5a;border-radius:10px;padding:11px 12px;font:inherit;direction:ltr;text-align:left"></select>
+            <button type="button" id="btnLanRefresh">🔄 تحديث</button>
+          </div>
+          <button type="button" id="btnLanScan" class="tq">🔍 بحث تلقائي عن الرومات في الشبكة</button>
+          <input id="lanJoinIpManual" placeholder="192.168.1.5  أو  192.168.1.5:8765" maxlength="64" style="display:none;direction:ltr;text-align:left">
+          <div style="font-weight:800;color:#7ff0dc">الرومات المتاحة</div>
+          <div id="lanRoomsList" style="display:flex;flex-direction:column;gap:8px"></div>
+          <div class="msg" id="lanRoomsMsg"></div>
+        </div>
+        <div id="joinPeerLanFields" style="display:flex;flex-direction:column;gap:10px">
+          <div class="msg" id="joinNetNote"></div>
+          <label>اسم الرووم</label>
+          <input id="joinRoomName" placeholder="اسم الرووم" maxlength="40">
+          <label>كود الشبكة</label>
+          <input id="joinCode" placeholder="الصق الكود هنا" maxlength="64" style="direction:ltr;text-align:left">
+          <div class="row"><button type="button" class="pri" id="btnDoJoin" style="flex:1">انضمام</button></div>
+        </div>
+        <label>اسمك</label>
+        <input id="joinName" placeholder="اسمك" maxlength="20" value="لاعب">
+        <div class="msg" id="joinMsg"></div>
+        <div id="joinCodesHint" class="msg" style="display:none">في وضع تبادل الأكواد: استخدم الصندوق بالأسفل (كود العرض / كود الرد).</div>
+      </div>
+
+      <!-- تبادل الأكواد -->
+      <div id="codesBox" style="display:none;flex-direction:column;gap:12px;margin-top:8px;padding:12px;border:1px solid #2a3a5a;border-radius:12px;background:#0b1424">
+        <div style="font-weight:800;color:#7ff0dc">تبادل الأكواد (بدون سيرفر)</div>
+        <div class="msg" style="opacity:.85"></div>
+        <div id="codesHostPane" style="display:none;flex-direction:column;gap:8px">
+          <label>① كود العرض (انسخه وابعتّه للضيف)</label>
+          <textarea id="codesOfferOut" rows="4" readonly style="width:100%;direction:ltr;text-align:left;font:12px/1.4 Consolas,monospace;background:#060a12;color:#e2e8f0;border:1px solid #334;border-radius:8px;padding:8px"></textarea>
+          <div class="row">
+            <button type="button" id="codesCopyOffer">نسخ كود العرض</button>
+            <button type="button" id="codesDlOffer">تحميل ملف</button>
+          </div>
+          <label>② الصق كود الرد من الضيف ثم اضغط تطبيق</label>
+          <textarea id="codesAnswerIn" rows="4" placeholder="SM1. ...." style="width:100%;direction:ltr;text-align:left;font:12px/1.4 Consolas,monospace;background:#060a12;color:#e2e8f0;border:1px solid #334;border-radius:8px;padding:8px"></textarea>
+          <div class="row">
+            <button type="button" class="pri" id="codesApplyAnswer">تطبيق كود الرد</button>
+            <label style="display:inline-flex;align-items:center;padding:8px 12px;cursor:pointer;border-radius:8px;border:1px solid #334;margin:0">رفع ملف<input type="file" id="codesAnswerFile" accept=".txt,text/plain" hidden></label>
+          </div>
+        </div>
+        <div id="codesJoinPane" style="display:none;flex-direction:column;gap:8px">
+          <label>① الصق كود العرض من المضيف</label>
+          <textarea id="codesOfferIn" rows="4" placeholder="SM1. ...." style="width:100%;direction:ltr;text-align:left;font:12px/1.4 Consolas,monospace;background:#060a12;color:#e2e8f0;border:1px solid #334;border-radius:8px;padding:8px"></textarea>
+          <div class="row">
+            <button type="button" class="pri" id="codesMakeAnswer">توليد كود الرد</button>
+            <label style="display:inline-flex;align-items:center;padding:8px 12px;cursor:pointer;border-radius:8px;border:1px solid #334;margin:0">رفع ملف<input type="file" id="codesOfferFile" accept=".txt,text/plain" hidden></label>
+          </div>
+          <label>② كود الرد (انسخه وارجعه للمضيف)</label>
+          <textarea id="codesAnswerOut" rows="4" readonly style="width:100%;direction:ltr;text-align:left;font:12px/1.4 Consolas,monospace;background:#060a12;color:#e2e8f0;border:1px solid #334;border-radius:8px;padding:8px"></textarea>
+          <div class="row">
+            <button type="button" id="codesCopyAnswer">نسخ كود الرد</button>
+            <button type="button" id="codesDlAnswer">تحميل ملف</button>
+          </div>
+        </div>
+        <div class="msg" id="codesMsg"></div>
+      </div>
+
+      <!-- اللوبي -->
+      <div id="hostCodeBox" style="display:none;margin-top:10px;padding:12px;border:1px solid rgba(255,190,61,.45);border-radius:12px;background:rgba(255,190,61,.06)">
+        <label>كود الرووم</label>
+        <div class="codebox" id="hostCode">—</div>
+        <div class="msg" id="hostCodeHelp"></div>
+        <div class="row" style="margin-top:6px">
+          <button type="button" id="btnCopyCode">📋 نسخ الكود</button>
+        </div>
+      </div>
+
+      <div class="lobby" id="lobby">
+        <div class="msg ok" id="lobbyTitle" style="font-size:15px;font-weight:900">اللوبي</div>
+        <div id="lanHostIpBox" style="display:none;margin:8px 0;padding:10px 12px;border:1px solid rgba(45,226,196,.5);border-radius:12px;background:rgba(45,226,196,.07)">
+          <div style="font-size:12px;opacity:.85;margin-bottom:6px">📡 اللاعبين التانيين يختاروا الـ IP ده (أو يدوسوا «بحث تلقائي»):</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <b id="lanHostIpTxt" style="direction:ltr;font:800 18px Consolas,monospace;color:#7ff0dc;user-select:all"></b>
+            <button type="button" id="lanHostIpCopy">نسخ</button>
+          </div>
+        </div>
+        <div class="msg" id="lobbyCap" style="opacity:.85"></div>
+        <div class="pad-stat" id="padStatL" style="display:none"></div>
+        <div class="slots" id="slots"></div>
+        <div id="codesAnswersHost" style="display:none;flex-direction:column;gap:8px;margin:8px 0;padding:10px;border:1px solid #2a3a5a;border-radius:10px;background:#0b1424"></div>
+        <div id="lobbyProgressBox" class="lobby-progress" hidden style="margin:8px 0;padding:12px;border:1px solid #3d3454;border-radius:12px;background:#0e0b14">
+          <div style="font-weight:900;margin-bottom:6px;color:#93c5fd" id="lobbyProgressTitle">💾 ملف التقدم (مطلوب قبل الاستعداد)</div>
+          <div class="msg" id="lobbyProgressHint" style="font-size:12px;opacity:.9;margin-bottom:8px">ارفع ملف تقدمك عشان نقدر نبدأ. بعد اللعب حمّل ملفك عشان ما يضيعش تقدمك.</div>
+          <input type="file" id="lobbyProgressFile" accept=".json,application/json" style="display:none">
+          <div id="lobbyProgressLibPick" hidden style="margin-bottom:10px">
+            <label style="display:block;font-size:12px;font-weight:800;color:#fbbf24;margin-bottom:6px">من مجلد ألعابي</label>
+            <select id="lobbyProgressSelect" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid rgba(251,191,36,.45);background:#1c140e;color:#fef3c7;font-weight:800;font-family:inherit">
+              <option value="">— اختر تقدم محفوظ —</option>
+            </select>
+            <button type="button" id="btnLobbyProgressUseLib" class="pri" style="margin-top:8px;width:100%">استخدام التقدم المختار</button>
+          </div>
+          <div class="row" style="flex-wrap:wrap;gap:8px;align-items:center">
+            <button type="button" id="btnLobbyProgressUp" class="pri">⬆ رفع يدوي من الجهاز</button>
+            <button type="button" id="btnLobbyProgressReplace" hidden>استبدال</button>
+            <button type="button" id="btnLobbyProgressClear" class="red" hidden>حذف</button>
+            <span id="lobbyProgressName" class="mut small"></span>
+          </div>
+          <div id="lobbyProgressHostActs" hidden style="margin-top:10px;padding-top:10px;border-top:1px dashed #3d3454">
+            <button type="button" id="btnLobbyProgressWaive" style="background:linear-gradient(180deg,#fbbf24,#d97706);border:1px solid #fcd34d;color:#1a1200;font-weight:900;padding:9px 14px;border-radius:10px;cursor:pointer">إلغاء إلزام التقدم لهذه الجولة</button>
+            <div id="lobbyProgressWaiveNote" class="msg" style="margin-top:8px;font-size:12px;line-height:1.55;color:#fde68a;background:rgba(251,191,36,.1);padding:8px 10px;border-radius:8px;border:1px solid rgba(251,191,36,.35)">
+              لو ألغيت الإلزام: التقدم يتصفر كمتطلب حتى لو اللاعبين رفعوا قبل كده — تقدرو تبدأوا من غير ملف.
+            </div>
+          </div>
+          <div id="lobbyProgressWaivedBanner" hidden class="msg ok" style="margin-top:8px;font-size:12px">✔ القائد ألغى إلزام رفع التقدم لهذه الجولة — تقدرو تبدأوا من غير ملف.</div>
+        </div>
+        <div class="row lobby-controls" style="flex-wrap:wrap;gap:8px">
+          <button type="button" id="btnLobbyBackGames" title="ترجع لقائمة ألعابي من غير ما تقفل المحرك">⬅ قائمة ألعابي</button>
+          <button type="button" class="ready-btn ghost" id="btnReady">✋ أنا مستعد</button>
+          <button type="button" class="pri" id="btnStart" style="display:none">▶ بدء اللعب</button>
+          <label class="mic-opt" id="lobbyMicWrap" style="display:none;align-items:center;gap:8px;cursor:pointer;user-select:none;padding:8px 12px">
+            <input type="checkbox" id="lobbyMic" checked style="width:16px;height:16px;accent-color:#22c55e">
+            <span>🎙 المايك</span>
+          </label>
+          <button type="button" class="red" id="btnLockRoom" style="display:none" title="يقفل الرووم ويخرج الجميع">🔒 قفل الرووم</button>
+          <button type="button" id="btnLeave">خروج</button>
+        </div>
+        <div class="msg" id="lobbyMsg"></div>
+      </div>
+
+
+    </div>
+  </div>
+</div>
+
+<div id="playRoot">
+  <div id="hud">
+    <div class="chip" id="pName">—</div>
+    <div class="hbtns"><a class="hh hawa-icon-btn" href="index.html?desktop=1&intro=1"><span class="hawa-ico-frame"><svg class="hawa-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5L12 4l8 7.5"/><path d="M6.5 10.5V20h11V10.5"/><path d="M10 20v-5h4v5"/></svg></span> الرئيسية</a><button type="button" id="btnExit">خروج</button></div>
+  </div>
+</div>
+
+<script src="three.min.js"></script>
+<script src="hawa-dir.js"></script>
+<script src="jszip.min.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="player-preview.js"></script>
+<script src="hawa-net-config.js"></script>
+<script src="hawa-start-sync.js"></script>
+<script src="play-runtime.js"></script>
+<script src="hawa-perf-core-frames.js"></script>
+<script src="hawa-perf-core-play.js"></script>
+<script src="hawa-perf-core-cull.js"></script>
+<script src="hawa-perf-hawa-perf.js"></script>
+<script src="game-data.js"></script>
+<script>
+/* ===== الدراع في اللوبي ===== */
+let _padLive = false;
+const PadUI = {
+  reqd() { return !!(typeof gameData !== 'undefined' && gameData && gameData.padGame); },
+  pad() { try { const l = navigator.getGamepads ? navigator.getGamepads() : []; for (const x of l) if (x) return x; } catch (_) {} return null; },
+  ok() { return !!(this.pad() && _padLive); }
+};
+setInterval(() => {
+  const p = PadUI.pad();
+  if (!p) { _padLive = false; return; }
+  if (!_padLive && ((p.buttons || []).some(b => b && (b.pressed || b.value > .5)) || [0, 1, 2, 3].some(i => Math.abs((p.axes || [])[i] || 0) > .5))) _padLive = true;
+}, 100);
+function sendToHostMsg(msg) {
+  if (!net) return;
+  try { if (typeof net.send === 'function') net.send(msg); else if (typeof net.sendToHost === 'function') net.sendToHost(msg); else net.broadcast(msg); } catch (_) {}
+}
+let _padSent = null, _padSentAt = 0;
+function renderPadStat(ok) {
+  const on = PadUI.reqd();
+  for (const id of ['padStatOff', 'padStatL']) {
+    const el = document.getElementById(id); if (!el) continue;
+    el.style.display = on ? '' : 'none';
+    el.className = 'pad-stat ' + (ok ? 'ok' : 'bad');
+    el.textContent = ok ? '🎮 الدراع متصل' : '🎮 غير متصل · اضغط أي زر على الكونترولر';
+  }
+}
+setInterval(() => {
+  const ok = PadUI.ok(), req = PadUI.reqd();
+  renderPadStat(ok);
+  const bo = document.getElementById('btnOffPlay');
+  if (bo) { bo.disabled = req && !ok; bo.style.opacity = (req && !ok) ? '.45' : ''; }
+  const br = document.getElementById('btnReady');
+  if (br && !isHost) br.disabled = req && !ok;
+  if (isHost) {
+    const me = roomPlayers.find(p => p && p.host);
+    if (me && me.pad !== ok) { me.pad = ok; renderSlots(); broadcastLobby(); }
+  } else if (net && mySlot) {
+    if (req && !ok && myReady) {
+      myReady = false; updReadyBtn(); renderSlots();
+      sendToHostMsg({t: 'ready', slot: mySlot, ready: false});
+      const m = $('#lobbyMsg'); if (m) { m.className = 'msg err'; m.textContent = '🎮 الدراع اتفصل — اتشال الاستعداد'; }
+    }
+    const now = Date.now();
+    if (ok !== _padSent || now - _padSentAt > 3000) { _padSent = ok; _padSentAt = now; sendToHostMsg({t: 'pad', slot: mySlot, ok: ok}); }
+  }
+  updStartBtn();
+}, 500);
+
+/* ===== شخصيات الخلفية ثلاثية الأبعاد (لوبي) ===== */
+(function(){
+  var T = window.THREE;
+  if (!T || !window.HawaPlayerPreview) return;
+  var cv = document.getElementById('charCv');
+  if (!cv) return;
+  var renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+  var scene = new T.Scene();
+  var camera = new T.PerspectiveCamera(28, 1, 0.05, 80);
+  scene.add(new T.AmbientLight(0xb8b0c8, 0.58));
+  var key = new T.DirectionalLight(0xffe8c0, 1.1); key.position.set(2.4, 5.2, 3.4); scene.add(key);
+  var fill = new T.DirectionalLight(0x7ff0dc, 0.38); fill.position.set(-3.2, 1.8, -1.2); scene.add(fill);
+  var rim = new T.DirectionalLight(0xffbe3d, 0.28); rim.position.set(0, 2.4, -4.2); scene.add(rim);
+
+  var COLORS = [
+    { jacket: '#34415e', pants: '#2a3348', tie: '#c0392b', shirt: '#f1f1ee', hair: '#2b1c12' },
+    { jacket: '#1a5c4a', pants: '#163d34', tie: '#2de2c4', shirt: '#e8fff8', hair: '#1f1a14' },
+    { jacket: '#5c2a1a', pants: '#3d1e14', tie: '#ffbe3d', shirt: '#fff5e8', hair: '#3a2616' },
+    { jacket: '#2f3b6e', pants: '#1f2747', tie: '#7dd3fc', shirt: '#eef4ff', hair: '#4a3424' },
+    { jacket: '#5b3a1a', pants: '#3a2a16', tie: '#f59e0b', shirt: '#fff7ed', hair: '#1a120c' },
+    { jacket: '#3b1f4a', pants: '#2a1636', tie: '#e879f9', shirt: '#faf5ff', hair: '#2c2018' },
+    { jacket: '#14532d', pants: '#0f3a22', tie: '#86efac', shirt: '#f0fdf4', hair: '#241810' },
+    { jacket: '#7f1d1d', pants: '#4c1010', tie: '#fca5a5', shirt: '#fef2f2', hair: '#1c120c' }
+  ];
+
+  var platforms = [], chars = [], nameSprites = [], crowns = [];
+  var modeNow = 'off';
+  var lobbyActive = false;
+  var lastSig = '';
+  var lastN = 4;
+  var shift = 0;
+  var TAN_HALF = Math.tan(14 * Math.PI / 180); /* fov 28 رأسي */
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function lobbyLayout(n) {
+    n = Math.max(1, Math.min(8, n | 0));
+    var table = {
+      1: { sp: 0,    ps: 1.00, cs: 1.00, ns: 1.00, ny: -0.30, cz: 5.8, cy: 1.95, ly: 0.85 },
+      2: { sp: 1.85, ps: 1.00, cs: 1.00, ns: 1.00, ny: -0.30, cz: 6.2, cy: 2.00, ly: 0.88 },
+      3: { sp: 1.55, ps: 0.98, cs: 0.98, ns: 0.95, ny: -0.28, cz: 6.6, cy: 2.05, ly: 0.90 },
+      4: { sp: 1.38, ps: 0.94, cs: 0.94, ns: 0.88, ny: -0.26, cz: 7.1, cy: 2.10, ly: 0.90 },
+      5: { sp: 1.22, ps: 0.88, cs: 0.88, ns: 0.80, ny: -0.24, cz: 7.7, cy: 2.15, ly: 0.88 },
+      6: { sp: 1.10, ps: 0.82, cs: 0.82, ns: 0.72, ny: -0.22, cz: 8.3, cy: 2.20, ly: 0.85 },
+      7: { sp: 0.98, ps: 0.76, cs: 0.76, ns: 0.66, ny: -0.20, cz: 8.9, cy: 2.25, ly: 0.82 },
+      8: { sp: 0.90, ps: 0.70, cs: 0.70, ns: 0.60, ny: -0.18, cz: 9.5, cy: 2.30, ly: 0.80 }
+    };
+    return table[n] || table[4];
+  }
+
+  /* القائد (السلوت 1) في النص، والباقي يتوزع على الجنبين */
+  function slotXs(n, L) {
+    var raw = [];
+    for (var i = 1; i <= n; i++) raw.push((i - (n + 1) / 2) * L.sp);
+    raw.sort(function(a, b){
+      var d = Math.abs(a) - Math.abs(b);
+      if (Math.abs(d) > 1e-6) return d;
+      return b - a;
+    });
+    var xs = {};
+    xs[1] = raw[0];
+    for (var k = 2; k <= n; k++) xs[k] = raw[k - 1];
+    return xs;
+  }
+
+  function makePlatform(filled) {
+    var g = new T.Group();
+    var baseMat = new T.MeshStandardMaterial({ color: filled ? 0x2a2038 : 0x16131f, roughness: 0.72, metalness: 0.18 });
+    var ringMat = new T.MeshStandardMaterial({
+      color: filled ? 0xffbe3d : 0x3a3150, roughness: 0.45, metalness: 0.35,
+      emissive: filled ? 0x4a3208 : 0x000000, emissiveIntensity: filled ? 0.35 : 0
+    });
+    var base = new T.Mesh(new T.CylinderGeometry(0.62, 0.72, 0.16, 28), baseMat);
+    base.position.y = 0.08; g.add(base);
+    var ring = new T.Mesh(new T.TorusGeometry(0.66, 0.035, 10, 36), ringMat);
+    ring.rotation.x = Math.PI / 2; ring.position.y = 0.17; g.add(ring);
+    var glow = new T.Mesh(new T.CircleGeometry(0.55, 24),
+      new T.MeshBasicMaterial({ color: filled ? 0xffbe3d : 0x2de2c4, transparent: true, opacity: filled ? 0.18 : 0.06 }));
+    glow.rotation.x = -Math.PI / 2; glow.position.y = 0.171; g.add(glow);
+    g.userData.ring = ring;
+    return g;
+  }
+
+  function makeNameSprite(text, isHost, isReady) {
+    var c = document.createElement('canvas');
+    c.width = 512; c.height = 168;
+    var ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, 512, 168);
+    if (isHost) {
+      ctx.fillStyle = 'rgba(251,191,36,0.98)';
+      roundRect(ctx, 156, 8, 200, 36, 14); ctx.fill();
+      ctx.fillStyle = '#1a1200';
+      ctx.font = 'bold 24px Cairo, Tahoma, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('★ القائد', 256, 34);
+    } else if (isReady) {
+      ctx.fillStyle = 'rgba(34,197,94,0.95)';
+      roundRect(ctx, 156, 8, 200, 34, 14); ctx.fill();
+      ctx.fillStyle = '#052e16';
+      ctx.font = 'bold 22px Cairo, Tahoma, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('✔ مستعد', 256, 32);
+    } else {
+      ctx.fillStyle = 'rgba(100,90,120,0.88)';
+      roundRect(ctx, 140, 8, 232, 34, 14); ctx.fill();
+      ctx.fillStyle = '#e8e0f0';
+      ctx.font = 'bold 20px Cairo, Tahoma, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('… غير مستعد', 256, 32);
+    }
+    ctx.fillStyle = 'rgba(10,8,18,0.88)';
+    roundRect(ctx, 56, 54, 400, 56, 16); ctx.fill();
+    ctx.strokeStyle = isHost ? 'rgba(251,191,36,0.85)' : (isReady ? 'rgba(34,197,94,0.55)' : 'rgba(45,226,196,0.4)');
+    ctx.lineWidth = 3;
+    roundRect(ctx, 56, 54, 400, 56, 16); ctx.stroke();
+    ctx.fillStyle = '#f4efe4';
+    var name = String(text || '').slice(0, 22);
+    var fontSize = name.length > 14 ? 22 : (name.length > 10 ? 26 : 30);
+    ctx.font = 'bold ' + fontSize + 'px Cairo, Tahoma, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(name, 256, 92);
+    var tex = new T.CanvasTexture(c);
+    tex.needsUpdate = true;
+    var sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+    sp.scale.set(1.7, 0.56, 1);
+    return sp;
+  }
+
+  function makeLeaderCrown() {
+    var g = new T.Group();
+    var gold = new T.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.35, metalness: 0.65, emissive: 0x4a3208, emissiveIntensity: 0.35 });
+    g.add(new T.Mesh(new T.CylinderGeometry(0.16, 0.18, 0.06, 12), gold));
+    for (var i = 0; i < 5; i++) {
+      var spike = new T.Mesh(new T.ConeGeometry(0.035, 0.12, 6), gold);
+      var a = (i / 5) * Math.PI * 2;
+      spike.position.set(Math.cos(a) * 0.12, 0.08, Math.sin(a) * 0.12);
+      g.add(spike);
+    }
+    return g;
+  }
+
+  function clearLobbyVisuals() {
+    platforms.forEach(function(p){ scene.remove(p); });
+    chars.forEach(function(c){ scene.remove(c.root); });
+    nameSprites.forEach(function(s){ scene.remove(s); });
+    crowns.forEach(function(c){ scene.remove(c); });
+    platforms = []; chars = []; nameSprites = []; crowns = [];
+  }
+
+  function buildDecor(n) {
+    clearLobbyVisuals();
+    lobbyActive = false;
+    lastSig = '';
+    var L = lobbyLayout(n);
+    var xs = slotXs(n, L);
+    for (var i = 1; i <= n; i++) {
+      var x = xs[i];
+      var cfg = Object.assign({}, window.HawaPlayerPreview.PLAYER_DEF, COLORS[(i - 1) % COLORS.length]);
+      var rig = window.HawaPlayerPreview.make(cfg);
+      rig.root.position.set(x, 0, 0);
+      rig.root.rotation.y = -x * 0.06;
+      scene.add(rig.root);
+      chars.push(rig);
+    }
+  }
+
+  function buildLobbyPlatforms(maxSlots, players) {
+    var sig = maxSlots + '|' + players.map(function(p){
+      return (p && p.slot) + ':' + (p && p.name) + ':' + !!(p && p.host) + ':' + !!(p && p.ready);
+    }).join(';');
+    if (sig === lastSig && lobbyActive) return;
+    lastSig = sig;
+    clearLobbyVisuals();
+    lobbyActive = true;
+    var n = Math.max(1, Math.min(8, maxSlots | 0));
+    lastN = n;
+    var L = lobbyLayout(n);
+    var xs = slotXs(n, L);
+    for (var i = 1; i <= n; i++) {
+      var p = players.find(function(x){ return x && +x.slot === i; });
+      var x = xs[i];
+      var plat = makePlatform(!!p);
+      plat.position.set(x, 0, 0);
+      plat.scale.set(L.ps, L.ps, L.ps);
+      scene.add(plat);
+      platforms.push(plat);
+      if (!p) continue;
+      var cfg = Object.assign({}, window.HawaPlayerPreview.PLAYER_DEF, COLORS[(i - 1) % COLORS.length]);
+      if (p.host) { cfg.jacket = '#1f2937'; cfg.pants = '#111827'; cfg.tie = '#fbbf24'; cfg.shirt = '#f8fafc'; }
+      var rig = window.HawaPlayerPreview.make(cfg);
+      rig.root.position.set(x, 0.17 * L.ps, 0);
+      rig.root.scale.set(L.cs, L.cs, L.cs);
+      rig.root.rotation.y = -x * 0.06;
+      scene.add(rig.root);
+      chars.push(rig);
+      if (p.host) {
+        var crown = makeLeaderCrown();
+        crown.position.set(x, 0.17 * L.ps + 1.88 * L.cs, 0);
+        crown.scale.set(L.cs, L.cs, L.cs);
+        scene.add(crown); crowns.push(crown);
+      }
+      var sp = makeNameSprite(p.name || ('لاعب ' + i), !!p.host, !!p.ready);
+      sp.position.set(x, L.ny * L.ps, 0.32 * L.ps);
+      sp.scale.set(1.55 * L.ns, 0.52 * L.ns, 1);
+      scene.add(sp); nameSprites.push(sp);
+    }
+  }
+
+  /* عرض اللوحة الجانبية الحالي (0 لو مقفولة أو اللوبي مش مفتوح أو اللوحة تحت) */
+  function panelShiftPx() {
+    if (!document.body.classList.contains('lobby-open')) return 0;
+    if (document.body.classList.contains('lobby-panel-hidden')) return 0;
+    var card = document.getElementById('ui');
+    if (!card) return 0;
+    var r = card.getBoundingClientRect();
+    if (r.width <= 0) return 0;
+    if (r.left > innerWidth * 0.5 && r.width < innerWidth * 0.9) return r.width + 8;
+    return 0;
+  }
+
+  function updateCamera() {
+    var W = cv.clientWidth || innerWidth, H = cv.clientHeight || innerHeight;
+    var pp = panelShiftPx();
+    var vis = Math.max(120, W - pp);
+    var L = lobbyLayout(lastN);
+    var xs = slotXs(lastN, L);
+    var maxAbs = 0;
+    for (var k in xs) maxAbs = Math.max(maxAbs, Math.abs(xs[k]));
+    var need = maxAbs + 0.95 * L.ps;
+    var d = Math.max(L.cz, need / ((vis / H) * TAN_HALF));
+    if (!lobbyActive) { d = 5.8; }
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H;
+    shift += (pp / 2 - shift) * 0.12;
+    camera.position.set(0, lobbyActive ? L.cy : 1.35, d);
+    camera.lookAt(0, lobbyActive ? L.ly : 1.05, 0);
+    camera.setViewOffset(W, H, shift, 0, W, H);
+  }
+
+  function setPanelToggleSafeArea() {
+    /* لا شيء هنا: السهم بيتحسب في الكود الخارجي */
+  }
+
+  window.__setCharMode = function(m) {
+    if (m === modeNow && !lobbyActive) return;
+    modeNow = m;
+    if (m === 'on') { if (!lobbyActive) buildDecor(3); }
+    else { buildDecor(1); }
+  };
+
+  window.__updateLobbyPreview = function(maxSlots, players) {
+    try {
+      if (!maxSlots || maxSlots < 1) {
+        if (modeNow === 'on') buildDecor(3); else buildDecor(1);
+        return;
+      }
+      buildLobbyPlatforms(maxSlots, players || []);
+    } catch (e) { console.warn('lobby preview', e); }
+  };
+
+  function resize() {
+    var w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  addEventListener('resize', resize);
+  resize();
+
+  var t0 = performance.now();
+  function tick(now) {
+    var t = (now - t0) / 1000;
+    chars.forEach(function(rig, i) {
+      var st = rig.st || (rig.st = { t: 0 });
+      st.t = t + i * 0.7;
+      if (rig.chest) rig.chest.position.y = 0.02 * Math.sin(st.t * 1.6 + i);
+      if (rig.head) {
+        rig.head.rotation.y = Math.sin(st.t * 0.35 + i * 1.2) * 0.08;
+        rig.head.rotation.x = Math.sin(st.t * 0.55 + i) * 0.03;
+      }
+    });
+    crowns.forEach(function(c){ c.rotation.y += 0.02; });
+    platforms.forEach(function(pl, i) {
+      var ring = pl.userData.ring;
+      if (ring) ring.rotation.z = t * 0.35 + i * 0.4;
+    });
+    updateCamera();
+    renderer.render(scene, camera);
+    requestAnimationFrame(tick);
+  }
+  buildDecor(1);
+  requestAnimationFrame(tick);
+})();
+
+
+/* ===== منطق اللعبة الأصلي + جاهزية + تحسينات ===== */
+// FILE_PROTOCOL_WARN
+(function(){
+  if (location.protocol === 'file:') {
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;inset:0;z-index:999999;background:#0b0914ee;color:#f8e9c8;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:700 16px/1.7 Cairo,Tahoma,sans-serif';
+    box.innerHTML = '<div style="max-width:520px;border:1px solid #5a4a2a;border-radius:16px;padding:28px;background:#12101a"><div style="font-size:28px;margin-bottom:12px">⚠</div><div style="font-size:18px;margin-bottom:10px">لا تفتح الملفات مباشرة</div><div style="opacity:.9;font-weight:600">الأونلاين وتبادل الأكواد <b>لا يشتغلان</b> من file://<br>شغّل <b style="color:#7ff0dc">START_SERVER.bat</b> وافتح الرابط من المتصفح<br><span style="opacity:.7;font-size:13px">(مثل http://127.0.0.1:8765)</span></div></div>';
+    document.addEventListener('DOMContentLoaded', () => document.body.appendChild(box));
+    if (document.body) document.body.appendChild(box);
+  }
+})();
+
+let mode = 'off';
+
+function hawaAlert(msg) {
+  return new Promise(resolve => {
+    let el = document.getElementById('hawaDialog');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'hawaDialog';
+      el.innerHTML = '<div class="hd-backdrop"></div><div class="hd-box" role="dialog"><div class="hd-msg" id="hdMsg"></div><div class="hd-actions" id="hdActions"></div></div>';
+      document.body.appendChild(el);
+    }
+    el.classList.add('on'); el.hidden = false;
+    const msgEl = el.querySelector('#hdMsg'); if (msgEl) msgEl.textContent = String(msg || '');
+    const actions = el.querySelector('#hdActions'); if (actions) actions.innerHTML = '';
+    const ok = document.createElement('button');
+    ok.type = 'button'; ok.className = 'hd-ok'; ok.textContent = 'حسنًا';
+    ok.onclick = () => { el.classList.remove('on'); el.hidden = true; resolve(); };
+    if (actions) actions.appendChild(ok);
+    setTimeout(() => ok.focus(), 20);
+  });
+}
+try { window.alert = function(m){ hawaAlert(String(m)); }; } catch(_){}
+let gameData = null;
+
+if (typeof window.HAWA_EMBEDDED_GAME === 'object' && window.HAWA_EMBEDDED_GAME) {
+  gameData = window.HAWA_EMBEDDED_GAME;
+  setTimeout(() => {
+    const m1 = document.getElementById('offMsg');
+    const m2 = document.getElementById('onFileMsg');
+    const pn = detectGamePlayNet(gameData);
+    const txt = pn === 'online'
+      ? ('✔ لعبة مدمجة: «' + (gameData.name || '') + '» · ' + playersLabel() + ' · جاهزة للعب')
+      : ('✔ لعبة مدمجة: «' + (gameData.name || '') + '» · جاهزة للعب');
+    if (m1) { m1.className = 'msg ok'; m1.textContent = txt; }
+    if (m2) { m2.className = 'msg ok fileok'; m2.textContent = txt; }
+  }, 50);
+}
+let net = null;
+let isHost = false;
+let mySlot = 1;
+let roomPlayers = [];
+let netType = 'peerjs';
+let roomVoice = true;
+let myReady = false;
+
+const $ = s => document.querySelector(s);
+function el(id){ return document.getElementById(id); }
+function showEl(id, disp){ const e = el(id); if (e) e.style.display = disp; return e; }
+function show(el, on) { el.classList.toggle('on', !!on); el.style.display = on ? (el.classList.contains('panel') || el.classList.contains('lobby') ? '' : '') : ''; }
+
+$('#mOff').onclick = () => {
+  mode='off';
+  $('#mOff').classList.add('on'); $('#mOn').classList.remove('on');
+  $('#pOff').classList.add('on'); $('#pOn').classList.remove('on');
+  if (window.__setCharMode) window.__setCharMode('off');
+};
+$('#mOn').onclick = () => {
+  mode='on';
+  $('#mOn').classList.add('on'); $('#mOff').classList.remove('on');
+  $('#pOn').classList.add('on'); $('#pOff').classList.remove('on');
+  if (window.__setCharMode) window.__setCharMode('on');
+};
+
+async function loadGameFile(file) {
+  if (!file) return null;
+  const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+  const isZip = head[0] === 0x50 && head[1] === 0x4B;
+  if (isZip) {
+    if (!window.JSZip) throw new Error('JSZip غير محمّل — حدّث الصفحة (Ctrl+F5)');
+    const z = await JSZip.loadAsync(file);
+    const names = Object.keys(z.files).filter(n => !z.files[n].dir);
+    const base = n => (n.split('/').pop() || '').toLowerCase();
+    const hasProject = names.some(n => base(n) === 'project.json' || base(n) === 'hawa-project.json');
+    const hasGame = names.some(n => base(n) === 'game.json');
+    const hasGameData = names.some(n => /(^|\/)game-data\.js$/i.test(n));
+    if (hasProject && !hasGame) {
+      throw new Error('فشل الرفع: الملف ده «مشروع» مش «لعبة».\nارفعه من البناء بزر «رفع المشروع».\nهنا في قائمة الألعاب لازم ملف لعبة مصدّر (فيه game.json).');
+    }
+    let f = z.file('game.json') || (z.file(/game\.json$/i) && z.file(/game\.json$/i)[0]);
+    if (!f) {
+      // ابحث يدوي
+      const p = names.find(n => base(n) === 'game.json');
+      if (p) f = z.file(p);
+    }
+    if (!f && hasGameData) {
+      const gd = names.find(n => /(^|\/)game-data\.js$/i.test(n));
+      const raw = await z.file(gd).async('string');
+      const i = raw.indexOf('=');
+      return JSON.parse(raw.slice(i + 1).trim().replace(/;\s*$/, ''));
+    }
+    if (!f) {
+      if (hasProject) throw new Error('فشل الرفع: هذا ملف مشروع — مش لعبة. استخدم «رفع المشروع» في البناء.');
+      throw new Error('مفيش game.json جوه الملف — ده مش ملف لعبة صالح');
+    }
+    return JSON.parse(await f.async('string'));
+  }
+  const txt = await file.text();
+  try {
+    const data = JSON.parse(txt);
+    if (data && (data.format === 'hawa-project-v3' || data.format === 'hawa-project')) {
+      throw new Error('فشل الرفع: الملف ده مشروع بناء مش لعبة.');
+    }
+    return data;
+  } catch (err) {
+    if (err && /مشروع|فشل الرفع/.test(String(err.message || err))) throw err;
+    throw new Error('الملف ده مش zip ولا JSON صالح');
+  }
+}
+
+function detectGamePlayNet(data) {
+  if (!data) return null;
+  if (data.playNet === 'online' || data.playNet === 'offline') return data.playNet;
+  if (data.meta && (data.meta.playNet === 'online' || data.meta.playNet === 'offline')) return data.meta.playNet;
+  if ((data.onlineSpawns || []).length > 0) return 'online';
+  if ((data.objs || []).some(o => o && o.type === 'online_spawn')) return 'online';
+  return 'offline';
+}
+
+$('#offFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const data = await loadGameFile(f);
+    const pn = detectGamePlayNet(data);
+    if (pn === 'online') {
+      gameData = null;
+      $('#offMsg').className = 'msg err';
+      $('#offMsg').textContent = '⛔ هذا الملف مخصّص للأونلاين — مش هيتشغّل في وضع الأوفلاين. حوّله من مشروع أوفلاين أو استخدم تبويب الأونلاين.';
+      return;
+    }
+    gameData = data;
+    $('#offMsg').className = 'msg ok';
+    $('#offMsg').textContent = '✔ تم التعرف (أوفلاين): «' + (gameData.name || 'بدون اسم') + '»';
+  } catch (err) {
+    gameData = null;
+    $('#offMsg').className = 'msg err';
+    $('#offMsg').textContent = '⚠ ' + (err.message || err);
+  }
+};
+$('#onFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const data = await loadGameFile(f);
+    const pn = detectGamePlayNet(data);
+    if (pn === 'offline') {
+      gameData = null;
+      $('#onFileMsg').className = 'msg err';
+      $('#onFileMsg').textContent = '⛔ هذا الملف مخصّص للأوفلاين — مش هيتشغّل في وضع الأونلاين. حوّل المشروع كأونلاين أو استخدم تبويب الأوفلاين.';
+      return;
+    }
+    if (!(data.onlineSpawns && data.onlineSpawns.length)) {
+      gameData = null;
+      $('#onFileMsg').className = 'msg err';
+      $('#onFileMsg').textContent = '⛔ مفيش نقاط أونلاين في الملف — لازم onlineSpawns.';
+      return;
+    }
+    gameData = data;
+    $('#onFileMsg').className = 'msg ok';
+    if (maxSlots() < 2) {
+      $('#onFileMsg').className = 'msg err';
+      $('#onFileMsg').textContent = '⚠ اللعبة دي فيها نقطة أونلاين واحدة بس — الرووم سعتها 1 ومحدش هيقدر يدخل معاك. الملف ده اتصدّر قبل زيادة النقاط: زوّد نقاط الأونلاين في المشروع وصدّر تاني.';
+    } else {
+      $('#onFileMsg').className = 'msg ok';
+      $('#onFileMsg').textContent = '✔ تم التعرف (أونلاين): «' + (gameData.name || 'بدون اسم') + '» · ' + playersLabel() + ' · سعة الرووم ' + maxSlots();
+    }
+  } catch (err) {
+    gameData = null;
+    $('#onFileMsg').className = 'msg err';
+    $('#onFileMsg').textContent = '⚠ ' + (err.message || err);
+  }
+};
+
+$('#btnOffPlay').onclick = () => {
+  if (PadUI.reqd() && !PadUI.ok()) { $('#offMsg').className='msg err'; $('#offMsg').textContent='🎮 وصّل الدراع الأول'; return; }
+  if (!gameData) {
+    $('#offMsg').className='msg err';
+    $('#offMsg').textContent='⚠ حمّل ملف اللعبة الأول';
+    return;
+  }
+  const pn = detectGamePlayNet(gameData);
+  if (pn === 'online') {
+    $('#offMsg').className='msg err';
+    $('#offMsg').textContent='⛔ الملف أونلاين — مش هيتشغّل هنا. استخدم تبويب الأونلاين.';
+    return;
+  }
+  startPlay({ mode: 'offline', data: gameData, slot: 1, players: [{id:'local', name:'لاعب', slot:1}] });
+};
+
+/* نوع الشبكة */
+netType = 'peerjs';
+function setNetType(t) {
+  netType = t;
+  const peer = $('#ntPeer'), lan = $('#ntLan'), codes = $('#ntCodes');
+  if (peer) peer.classList.toggle('on', t === 'peerjs');
+  if (lan) lan.classList.toggle('on', t === 'lan');
+  if (codes) codes.classList.toggle('on', t === 'codes');
+  const hint = $('#netTypeHint');
+  const lanInfo = $('#lanInfo');
+  const codesBox = $('#codesBox');
+  const peerLanJoin = document.getElementById('joinPeerLanFields');
+  const peerLanCreate = document.getElementById('createPeerLanFields');
+  const codesHint = document.getElementById('joinCodesHint');
+  if (t === 'peerjs') {
+    if (hint) hint.textContent = '';
+    if (lanInfo) lanInfo.style.display = 'none';
+    if (codesBox) codesBox.style.display = 'none';
+    if (peerLanJoin) peerLanJoin.style.display = 'flex';
+    if (peerLanCreate) peerLanCreate.style.display = 'flex';
+    if (codesHint) codesHint.style.display = 'none';
+  } else if (t === 'lan') {
+    if (hint) hint.textContent = '';
+    if (lanInfo) {
+      lanInfo.style.display = 'block';
+      lanInfo.textContent = 'جاري قراءة عنوان الشبكة المحلية…';
+    }
+    if (codesBox) codesBox.style.display = 'none';
+    if (peerLanJoin) peerLanJoin.style.display = 'none';   /* بدون اسم رووم/كود في اللان */
+    if (peerLanCreate) peerLanCreate.style.display = 'flex';
+    if (codesHint) codesHint.style.display = 'none';
+    lanLoadIps().then(() => {
+      if (!lanInfo) return;
+      if (window.__hawaLanNative) { lanInfo.textContent = lanLocalIps.length ? ('✔ LAN جاهز (من الموبايل) · IP: ' + lanLocalIps.join(' · ') + ' · منفذ ' + lanLocalPort) : '⚠ مش متصل بشبكة واي فاي — اتصل بنفس الواي فاي أو فعّل الهوت سبوت'; }
+    });
+    fetch('/api/lan/info').then(r => r.json()).then(j => {
+      if (!lanInfo || window.__hawaLanNative) return;
+      if (!j || !j.ok) { lanInfo.textContent = 'ℹ مفيش سيرفر محلي على الجهاز ده — للانضمام: اكتب IP الكمبيوتر اللي شغّال START_SERVER. للاستضافة استخدم الكمبيوتر.'; return; }
+      const ips = (j.ips || []).join(' · ') || '127.0.0.1';
+      lanInfo.textContent = '✔ LAN جاهز · IP: ' + ips + (j.port ? (' · منفذ ' + j.port) : '');
+    }).catch(() => { if (lanInfo && !window.__hawaLanNative && !hawaLanPlugin()) lanInfo.textContent = 'ℹ مفيش سيرفر محلي على الجهاز ده — للانضمام: اكتب IP الكمبيوتر اللي شغّال START_SERVER. للاستضافة استخدم الكمبيوتر.'; });
+  } else {
+    if (hint) hint.textContent = '';
+    if (lanInfo) lanInfo.style.display = 'none';
+    if (codesBox) codesBox.style.display = 'none'; // يظهر فقط بعد اختيار إنشاء أو انضمام
+    if (peerLanJoin) peerLanJoin.style.display = 'none';
+    if (peerLanCreate) peerLanCreate.style.display = 'none';
+    if (codesHint) codesHint.style.display = 'block';
+    if ($('#codesHostPane')) $('#codesHostPane').style.display = 'none';
+    if ($('#codesJoinPane')) $('#codesJoinPane').style.display = 'none';
+  }
+  { const lj = $('#lanJoinPicker'), lc = $('#lanCreateIp');
+    if (lj) lj.style.display = (t === 'lan') ? 'flex' : 'none';
+    if (lc) lc.style.display = (t === 'lan') ? 'flex' : 'none'; }
+  lanStopRoomPolling();
+  if (t === 'lan') lanLoadIps();
+  // عند تغيير نوع الشبكة: اخفِ الإنشاء والانضمام عشان متتلخبطش
+  showEl('createBox', 'none');
+  showEl('joinBox', 'none');
+  showEl('hostCodeBox', 'none');
+  const bc = $('#btnCreate'), bj = $('#btnJoin');
+  if (bc) bc.classList.remove('on');
+  if (bj) bj.classList.remove('on');
+}
+
+
+/* سيرفر اللان الأصلي داخل تطبيق الأندرويد (HawaLan) */
+function hawaLanPlugin() {
+  try {
+    const C = window.Capacitor;
+    if (!C) return null;
+    if (C.Plugins && C.Plugins.HawaLan) return C.Plugins.HawaLan;
+    if (typeof C.registerPlugin === 'function') return C.registerPlugin('HawaLan');
+  } catch (_) {}
+  return null;
+}
+let _lanNativeInfo = null;
+async function lanNativeStart() {
+  if (_lanNativeInfo && _lanNativeInfo.ok) {
+    try { const i = await hawaLanPlugin().info(); if (i && i.ok) _lanNativeInfo = i; } catch (_) {}
+    return _lanNativeInfo;
+  }
+  const pl = hawaLanPlugin();
+  if (!pl) return null;
+  try {
+    const i = await pl.start({ port: 8765 });
+    if (i && i.ok) { _lanNativeInfo = i; window.__hawaLanNative = true; return i; }
+  } catch (e) { console.warn('HawaLan start', e); }
+  return null;
+}
+
+/* موبايل/WebView: متصفح أندرويد بيخفي IP الجهاز (mDNS) لحد ما يتمنح إذن المايك — وده بيبوّظ اتصال LAN بين الموبايل والكمبيوتر.
+   بنطلب المايك مرة واحدة ونقفله فوراً عشان يظهر العنوان الحقيقي. */
+let _lanIceUnlocked = false;
+async function hawaUnlockLanIce() {
+  if (_lanIceUnlocked) return;
+  _lanIceUnlocked = true;
+  try {
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return;
+    const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+    try { st.getTracks().forEach(t => t.stop()); } catch (_) {}
+  } catch (_) {}
+}
+
+/* ============ وضع اللان: اختيار IP + قائمة الرومات (بدون أي كود شبكة) ============ */
+const LAN_MANUAL = '__manual__';
+let lanLocalPort = 0, lanLocalIps = [], lanPollTimer = null, lanPicked = null, lanBusy = false;
+function lanRecentIps() { try { return JSON.parse(localStorage.getItem('hawa_lan_recent') || '[]').filter(x => typeof x === 'string').slice(0, 6); } catch (_) { return []; } }
+function lanRememberIp(base) { try { const a = [base].concat(lanRecentIps().filter(x => x !== base)).slice(0, 6); localStorage.setItem('hawa_lan_recent', JSON.stringify(a)); } catch (_) {} try { if (typeof lanRememberHost === 'function') lanRememberHost(base); } catch(_){} }
+function lanFillSelect(sel, withManual) {
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = '';
+  const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); };
+  lanLocalIps.forEach(ip => add('http://' + ip + ':' + lanLocalPort, ip + ':' + lanLocalPort + (ip === '127.0.0.1' ? '  (هذا الجهاز)' : '  (هذا الجهاز · شبكتك)')));
+  if (withManual) {
+    lanRecentIps().forEach(b => { if (!Array.from(sel.options).some(o => o.value === b)) add(b, b.replace(/^http:\/\//, '') + '  (سابق)'); });
+    add(LAN_MANUAL, '✎ عنوان IP آخر…');
+  }
+  if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+}
+async function lanLoadIps() {
+  window.__hawaNoLanServer = true;
+  try {
+    const j = await (await fetch('/api/lan/info', { cache: 'no-store' })).json();
+    if (j && j.ok) { window.__hawaNoLanServer = false; lanLocalPort = j.port || +location.port || 0; lanLocalIps = (j.ips && j.ips.length) ? j.ips : ['127.0.0.1']; }
+  } catch (_) {}
+  if (window.__hawaNoLanServer) {
+    lanLocalIps = [];
+    const ni = await lanNativeStart();
+    if (ni) {
+      window.__hawaNoLanServer = false;
+      lanLocalPort = ni.port || 8765;
+      lanLocalIps = (ni.ips && ni.ips.length) ? ni.ips.slice() : [];
+    }
+  }
+  if (!lanLocalIps.length && !window.__hawaNoLanServer) { lanLocalIps = ['127.0.0.1']; }
+  if (!lanLocalIps.length) { if (/^\d+\.\d+\.\d+\.\d+$/.test(location.hostname)) { lanLocalIps = [location.hostname]; lanLocalPort = +location.port || 0; } else { lanLocalPort = 8765; } }
+  lanFillSelect($('#lanCreateIpSel'), false);
+  lanFillSelect($('#lanJoinIpSel'), true);
+  const h = $('#lanCreateIpHint');
+  if (h && !lanLocalIps.length) h.textContent = 'الاستضافة في وضع اللان من الكمبيوتر بس — من الموبايل اضغط «انضمام» واكتب IP الكمبيوتر (مثال 192.168.1.5).';
+  else if (h) h.textContent = 'اللاعبين التانيين هيختاروا نفس الـ IP ده من قايمة الانضمام ويلاقوا الرووم بتاعتك.';
+  lanOnJoinIpChange();
+}
+function lanSelectedJoinBase() {
+  const sel = $('#lanJoinIpSel'); if (!sel) return '';
+  if (sel.value === LAN_MANUAL) {
+    let v = (($('#lanJoinIpManual') || {}).value || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+    if (!v) return '';
+    if (!/:\d+$/.test(v)) v += ':' + (lanLocalPort || location.port || 8765);
+    return 'http://' + v;
+  }
+  return sel.value || '';
+}
+function lanOnJoinIpChange() {
+  const sel = $('#lanJoinIpSel'), man = $('#lanJoinIpManual');
+  if (man) man.style.display = (sel && sel.value === LAN_MANUAL) ? 'block' : 'none';
+  lanRefreshRooms();
+}
+function lanRenderRooms(items, emptyMsg) {
+  const box = $('#lanRoomsList'), msg = $('#lanRoomsMsg');
+  if (!box) return;
+  box.innerHTML = '';
+  const gname = ((gameData && gameData.name) || '').trim();
+  if (!items.length) { if (msg) { msg.className = 'msg'; msg.textContent = emptyMsg || 'مفيش رومات مفتوحة دلوقتي.'; } return; }
+  if (msg) { msg.className = 'msg ok'; msg.textContent = '✔ ' + items.length + ' رووم متاحة'; }
+  items.forEach(({ r, base }) => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #2a3a5a;border-radius:12px;background:#0b1424';
+    const info = document.createElement('div'); info.style.cssText = 'flex:1;min-width:0';
+    const nm = document.createElement('div'); nm.style.cssText = 'font-weight:800;color:#e2e8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'; nm.textContent = r.name || 'رووم';
+    const meta = document.createElement('div'); meta.style.cssText = 'font-size:12px;opacity:.85;margin-top:2px';
+    const mismatch = gname && r.gameName && r.gameName !== gname;
+    meta.textContent = 'الموجودين: ' + r.current + ' · المطلوب: ' + r.max + (r.min && r.min < r.max ? ' (أقل عدد ' + r.min + ')' : '') + (r.gameName ? ' · ' + r.gameName : '') + ' · ' + base.replace(/^http:\/\//, '');
+    info.appendChild(nm); info.appendChild(meta);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pri';
+    b.textContent = r.full ? 'ممتلئة' : (mismatch ? 'لعبة مختلفة' : 'انضمام');
+    b.disabled = !!(r.full || mismatch);
+    b.onclick = () => { lanPicked = { code: r.code, base, name: r.name }; lanStopRoomPolling(); lanRememberIp(base); $('#btnDoJoin').click(); };
+    row.appendChild(info); row.appendChild(b); box.appendChild(row);
+  });
+}
+function lanRememberHost(base) {
+  try {
+    if (!base || /127\.0\.0\.1|localhost/i.test(base)) return;
+    const key = 'hawa_lan_hosts';
+    let arr = [];
+    try { arr = JSON.parse(localStorage.getItem(key) || '[]'); } catch(_){}
+    if (!Array.isArray(arr)) arr = [];
+    arr = arr.filter(x => x && x !== base);
+    arr.unshift(base);
+    localStorage.setItem(key, JSON.stringify(arr.slice(0, 12)));
+  } catch(_){}
+}
+function lanKnownHosts() {
+  try {
+    const arr = JSON.parse(localStorage.getItem('hawa_lan_hosts') || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch(_){ return []; }
+}
+async function lanRefreshRooms() {
+  const box = $('#lanRoomsList'), msg = $('#lanRoomsMsg');
+  if (!box || lanBusy || lanScanning) return;
+  const base = lanSelectedJoinBase();
+  if (!base) { box.innerHTML = ''; if (msg) { msg.className = 'msg'; msg.textContent = 'اكتب الـ IP عشان تظهر الرومات.'; } return; }
+  lanBusy = true;
+  try {
+    const found = [];
+    const add = (b, rooms) => (rooms || []).forEach(r => {
+      if (!found.some(f => f.base === b && f.r.code === r.code)) found.push({ r, base: b });
+    });
+    // 1) العنوان المختار
+    try { add(base, await HawaNet.listLanRooms(base, 2200)); } catch(_){}
+    // 2) أجهزة مكتشفة UDP
+    if (!found.length) {
+      try {
+        const peers = await lanPeersFromServer();
+        await Promise.all((peers || []).map(async p => {
+          try { add(p.base, await HawaNet.listLanRooms(p.base, 1800)); } catch(_){}
+        }));
+      } catch(_){}
+    }
+    // 3) عناوين نجحت قبل كده
+    if (!found.length) {
+      const known = lanKnownHosts().filter(b => b !== base).slice(0, 6);
+      await Promise.all(known.map(async b => {
+        try { add(b, await HawaNet.listLanRooms(b, 1500)); } catch(_){}
+      }));
+    }
+    if (found.length) {
+      found.forEach(f => lanRememberHost(f.base));
+      lanRenderRooms(found);
+    } else {
+      lanRenderRooms([], 'مفيش رومات على ' + base.replace(/^http:\/\//, '') + '. جرّب «بحث في الشبكة» أو اكتب IP المضيف يدويًا. لو الفايروول قافل عند المضيف شغّل ALLOW_FIREWALL.bat عنده.');
+    }
+  } catch (e) {
+    box.innerHTML = '';
+    if (msg) { msg.className = 'msg err'; msg.textContent = '⚠ مش قادر أوصل — اتأكد إنكم على نفس الواي فاي، وإن المضيف شغّال Hawa، وجرّب IP يدوي أو ALLOW_FIREWALL.bat عند المضيف.'; }
+  } finally { lanBusy = false; }
+}
+/* بحث تلقائي: بيفحص كل أجهزة الشبكة (x.x.x.1-254) على منفذ Hawa ويجيب أي رومات مفتوحة */
+let lanScanning = false;
+async function lanPeersFromServer() {
+  try {
+    const b = (window.__hawaLanNative && lanLocalPort) ? ('http://127.0.0.1:' + lanLocalPort) : '';
+    const j = await (await fetch(b + '/api/lan/peers', { cache: 'no-store' })).json(); return (j && j.peers) || [];
+  } catch (_) { return []; }
+}
+async function lanScan() {
+  if (lanScanning) return;
+  const msg = $('#lanRoomsMsg'), btn = $('#btnLanScan');
+  await lanLoadIps();
+  const ips = lanLocalIps.filter(ip => ip !== '127.0.0.1');
+  if (!ips.length) { if (msg) { msg.className = 'msg err'; msg.textContent = '⚠ مش قادر أحدد شبكتك — اختار "عنوان IP آخر" واكتب IP الكمبيوتر المضيف يدويًا.'; } return; }
+  lanScanning = true; lanStopRoomPolling();
+  if (btn) btn.disabled = true;
+  const found = [];
+  const addRooms = (base, rooms) => rooms.forEach(r => { if (!found.some(f => f.base === base && f.r.code === r.code)) found.push({ r, base }); });
+  try {
+    /* 1) الاكتشاف السريع: السيرفر بيسمع بث UDP من أجهزة Hawa التانية */
+    if (msg) { msg.className = 'msg'; msg.textContent = '🔍 بدوّر على أجهزة Hawa في الشبكة…'; }
+    let peers = await lanPeersFromServer();
+    if (!peers.length) { await new Promise(r => setTimeout(r, 2500)); peers = await lanPeersFromServer(); }
+    let unreachable = 0;
+    await Promise.all(peers.map(async p => {
+      try { addRooms(p.base, await HawaNet.listLanRooms(p.base, 3000)); } catch (_) { unreachable++; }
+    }));
+    if (found.length) { lanRenderRooms(found); return; }
+    if (peers.length) {
+      const names = peers.map(p => p.ip + ':' + p.port).join('، ');
+      if (unreachable === peers.length) {
+        lanRenderRooms([], '⚠ شفت جهاز Hawa (' + names + ') بس مش قادر أوصله بـ HTTP — غالبًا الفايروول عنده بيقفل المنفذ. شغّل ALLOW_FIREWALL.bat على الجهاز ده.');
+      } else {
+        lanRenderRooms([], 'لقيت جهاز Hawa (' + names + ') بس مفيش رومات مفتوحة عليه دلوقتي.');
+      }
+      return;
+    }
+    /* 2) احتياطي: فحص مباشر لكل عناوين الشبكة (لو البث UDP متحجوب) */
+    const ports = Array.from(new Set([lanLocalPort, 8765, 8766, 8767, 8768].filter(Boolean)));
+    const targets = [];
+    ips.forEach(ip => { const pre = ip.split('.').slice(0, 3).join('.'); for (let i = 1; i < 255; i++) { if (pre + '.' + i === ip) continue; ports.forEach(pt => targets.push('http://' + pre + '.' + i + ':' + pt)); } });
+    let done = 0;
+    for (let i = 0; i < targets.length; i += 60) {
+      await Promise.all(targets.slice(i, i + 60).map(async base => {
+        try { addRooms(base, await HawaNet.listLanRooms(base, 1500)); } catch (_) {}
+        done++;
+      }));
+      if (msg) { msg.className = 'msg'; msg.textContent = '🔍 فحص احتياطي… ' + Math.min(100, Math.round(done / targets.length * 100)) + '%' + (found.length ? ' · لقيت ' + found.length : ''); }
+      if (found.length) lanRenderRooms(found);
+    }
+    lanRenderRooms(found, 'مفيش رومات ظاهرة. الحل السريع: اطلب من المضيف IP جهازه (من شاشة إنشاء الرووم) واختر «عنوان IP آخر» والصقه هنا. أو شغّل ALLOW_FIREWALL.bat كمسؤول على جهاز المضيف.');
+  } finally { lanScanning = false; if (btn) btn.disabled = false; }
+}
+function lanStartRoomPolling() { lanStopRoomPolling(); lanOnJoinIpChange(); lanPollTimer = setInterval(lanRefreshRooms, 3000); }
+function lanStopRoomPolling() { if (lanPollTimer) { clearInterval(lanPollTimer); lanPollTimer = null; } }
+(function wireLanPicker() {
+  const sel = $('#lanJoinIpSel'), man = $('#lanJoinIpManual'), rf = $('#btnLanRefresh');
+  if (sel) sel.onchange = lanOnJoinIpChange;
+  if (man) man.onchange = lanRefreshRooms;
+  if (rf) rf.onclick = lanRefreshRooms;
+  const sc = $('#btnLanScan'); if (sc) sc.onclick = lanScan;
+})();
+
+$('#ntPeer').onclick = () => setNetType('peerjs');
+$('#ntLan').onclick = () => setNetType('lan');
+$('#ntCodes').onclick = () => setNetType('codes');
+setNetType('peerjs');
+const _setNT = setNetType;
+setNetType = function (t) {
+  _setNT(t);
+  const n = $('#joinNetNote');
+  if (n) n.textContent = '';
+  try { probeNet(); } catch (_) {}
+};
+setNetType(netType);
+
+/* ===== فحص حالة الشبكة + شرح الفرق + كود الدعوة ===== */
+function setChip(id, state, text) { const el = $(id); if (el) { el.dataset.s = state; el.textContent = text; } }
+async function probeNet() {
+  // الإنترنت (سيرفر PeerJS السحابي)
+  setChip('#nsNet', 'wait', '🌐 الإنترنت: بيتفحص…');
+  try {
+    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 5000);
+    await fetch('https://0.peerjs.com/', { mode: 'no-cors', cache: 'no-store', signal: ac.signal });
+    clearTimeout(tm);
+    setChip('#nsNet', 'ok', '🌐 الإنترنت/PeerJS: متاح');
+  } catch (_) { setChip('#nsNet', 'bad', '🌐 الإنترنت/PeerJS: مش متاح (جرّب LAN أو تبادل الأكواد)'); }
+  // السيرفر المحلي (LAN)
+  if (location.protocol === 'file:') { setChip('#nsLan', 'bad', '📡 LAN: افتح اللعبة من السيرفر (مش من ملف)'); return; }
+  try {
+    const j = await (await fetch('/api/lan/info', { cache: 'no-store' })).json();
+    if (j && j.ok) setChip('#nsLan', 'ok', '📡 LAN: السيرفر شغال' + ((j.ips && j.ips[0]) ? ' · ' + j.ips[0] : ''));
+    else setChip('#nsLan', 'bad', '📡 LAN: شغّل START_SERVER.bat');
+  } catch (_) { setChip('#nsLan', 'bad', '📡 LAN: شغّل START_SERVER.bat'); }
+}
+async function lanJoinUrl() {
+  try {
+    const j = await (await fetch('/api/lan/info', { cache: 'no-store' })).json();
+    const ip = (j.ips || []).find(x => x && !/^127\./.test(x)) || '';
+    const port = j.port || location.port;
+    if (ip) return 'http://' + ip + (port ? ':' + port : '') + '/game';
+  } catch (_) {}
+  return '';
+}
+function netErrHint(e) {
+  const m = String((e && e.message) || e || '');
+  if (netType === 'lan') return m + ' — اتأكد إن START_SERVER.bat شغال وإنك فاتح اللعبة من http://localhost مش من ملف.';
+  if (netType === 'peerjs') return m + ' — لو الإنترنت بطيء جرّب «شبكة محلية» أو «تبادل أكواد».';
+  return m;
+}
+async function showHostCode(n, rn) {
+  const code = String((n && (n.code || n.peerId)) || '').trim().toUpperCase();
+  const codeEl = $('#hostCode'), help = $('#hostCodeHelp'), inv = $('#hostInvite');
+  if (!code) {
+    if (codeEl) codeEl.textContent = '⚠ مفيش كود';
+    if (help) { help.className = 'msg err'; help.textContent = 'السيرفر ما رجّعش كود. ' + (netType === 'lan' ? 'تأكد إن START_SERVER.bat شغال.' : 'اتأكد من الإنترنت أو استخدم «تبادل أكواد».'); }
+    if (inv) inv.value = '';
+    return '';
+  }
+  if (netType === 'lan') {
+    /* اللان: مفيش كود يظهر — الاسم والـ IP بس */
+    const cap = $('#lobbyCap');
+    let ipTxt = ''; try { ipTxt = (((net && net.base) || ($('#lanCreateIpSel') || {}).value || '') + '').replace(/^http:\/\//, ''); } catch (_) {}
+    if (cap) cap.textContent = '📡 الرووم: ' + (rn || '') + (ipTxt ? ' · IP: ' + ipTxt : '');
+    return code;
+  }
+  if (codeEl) codeEl.textContent = code;
+  { const cap = $('#lobbyCap'); if (cap) cap.textContent = '🔑 كود الرووم: ' + code + (rn ? ' · الاسم: ' + rn : ''); }
+  const gname = (gameData && gameData.name) || '';
+  let how = '', url = '';
+  if (netType === 'lan') {
+    url = await lanJoinUrl();
+    how = '';
+    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+      if (help) { help.textContent = ''; }
+    } else if (help) { help.textContent = ''; }
+  } else {
+    const pub = /^https?:$/.test(location.protocol) && !/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname);
+    url = pub ? location.origin + location.pathname : '';
+    how = '';
+    if (help) { help.textContent = ''; }
+  }
+  if (inv) inv.value = '';
+  return code;
+}
+(function wireCopy() {
+  const cp = (txt, okMsg) => {
+    if (!txt) return;
+    const done = () => { const h = $('#hostCodeHelp'); if (h) { h.className = 'msg ok'; h.textContent = okMsg; } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(() => { const t = $('#hostInvite'); if (t) { t.select(); document.execCommand('copy'); done(); } });
+    else { const t = $('#hostInvite'); if (t) { t.value = t.value || txt; t.select(); document.execCommand('copy'); done(); } }
+  };
+  const a = $('#btnCopyCode');
+  if (a) a.onclick = () => { const c = ($('#hostCode') || {}).textContent || ''; if (/^[A-Z0-9-]{4,}$/i.test(c)) cp(c, '✔ تم نسخ الكود'); };
+})();
+probeNet();
+/* رابط دعوة: ?net=lan|peerjs&room=..&code=.. يعبّي الانضمام تلقائياً */
+(function inviteFromUrl() {
+  try {
+    const q = new URLSearchParams(location.search), c = (q.get('code') || '').trim();
+    if (!c) return;
+    const t = q.get('net'); if (t === 'lan' || t === 'peerjs') setNetType(t);
+    if ($('#joinCode')) $('#joinCode').value = c;
+    if ($('#joinRoomName') && q.get('room')) $('#joinRoomName').value = q.get('room');
+    setTimeout(() => { try { showJoinUi(); } catch (_) {} }, 0);
+  } catch (_) {}
+})();
+
+function hideLobbyUi() {
+  const lob = $('#lobby');
+  if (lob) lob.classList.remove('on');
+  showEl('btnStart', 'none');
+  const ready = document.getElementById('btnReady');
+  if (ready) ready.style.display = 'none';
+}
+function showCreateUi() {
+  hideLobbyUi();
+  showEl('createBox', 'flex');
+  showEl('joinBox', 'none');
+  showEl('hostCodeBox', 'none');
+  // إخفاء عناصر الانضمام تماماً
+  if ($('#codesJoinPane')) $('#codesJoinPane').style.display = 'none';
+  if (netType === 'codes') {
+    if ($('#codesBox')) $('#codesBox').style.display = 'flex';
+    if ($('#codesHostPane')) $('#codesHostPane').style.display = 'flex';
+    const ansHost = document.getElementById('codesAnswersHost');
+    if (ansHost) ansHost.style.display = 'none';
+  } else {
+    if ($('#codesBox')) $('#codesBox').style.display = 'none';
+  }
+  lanStopRoomPolling();
+  if (netType === 'lan') lanLoadIps();
+  // تمييز الأزرار
+  const bc = $('#btnCreate'), bj = $('#btnJoin');
+  if (bc) bc.classList.add('on');
+  if (bj) bj.classList.remove('on');
+}
+function showJoinUi() {
+  hideLobbyUi();
+  showEl('joinBox', 'flex');
+  showEl('createBox', 'none');
+  showEl('hostCodeBox', 'none');
+  if ($('#codesHostPane')) $('#codesHostPane').style.display = 'none';
+  const ansHost = document.getElementById('codesAnswersHost');
+  if (ansHost) ansHost.style.display = 'none';
+  if (netType === 'codes') {
+    if ($('#codesBox')) $('#codesBox').style.display = 'flex';
+    if ($('#codesJoinPane')) $('#codesJoinPane').style.display = 'flex';
+  } else {
+    if ($('#codesBox')) $('#codesBox').style.display = 'none';
+    if ($('#codesJoinPane')) $('#codesJoinPane').style.display = 'none';
+  }
+  const bc = $('#btnCreate'), bj = $('#btnJoin');
+  if (bj) bj.classList.add('on');
+  if (bc) bc.classList.remove('on');
+  if (netType === 'lan') {
+    lanLoadIps().then(function(){
+      lanStartRoomPolling();
+      // بحث خفيف تلقائي بعد ثانيتين لو مفيش رومات
+      setTimeout(function(){
+        try {
+          var box = document.getElementById('lanRoomsList');
+          if (box && !box.children.length && typeof lanScan === 'function' && !lanScanning) lanScan();
+        } catch(_){}
+      }, 1800);
+    });
+  } else lanStopRoomPolling();
+}
+$('#btnCreate').onclick = () => {
+  if ($('#lobby') && $('#lobby').classList.contains('on')) {
+    const m = $('#lobbyMsg'); if (m) { m.className='msg err'; m.textContent='⚠ أنت بالفعل في لوبي — اعمل تحديث للصفحة لو عايز تبدأ من جديد'; }
+    return;
+  }
+  showCreateUi();
+};
+$('#btnJoin').onclick = () => {
+  if ($('#lobby') && $('#lobby').classList.contains('on')) {
+    const m = $('#lobbyMsg'); if (m) { m.className='msg err'; m.textContent='⚠ أنت بالفعل في لوبي — اعمل تحديث للصفحة لو عايز تبدأ من جديد'; }
+    return;
+  }
+  showJoinUi();
+};
+
+function maxSlots() {
+  if (gameData && gameData.roomMaxPlayers != null) return Math.max(1, +gameData.roomMaxPlayers || 1);
+  if (gameData && gameData.meta && gameData.meta.roomMaxPlayers != null) return Math.max(1, +gameData.meta.roomMaxPlayers || 1);
+  const n = (gameData && gameData.onlineSpawns && gameData.onlineSpawns.length) || 0;
+  return Math.max(1, n);
+}
+function minSlots() {
+  const max = maxSlots();
+  let min = max;
+  if (gameData) {
+    if (gameData.roomMinPlayers != null) min = +gameData.roomMinPlayers;
+    else if (gameData.meta && gameData.meta.roomMinPlayers != null) min = +gameData.meta.roomMinPlayers;
+  }
+  min = Math.floor(min);
+  // لاعب واحد = أوفلاين — الأونلاين من 2
+  if (max >= 2 && min < 2) min = 2;
+  if (!min || min < 1) min = max;
+  if (min > max) min = max;
+  return min;
+}
+function playersLabel() {
+  if (gameData && gameData.meta && gameData.meta.playersLabel) return gameData.meta.playersLabel;
+  const min = minSlots(), max = maxSlots();
+  if (min >= max) return 'عدد اللاعبين: ' + max;
+  return 'عدد اللاعبين من ' + min + ' لـ ' + max;
+}
+function roomFull() {
+  return roomPlayers.filter(Boolean).length >= maxSlots();
+}
+function roomReadyToStart() {
+  return roomPlayers.filter(Boolean).length >= minSlots();
+}
+function progressFeatureOn() {
+  try {
+    if (!gameData) return false;
+    // لازم قسم التقدم يكون مفعّل صراحة — وجود سكربتات فقط مش يكفي
+    if (gameData.progressEnabled !== true && gameData.progressEnabled !== 1 && gameData.progressEnabled !== '1') {
+      return false;
+    }
+    if (gameData.progressRequireUpload === false) return false;
+    return true;
+  } catch (_) { return false; }
+}
+let progressWaived = false; // القائد ألغى الإلزام لهذه الجولة
+function progressRequired() {
+  if (progressWaived) return false;
+  return progressFeatureOn();
+}
+let myProgressOk = false;
+let myProgressName = '';
+(function hawaLobbyProgressWatch(){
+  setInterval(function(){
+    try {
+      var lob = document.getElementById('lobby');
+      if (lob && lob.classList.contains('on') && typeof syncLobbyProgressUI === 'function') {
+        syncLobbyProgressUI();
+      }
+    } catch(_){}
+  }, 1500);
+})();
+function syncLobbyProgressUI() {
+  const box = document.getElementById('lobbyProgressBox');
+  if (!box) return;
+  const feat = progressFeatureOn();
+  box.hidden = !feat;
+  if (!feat) return;
+  const need = progressRequired();
+  const nm = document.getElementById('lobbyProgressName');
+  const rep = document.getElementById('btnLobbyProgressReplace');
+  const clr = document.getElementById('btnLobbyProgressClear');
+  const up = document.getElementById('btnLobbyProgressUp');
+  const hostActs = document.getElementById('lobbyProgressHostActs');
+  const banner = document.getElementById('lobbyProgressWaivedBanner');
+  const title = document.getElementById('lobbyProgressTitle');
+  const hint = document.getElementById('lobbyProgressHint');
+  if (title) title.textContent = progressWaived
+    ? '💾 ملف التقدم (اختياري لهذه الجولة)'
+    : '💾 ملف التقدم (مطلوب قبل الاستعداد)';
+  if (hint) {
+    hint.textContent = progressWaived
+      ? 'القائد ألغى الإلزام — تقدر تلعب من غير رفع. بعد اللعب حمّل ملف التقدم عشان المرات الجاية.'
+      : 'ارفع ملف تقدمك عشان نقدر نبدأ. بعد اللعب حمّل ملفك عشان ما يضيعش تقدمك.';
+  }
+  if (nm) nm.textContent = myProgressOk ? ('الملف: ' + (myProgressName || 'تم الرفع')) : (progressWaived ? '—' : 'لم يُرفع بعد');
+  if (rep) rep.hidden = !myProgressOk || progressWaived;
+  if (clr) clr.hidden = !myProgressOk || progressWaived;
+  // لما القائد يلغي الإلزام: اختفي زر الرفع عند الكل
+  if (up) {
+    if (progressWaived) {
+      up.style.display = 'none';
+      up.hidden = true;
+    } else {
+      up.style.display = '';
+      up.hidden = false;
+    }
+  }
+  // اختيارات التقدم من المكتبة — تظهر لو الإلزام شغال
+  try {
+    var libPick = document.getElementById('lobbyProgressLibPick');
+    if (libPick && progressWaived) libPick.hidden = true;
+  } catch (_) {}
+  if (hostActs) {
+    hostActs.hidden = !isHost;
+    // زر الإلغاء يظهر فقط لو الإلزام شغال
+    var waiveBtn = document.getElementById('btnLobbyProgressWaive');
+    if (waiveBtn) {
+      if (progressWaived) {
+        waiveBtn.textContent = 'إعادة إلزام رفع التقدم';
+        waiveBtn.dataset.mode = 'reenable';
+      } else {
+        waiveBtn.textContent = 'إلغاء إلزام التقدم لهذه الجولة';
+        waiveBtn.dataset.mode = 'waive';
+      }
+      waiveBtn.style.display = isHost ? '' : 'none';
+    }
+  }
+  if (banner) banner.hidden = !progressWaived;
+  try { loadLobbyLibraryProgressChoices(); } catch (_) {}
+}
+
+async function loadLobbyLibraryProgressChoices() {
+  const box = document.getElementById('lobbyProgressLibPick');
+  const sel = document.getElementById('lobbyProgressSelect');
+  if (!box || !sel) return;
+  if (typeof progressWaived !== 'undefined' && progressWaived) {
+    box.hidden = true;
+    return;
+  }
+  if (!(window.hawaDesktop && (window.hawaDesktop.libraryListProgress || window.hawaDesktop.libraryListProgressByGameName))) {
+    box.hidden = true;
+    return;
+  }
+  try {
+    let progresses = [];
+    let gid = '';
+    try {
+      gid = sessionStorage.getItem('hawa_lib_game_id') || localStorage.getItem('hawa_lib_game_id') || '';
+    } catch (_) {}
+    // 1) من معرف اللعبة في المكتبة → فولدر progress مباشرة
+    if (gid && window.hawaDesktop.libraryListProgress) {
+      try {
+        const r0 = await window.hawaDesktop.libraryListProgress(gid);
+        if (r0 && r0.ok && (r0.progresses || []).length) {
+          progresses = r0.progresses;
+        }
+      } catch (_) {}
+    }
+    // v263: مفيش بحث بالاسم — التقدم بيتقرأ بمعرّف اللعبة بس
+    box.hidden = false;
+    const cur = sel.value;
+    sel.innerHTML = '';
+    // أول اختيار: التقدم التلقائي
+    const optAuto = document.createElement('option');
+    optAuto.value = '__auto__.json';
+    const autoPr = (progresses || []).find(function (pr) { return pr && (pr.isAuto || pr.file === '__auto__.json'); });
+    optAuto.textContent = '⭐ تلقائي' + (autoPr && autoPr.mtime ? (' — ' + new Date(autoPr.mtime).toLocaleString('ar-EG')) : ' — يُحدَّث أثناء اللعب');
+    sel.appendChild(optAuto);
+    const opt0 = document.createElement('option');
+    opt0.value = '';
+    const realProgs = (progresses || []).filter(function (pr) {
+      return pr && !(pr.isAuto || pr.file === '__auto__.json');
+    });
+    opt0.textContent = realProgs.length ? '— تقدم يدوي محفوظ —' : '— بدون تقدم (بداية من الصفر) —';
+    sel.appendChild(opt0);
+    realProgs.forEach(function (pr) {
+      const opt = document.createElement('option');
+      opt.value = pr.file;
+      let lab = pr.name || pr.file;
+      if (pr.playerName && String(lab).indexOf(pr.playerName) === -1) lab += ' · ' + pr.playerName;
+      opt.textContent = lab;
+      sel.appendChild(opt);
+    });
+    // افتراضي: التلقائي
+    if (!cur || cur === '__auto__.json') sel.value = '__auto__.json';
+    if (cur && Array.from(sel.options).some(function (o) { return o.value === cur; })) sel.value = cur;
+    else sel.value = '';
+  } catch (_) {
+    box.hidden = true;
+  }
+}
+
+function allProgressOk() {
+  if (!progressRequired()) return true;
+  if (!roomPlayers.length) return false;
+  // الكل بما فيهم القائد لازم يرفعوا التقدم (إلا لو القائد ألغى الإلزام)
+  return roomPlayers.every(p => {
+    if (!p) return false;
+    if (p.host && isHost) return !!myProgressOk;
+    return !!p.progressOk;
+  });
+}
+function allReady() {
+  if (!roomPlayers.length) return false;
+  if (progressRequired() && !allProgressOk()) return false;
+  const guests = roomPlayers.filter(p => p && !p.host);
+  if (!guests.length) return roomPlayers.length >= 1;
+  return guests.every(p => p && p.ready && (!PadUI.reqd() || p.pad === true));
+}
+function renderSlots() {
+  const max = maxSlots();
+  const box = $('#slots'); if (!box) return; box.innerHTML = '';
+  const cap = document.getElementById('lobbyCap');
+  const readyCount = roomPlayers.filter(p => p && p.ready).length;
+  if (cap) {
+    cap.textContent = 'لاعبين: ' + roomPlayers.length + ' / ' + max
+      + ' · حد أدنى ' + minSlots()
+      + (roomFull() ? ' · مكتمل ✔' : (roomReadyToStart() ? ' · جاهز للبدء' : ' · بانتظار لاعبين'))
+      + ' · مستعدين: ' + readyCount + '/' + roomPlayers.length;
+  }
+  for (let i=1;i<=max;i++) {
+    const p = roomPlayers.find(x => x.slot === i);
+    const d = document.createElement('div');
+    d.className = 'slot' + (p ? ' filled' : '') + (p && p.ready ? ' ready' : '');
+    let kick = '';
+    if (p && isHost && !p.host) {
+      kick = '<button type="button" class="red kick-btn" data-kick="'+esc(p.id)+'" title="طرد اللاعب">طرد</button>';
+    }
+    const padTag = (p && PadUI.reqd()) ? (p.pad ? '<span class="pad-tag ok">🎮</span>' : '<span class="pad-tag">🎮 ✖</span>') : '';
+    const rdyBadge = p
+      ? (p.ready ? '<span class="rdy">✔ مستعد</span>' : '<span class="rdy off">… غير مستعد</span>')
+      : '';
+    const progBadge = (p && progressRequired()) ? (p.progressOk ? '<span class="rdy" style="color:#86efac">💾 ✔</span>' : '<span class="rdy off">💾 ✖</span>') : '';
+    d.innerHTML = p
+      ? '<div class="av">🧍</div><div class="slot-meta"><div class="nm">'+esc(p.name)+'</div><div class="mut">سلوت '+i+(p.host?' · مضيف':'')+'</div><div class="slot-badges">'+rdyBadge+progBadge+padTag+'</div></div>'+kick
+      : '<div class="av">⬜</div><div class="slot-meta"><div class="nm mut">فاضي</div><div class="mut">سلوت '+i+'</div></div>';
+    if (p && p._justJoined) {
+      d.classList.add('join-flash');
+      p._justJoined = false;
+    }
+    box.appendChild(d);
+  }
+  box.querySelectorAll('[data-kick]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.getAttribute('data-kick');
+      const pl = roomPlayers.find(p => p.id === id);
+      if (!pl || !net) return;
+      const kickMsg = { t: 'kick', slot: pl.slot, reason: 'تم طردك من الرووم' };
+      try { net.sendTo(id, kickMsg); } catch (_) {}
+      try { setTimeout(function(){ try { net.sendTo(id, kickMsg); } catch(_){} }, 50); } catch(_){}
+      try { setTimeout(function(){ try { net.sendTo(id, kickMsg); } catch(_){} }, 150); } catch(_){}
+      try {
+        if (netType === 'lan' && net && net.code) {
+          const base = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('hawa_lan_base')) || '';
+          fetch((base || '') + '/api/lan/kick', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: net.code, peerId: id, slot: pl.slot })
+          }).catch(function(){});
+        }
+      } catch(_){}
+      setTimeout(function(){
+        roomPlayers = roomPlayers.filter(p => p.id !== id);
+        renderSlots(); broadcastLobby();
+        updStartBtn();
+        const lm = document.getElementById('lobbyMsg');
+        if (lm) { lm.className = 'msg ok'; lm.textContent = 'تم طرد ' + (pl.name || ''); }
+      }, 200);
+    };
+  });
+  updStartBtn();
+  updReadyBtn();
+  try {
+    const lob = document.getElementById('lobby');
+    const on = !!(lob && lob.classList.contains('on'));
+    try { document.body.classList.toggle('lobby-open', on); } catch (_) {}
+    if (typeof window.__updateLobbyPreview === 'function') {
+      if (on) window.__updateLobbyPreview(maxSlots(), roomPlayers);
+    }
+  } catch (_) {}
+}
+function updStartBtn() {
+  const b = document.getElementById('btnStart');
+  const bf = document.getElementById('btnStartFloat');
+  if (!isHost) {
+    if (b) b.style.display = 'none';
+    if (bf) bf.style.display = 'none';
+    const mic = document.getElementById('lobbyMicWrap');
+    if (mic) mic.style.display = 'none';
+    const micF = document.getElementById('lobbyMicWrapFloat');
+    if (micF) micF.style.display = 'none';
+    const lock = document.getElementById('btnLockRoom');
+    if (lock) lock.style.display = 'none';
+    const lockF = document.getElementById('btnLockRoomFloat');
+    if (lockF) lockF.style.display = 'none';
+    return;
+  }
+  if (b) b.style.display = 'block';
+  if (bf) bf.style.display = 'inline-block';
+  const full = roomFull();
+  const progOk = !progressRequired() || allProgressOk();
+  const ready = allReady();
+  const enough = roomReadyToStart();
+  const padBlock = PadUI.reqd() && !PadUI.ok();
+  const can = enough && ready && !padBlock;
+  const guests = roomPlayers.filter(p => p && !p.host);
+  const guestsReady = guests.filter(p => p.ready).length;
+  const missingProg = progressRequired() ? roomPlayers.filter(p => p && !p.progressOk && !(p.host && isHost && myProgressOk)).length : 0;
+  let label = '▶ بدء اللعب';
+  if (padBlock) label = '🎮 وصّل الدراع للبدء';
+  else if (!enough) label = '▶ انتظار الحد الأدنى ('+roomPlayers.length+'/'+minSlots()+') · سعة '+maxSlots();
+  else if (!progOk) label = '▶ انتظار رفع التقدم ('+(roomPlayers.length - missingProg)+'/'+roomPlayers.length+') — أو ألغِ الإلزام';
+  else if (!ready) label = '▶ انتظار استعداد الضيوف ('+guestsReady+'/'+guests.length+')';
+  else if (!full) label = '▶ بدء اللعب ('+roomPlayers.length+'/'+maxSlots()+') — يمكن البدء';
+  else label = '▶ بدء اللعب';
+  if (b) {
+    b.disabled = !can;
+    b.style.opacity = can ? '1' : '.45';
+    b.textContent = label;
+  }
+  if (bf) {
+    bf.disabled = !can;
+    bf.style.opacity = can ? '1' : '.45';
+    bf.textContent = can ? '▶ بدء' : '▶ …';
+    bf.title = label;
+  }
+  const mic = document.getElementById('lobbyMicWrap');
+  if (mic) mic.style.display = isHost ? 'inline-flex' : 'none';
+  const micF = document.getElementById('lobbyMicWrapFloat');
+  if (micF) micF.style.display = isHost ? 'inline-flex' : 'none';
+  const lock = document.getElementById('btnLockRoom');
+  if (lock) lock.style.display = isHost ? '' : 'none';
+  const lockF = document.getElementById('btnLockRoomFloat');
+  if (lockF) lockF.style.display = isHost ? '' : 'none';
+}
+function updReadyBtn() {
+  const b = document.getElementById('btnReady');
+  const bf = document.getElementById('btnReadyFloat');
+  const lobOn = !!( $('#lobby') && $('#lobby').classList.contains('on') );
+  // القائد: مفيش زر استعداد — بينتظر الضيوف ويضغط بدء
+  if (isHost) {
+    if (b) b.style.display = 'none';
+    if (bf) bf.style.display = 'none';
+    return;
+  }
+  if (b) b.style.display = lobOn ? 'block' : 'none';
+  if (bf) bf.style.display = lobOn ? 'inline-block' : 'none';
+  if (myReady) {
+    if (b) { b.classList.add('is-ready'); b.textContent = '✔ مستعد — اضغط للإلغاء'; }
+    if (bf) { bf.classList.add('is-ready'); bf.textContent = '✔ مستعد'; }
+  } else {
+    if (b) { b.classList.remove('is-ready'); b.textContent = '✋ أنا مستعد'; }
+    if (bf) { bf.classList.remove('is-ready'); bf.textContent = '✋ مستعد'; }
+  }
+}
+
+/* —— لوبي: شريط التحكم العائم + إخفاء اللوحة عشان الشخصيات ما تتشتتش —— */
+(function wireLobbyChrome(){
+  function clickProxy(fromId, toId) {
+    var a = document.getElementById(fromId);
+    var b = document.getElementById(toId);
+    if (!a || !b) return;
+    a.addEventListener('click', function(e){ e.preventDefault(); try { b.click(); } catch(_){} });
+  }
+  clickProxy('btnReadyFloat', 'btnReady');
+  clickProxy('btnStartFloat', 'btnStart');
+  clickProxy('btnLeaveFloat', 'btnLeave');
+  clickProxy('btnLockRoomFloat', 'btnLockRoom');
+  var micA = document.getElementById('lobbyMic');
+  var micB = document.getElementById('lobbyMicFloat');
+  if (micA && micB) {
+    micB.addEventListener('change', function(){ micA.checked = micB.checked; try { micA.dispatchEvent(new Event('change')); } catch(_){} });
+    micA.addEventListener('change', function(){ micB.checked = micA.checked; });
+  }
+  var tog = document.getElementById('btnToggleLobbyPanel');
+  function placeToggleArrow() {
+    if (!tog) return;
+    var hidden = document.body.classList.contains('lobby-panel-hidden');
+    var card = document.getElementById('ui');
+    if (hidden || !card) { tog.style.right = '0px'; return; }
+    var r = card.getBoundingClientRect();
+    tog.style.right = Math.max(0, innerWidth - r.left + 2) + 'px';
+  }
+  window.addEventListener('resize', placeToggleArrow);
+  function syncToggleArrow() {
+    if (!tog) return;
+    placeToggleArrow();
+    var hidden = document.body.classList.contains('lobby-panel-hidden');
+    /* سهم يشير لاتجاه الإجراء */
+    tog.textContent = hidden ? '‹' : '›';
+    tog.title = hidden ? 'إظهار قائمة اللوبي' : 'إخفاء قائمة اللوبي';
+    tog.setAttribute('aria-label', tog.title);
+  }
+  if (tog) {
+    tog.addEventListener('click', function(){
+      document.body.classList.toggle('lobby-panel-hidden');
+      syncToggleArrow();
+      /* إعادة بناء المعاينة بإزاحة مختلفة لما القائمة تتفتح/تتقفل */
+      try {
+        if (typeof window.__updateLobbyPreview === 'function' && document.getElementById('lobby') && document.getElementById('lobby').classList.contains('on')) {
+          window.__updateLobbyPreview(typeof maxSlots === 'function' ? maxSlots() : 4, typeof roomPlayers !== 'undefined' ? roomPlayers : []);
+        }
+      } catch(_){}
+    });
+  }
+  // عند فتح/قفل اللوبي: صفّر حالة الإخفاء
+  var _obsTarget = document.getElementById('lobby');
+  if (_obsTarget && typeof MutationObserver !== 'undefined') {
+    new MutationObserver(function(){
+      var on = _obsTarget.classList.contains('on');
+      try { document.body.classList.toggle('lobby-open', on); } catch(_){}
+      if (!on) {
+        document.body.classList.remove('lobby-panel-hidden');
+      }
+      syncToggleArrow();
+      try { updReadyBtn(); updStartBtn(); } catch(_){}
+    }).observe(_obsTarget, { attributes: true, attributeFilter: ['class'] });
+  }
+  syncToggleArrow();
+})();
+
+function setPlayerReady(id, ready) {
+  const p = roomPlayers.find(x => x.id === id);
+  if (p) p.ready = !!ready;
+  renderSlots();
+}
+function broadcastLobby() {
+  if (!net || !isHost) return;
+  net.broadcast({ t: 'lobby', players: roomPlayers, progressWaived: !!progressWaived });
+}
+function broadcastReady() {
+  if (!net) return;
+  const msg = { t: 'ready', id: isHost ? 'host' : (net.peerId || net.id), ready: myReady, slot: mySlot };
+  if (isHost) {
+    setPlayerReady(msg.id === 'host' ? (roomPlayers.find(p=>p.host)||{}).id : msg.id, myReady);
+    /* host also updates own */
+    const me = roomPlayers.find(p => p.host) || roomPlayers.find(p => p.slot === 1);
+    if (me) me.ready = myReady;
+    broadcastLobby();
+    renderSlots();
+  } else {
+    try { net.sendToHost ? net.sendToHost(msg) : net.broadcast(msg); } catch(_) {
+      try { net.broadcast(msg); } catch(__){}
+    }
+  }
+}
+
+
+$('#btnReady').onclick = () => {
+  if (progressRequired() && !myProgressOk) { $('#lobbyMsg').className='msg err'; $('#lobbyMsg').textContent='💾 ارفع ملف التقدم الأول قبل الاستعداد'; return; }
+  if (!isHost && PadUI.reqd() && !PadUI.ok()) { $('#lobbyMsg').className='msg err'; $('#lobbyMsg').textContent='🎮 وصّل الدراع عشان تبقى مستعد'; return; }
+  myReady = !myReady;
+  const me = roomPlayers.find(p => (isHost && p.host) || p.slot === mySlot || p.id === (net && (net.peerId||net.id)));
+  if (me) me.ready = myReady;
+  updReadyBtn();
+  renderSlots();
+  if (isHost) {
+    broadcastLobby();
+  } else if (net) {
+    try {
+      const msg = { t: 'ready', slot: mySlot, ready: myReady, name: me && me.name };
+      if (typeof net.send === 'function') net.send(msg);
+      else if (typeof net.broadcast === 'function') net.broadcast(msg);
+      else if (typeof net.sendToHost === 'function') net.sendToHost(msg);
+    } catch (e) { console.warn('ready send', e); }
+  }
+  $('#lobbyMsg').textContent = myReady ? '✔ أنت مستعد' : 'تم إلغاء الاستعداد';
+};
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ===== إنشاء رووم ===== */
+$('#btnDoCreate').onclick = async () => {
+  if (!gameData) { $('#createMsg').className='msg err'; $('#createMsg').textContent='⚠ حمّل ملف اللعبة الأول'; return; }
+  const rn = ($('#roomName') && $('#roomName').value || '').trim();
+  const hn = ($('#hostName') && $('#hostName').value || 'مضيف').trim() || 'مضيف';
+  if (!rn && netType !== 'codes') { $('#createMsg').className='msg err'; $('#createMsg').textContent='⚠ اكتب اسم الرووم'; return; }
+  roomVoice = !!(document.getElementById('roomMic') && document.getElementById('roomMic').checked);
+  isHost = true; try { if (typeof syncLobbyProgressUI==='function') syncLobbyProgressUI(); } catch(_){} 
+  myReady = false;
+  progressWaived = false;
+  myProgressOk = false;
+  myProgressName = '';
+  roomPlayers = [{ id: 'host', name: hn, slot: 1, host: true, ready: true, progressOk: false }];
+  $('#createMsg').className='msg'; $('#createMsg').textContent = netType === 'lan' ? 'جاري إنشاء رووم LAN…' : (netType === 'codes' ? 'جاري تجهيز كود العرض…' : 'جاري إنشاء رووم PeerJS…');
+  try {
+    const onPeerJoin = (peer) => {
+      const used = new Set(roomPlayers.map(p=>p.slot));
+      let slot = (peer && peer.slot && !used.has(+peer.slot)) ? +peer.slot : 0;
+      if (!slot) { for (let i=1;i<=maxSlots();i++) if (!used.has(i)) { slot=i; break; } }
+      if (!slot) {
+        // v210: رسالة أوضح + لا نطرد من غير سبب سعة حقيقية
+        try { peer.send({ t: 'full', reason: 'الرووم ممتلئة (سعة ' + maxSlots() + ' لاعبين — زيد نقاط الأونلاين في البناء)' }); } catch(_){}
+        try { peer.close(); } catch(_){}
+        return;
+      }
+      const pl = { id: peer.id, name: peer.playerName || ('لاعب '+slot), slot, host: false, ready: false, progressOk: !!progressWaived, _justJoined: true };
+      roomPlayers.push(pl);
+      try { peer.send({ t:'welcome', slot, players: roomPlayers, roomName: rn, gameName: gameData.name, progressWaived: !!progressWaived }); } catch(_){}
+      try { peer.send({ t:'progressWaive', waived: !!progressWaived }); } catch(_){}
+      try { peer.send({ t:'lobby', players: roomPlayers, progressWaived: !!progressWaived }); } catch(_){}
+      renderSlots(); broadcastLobby();
+      $('#lobbyMsg').className = 'msg ok';
+      $('#lobbyMsg').textContent = '✔ تم انضمام اللاعب «' + pl.name + '»';
+      /* إخفاء عرض/رد لهذا السلوت إن وُجد */
+      hideCodesForSlot(slot, pl.name);
+    };
+    const onPeerLeave = (id) => {
+      roomPlayers = roomPlayers.filter(p => p.id !== id);
+      // v210: حرّر المقعد بـ leave فقط — ممنوع kick هنا
+      // (kick كان بيخلّي أي انقطاع لحظي يطلع «تم طردك» فوراً للضيف)
+      try {
+        if (netType === 'lan' && net && net.code && id) {
+          const base = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('hawa_lan_base')) || (net && net._base) || '';
+          fetch((base || '') + '/api/lan/leave', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: net.code, peerId: id })
+          }).catch(function(){});
+        }
+      } catch(_){}
+      renderSlots(); broadcastLobby();
+      try { updStartBtn(); } catch(_){}
+    };
+    const onMessageHost = (from, msg) => {
+      try { if (hawaSync && msg && msg.t === 'play_ready') hawaSync.onNet(msg); } catch (_) {}
+      if (msg && msg.t === 'pad') { const pp = roomPlayers.find(x => x.id === from || x.slot === msg.slot); if (pp) { pp.pad = !!msg.ok; renderSlots(); broadcastLobby(); } }
+      if (msg && msg.t === 'ready') {
+        const p = roomPlayers.find(x => x.id === from || x.slot === msg.slot);
+        if (p) { p.ready = !!msg.ready; renderSlots(); broadcastLobby(); }
+      } else if (msg && msg.t === 'progress') {
+        const pp = roomPlayers.find(x => x.id === from || x.slot === msg.slot);
+        if (pp) { pp.progressOk = !!msg.ok; pp.progressName = msg.name || ''; renderSlots(); broadcastLobby(); }
+      } else if (msg && msg.t === 'progressWaive') {
+        progressWaived = !!msg.waived;
+        if (progressWaived) {
+          try { roomPlayers.forEach(p => { if (p) p.progressOk = true; }); } catch(_){}
+          myProgressOk = true;
+        } else {
+          try { roomPlayers.forEach(p => { if (p) p.progressOk = false; }); } catch(_){}
+          myProgressOk = false;
+        }
+        try { syncLobbyProgressUI(); renderSlots(); } catch(_){}
+
+      }
+      if (msg && msg.t === 'state' && window.HawaPlay) HawaPlay.applyRemote(from, msg);
+    };
+
+    if (netType === 'codes') {
+      net = await HawaNet.createHostCodes({
+        playerName: hn,
+        maxGuests: Math.max(0, maxSlots() - 1),
+        onPeerJoin,
+        onPeerLeave: (id) => {
+          roomPlayers = roomPlayers.filter(p => p.id !== id);
+          renderSlots(); broadcastLobby();
+        },
+        onMessage: onMessageHost
+      });
+      if ($('#codesBox')) $('#codesBox').style.display = 'flex';
+      if ($('#codesHostPane')) $('#codesHostPane').style.display = 'none';
+      if ($('#codesJoinPane')) $('#codesJoinPane').style.display = 'none';
+      showEl('joinBox', 'none');
+      showEl('createBox', 'none');
+      if (net.offerCode && $('#codesOfferOut')) $('#codesOfferOut').value = net.offerCode;
+      const guests = Math.max(0, maxSlots() - 1);
+      $('#createMsg').textContent = '✔ جاهز · '+guests+' رد. انسخ كود العرض لكل سلوت وابعته للضيف، وبعدين الصق الرد واضغط تأكيد.';
+      $('#lobby').classList.add('on');
+      showEl('btnStart', '');
+      renderSlots();
+      $('#lobbyTitle').textContent = 'لوبي (تبادل أكواد) · سعة '+maxSlots()+' · ضيوف '+guests;
+      buildCodesAnswersHost();
+      const ansHost = document.getElementById('codesAnswersHost');
+      if (ansHost) ansHost.style.display = 'flex';
+      try { updReadyBtn(); updStartBtn(); } catch (_) {}
+    } else {
+      const common = {
+        roomName: rn || 'Room',
+        playerName: hn,
+        onPeerJoin, onPeerLeave,
+        onMessage: onMessageHost,
+        onPlayers: function(plist) {
+          try {
+            if (!Array.isArray(plist) || !plist.length) return;
+            // دمج لاعبين من سيرفر اللان مع حالة اللوبي الحالية
+            const byId = new Map(roomPlayers.map(p => [p.id, p]));
+            plist.forEach(function(sp) {
+              if (!sp || !sp.id) return;
+              const cur = byId.get(sp.id);
+              if (cur) {
+                if (sp.name) cur.name = sp.name;
+                if (sp.slot) cur.slot = +sp.slot;
+                if (sp.host) cur.host = true;
+              } else if (!sp.host) {
+                // سيظهر عبر onPeerJoin عند فتح القناة — لا نضيف مكرر
+              }
+            });
+            renderSlots();
+          } catch (_) {}
+        }
+      };
+      if (netType === 'lan') {
+        await lanLoadIps();
+        if (window.__hawaNoLanServer) throw new Error('مش قادر أشغّل سيرفر اللان على الموبايل. اتأكد إنك على واي فاي (أو الهوت سبوت شغال) وإن التطبيق مبني بآخر نسخة (build-android) — أو استخدم PeerJS / تبادل الأكواد.');
+        await hawaUnlockLanIce();
+        const _cs = $('#lanCreateIpSel');
+        const _base = (_cs && _cs.value) || ('http://' + (lanLocalIps[0] || location.hostname) + ':' + (lanLocalPort || location.port));
+        net = await HawaNet.createHostLan(Object.assign({}, common, { base: _base, maxPlayers: maxSlots(), minPlayers: minSlots(), gameName: (gameData && gameData.name) || '', onPlayers: common.onPlayers }));
+        lanRememberIp(_base);
+        try {
+          const ipTxt = _base.replace(/^http:\/\//, '');
+          const bx = $('#lanHostIpBox'), tx = $('#lanHostIpTxt'), cp = $('#lanHostIpCopy');
+          const others = (lanLocalIps || []).filter(x => x !== '127.0.0.1').map(x => x + ':' + lanLocalPort).filter(x => x !== ipTxt);
+          if (tx) tx.textContent = ipTxt + (others.length ? '   (أو: ' + others.join(' · ') + ')' : '');
+          if (bx) bx.style.display = 'block';
+          if (cp) cp.onclick = () => { try { navigator.clipboard.writeText(ipTxt); cp.textContent = '✔ اتنسخ'; setTimeout(() => cp.textContent = 'نسخ', 1500); } catch (_) {} };
+        } catch (_) {}
+      } else {
+        net = await HawaNet.createHost(common);
+      }
+      roomPlayers = [{ id: net.peerId || 'host', name: hn, slot: 1, host: true, ready: true }];
+      showEl('createBox', 'none');
+      if (netType !== 'lan') showEl('hostCodeBox', 'block');
+      await showHostCode(net, rn);
+      $('#lobby').classList.add('on');
+      showEl('btnStart', 'block');
+      try { syncLobbyProgressUI(); } catch(_){}
+      $('#lobbyTitle').textContent = 'لوبي «' + rn + '» · ' + (gameData.name||'');
+      renderSlots();
+      try { syncLobbyProgressUI(); updReadyBtn(); updStartBtn(); } catch (_) {}
+      $('#createMsg').className='msg ok';
+      $('#createMsg').textContent = '✔ الرووم جاهز';
+    }
+  } catch (e) {
+    $('#createMsg').className = 'msg err';
+    $('#createMsg').textContent = '⚠ ' + netErrHint(e);
+  }
+};
+
+function hideCodesForSlot(slot, name) {
+  const hostBox = document.getElementById('codesAnswersHost');
+  if (hostBox) {
+    const card = hostBox.querySelector('[data-slot="'+slot+'"]');
+    if (card) {
+      // امسح أي عرض/رد ظاهر لهذا السلوت واستبدله بتأكيد انضمام فقط
+      card.innerHTML = '<div style="padding:10px;border-radius:8px;background:rgba(45,226,196,.1);border:1px solid rgba(45,226,196,.35);font-weight:800;color:#5ff0a4">✔ تم انضمام اللاعب «'+esc(name||('سلوت '+slot))+'» — اتشال العرض والرد</div>';
+    }
+  }
+  // امسح حقول الرد العامة لو كانت مستخدمة
+  const ans = document.getElementById('codesAnswerIn');
+  if (ans) ans.value = '';
+  const ansSlot = document.getElementById('codesAns'+slot);
+  if (ansSlot) ansSlot.value = '';
+  const offSlot = document.getElementById('codesOffer'+slot);
+  if (offSlot) offSlot.value = '';
+  const msg = $('#codesMsg');
+  if (msg) { msg.className='msg ok'; msg.textContent = '✔ تم انضمام اللاعب «'+(name||'')+'» — اتشال العرض والرد'; }
+}
+
+function buildCodesAnswersHost() {
+  const box = document.getElementById('codesAnswersHost');
+  if (!box || !net) return;
+  box.style.display = 'flex';
+  const guests = Math.max(0, maxSlots() - 1);
+  let html = '';
+  for (let slot = 2; slot <= maxSlots(); slot++) {
+    const filled = roomPlayers.some(p => p.slot === slot);
+    const offer = (net.getOfferForSlot && net.getOfferForSlot(slot))
+      || (net.getOffer && net.getOffer(slot))
+      || (net.offerCodes && net.offerCodes[slot])
+      || '';
+    html += '<div data-slot="'+slot+'" style="padding:10px;border:1px solid #2a3a5a;border-radius:10px;background:#0a0e18;margin-bottom:6px">';
+    if (filled) {
+      const pl = roomPlayers.find(p => p.slot === slot);
+      html += '<div style="font-weight:800;color:#5ff0a4">✔ تم انضمام اللاعب «'+esc(pl && pl.name || ('سلوت '+slot))+'»</div>';
+    } else {
+      html += '<div style="font-weight:800;color:#7ff0dc;margin-bottom:6px">سلوت '+slot+' — كود العرض / الرد</div>';
+      html += '<label style="font-size:11px">كود العرض</label>';
+      html += '<textarea id="codesOffer'+slot+'" rows="3" readonly style="width:100%;direction:ltr;text-align:left;font:11px/1.35 Consolas,monospace;background:#060a12;color:#e2e8f0;border:1px solid #334;border-radius:8px;padding:6px">'+esc(offer)+'</textarea>';
+      html += '<div class="row" style="margin-top:6px"><button type="button" data-copy-offer="'+slot+'">نسخ العرض</button></div>';
+      html += '<label style="font-size:11px;margin-top:8px">كود الرد</label>';
+      html += '<textarea id="codesAns'+slot+'" rows="3" placeholder="SM1. …" style="width:100%;direction:ltr;text-align:left;font:11px/1.35 Consolas,monospace;background:#060a12;color:#e2e8f0;border:1px solid #334;border-radius:8px;padding:6px"></textarea>';
+      html += '<div class="row" style="margin-top:6px"><button type="button" class="pri" data-apply-ans="'+slot+'">تأكيد الانضمام</button></div>';
+    }
+    html += '</div>';
+  }
+  box.innerHTML = html;
+  box.querySelectorAll('[data-copy-offer]').forEach(btn => {
+    btn.onclick = () => {
+      const slot = btn.getAttribute('data-copy-offer');
+      const ta = document.getElementById('codesOffer'+slot);
+      if (ta && ta.value) {
+        if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(()=>{
+          $('#codesMsg').className='msg ok';
+          $('#codesMsg').textContent='✔ تم نسخ كود عرض سلوت '+slot;
+        }).catch(()=>{});
+      }
+    };
+  });
+  box.querySelectorAll('[data-apply-ans]').forEach(btn => {
+    btn.onclick = async () => {
+      const slot = +btn.getAttribute('data-apply-ans');
+      const ta = document.getElementById('codesAns'+slot);
+      const raw = ta && ta.value || '';
+      if (!raw.trim()) { $('#codesMsg').className='msg err'; $('#codesMsg').textContent='⚠ الصق كود الرد لسلوت '+slot; return; }
+      try {
+        if (net.applyAnswerForSlot) await net.applyAnswerForSlot(slot, raw.trim());
+        else if (net.applyAnswer) await net.applyAnswer(raw.trim(), slot);
+        else throw new Error('applyAnswer غير متاح');
+        if (ta) ta.value = '';
+        const off = document.getElementById('codesOffer'+slot);
+        // نسيب العرض لحد ما القناة تتأكد — بعد onPeerJoin hideCodesForSlot بيمسح الاتنين
+        $('#codesMsg').className='msg ok';
+        $('#codesMsg').textContent = '✔ تم تطبيق رد سلوت '+slot+' — بانتظار اكتمال القناة…';
+      } catch (e) {
+        $('#codesMsg').className='msg err';
+        $('#codesMsg').textContent = '⚠ '+(e.message||e);
+      }
+    };
+  });
+}
+
+/* ===== انضمام ===== */
+$('#btnDoJoin').onclick = async () => {
+  if (!gameData) { $('#joinMsg').className='msg err'; $('#joinMsg').textContent='⚠ حمّل ملف اللعبة الأول'; return; }
+  if (netType === 'codes') {
+    $('#joinMsg').className='msg';
+    $('#joinMsg').textContent='استخدم صندوق «تبادل الأكواد» بالأسفل: الصق كود العرض ثم «توليد كود الرد»';
+    if ($('#codesBox')) $('#codesBox').style.display = 'flex';
+    if ($('#codesJoinPane')) showEl('codesJoinPane', 'flex');
+    return;
+  }
+  const rn = ($('#joinRoomName') && $('#joinRoomName').value || '').trim();
+  const code = netType === 'lan' ? ((lanPicked && lanPicked.code) || '') : ($('#joinCode') && $('#joinCode').value || '').trim();
+  const jn = ($('#joinName') && $('#joinName').value || 'لاعب').trim() || 'لاعب';
+  if (netType === 'peerjs' && (!rn || !code)) { $('#joinMsg').className='msg err'; $('#joinMsg').textContent='⚠ اسم الرووم والكود مطلوبين'; return; }
+  if (netType === 'lan' && !code) { $('#joinMsg').className='msg err'; $('#joinMsg').textContent='⚠ اختار رووم من القايمة بالأعلى'; return; }
+  isHost = false;
+  myReady = false;
+  $('#joinMsg').className='msg'; $('#joinMsg').textContent = netType === 'lan' ? 'جاري الانضمام عبر LAN…' : 'جاري الانضمام عبر PeerJS…';
+  try {
+    if (netType === 'lan') await hawaUnlockLanIce();
+    const common = {
+      code,
+      base: netType === 'lan' && lanPicked ? lanPicked.base : '',
+      roomName: rn || (lanPicked && lanPicked.name) || 'LAN',
+      playerName: jn,
+      onWelcome(msg) {
+        mySlot = (msg.slot != null && +msg.slot > 0) ? +msg.slot : mySlot;
+        roomPlayers = (msg.players || []).map(p => Object.assign({ ready: !!p.ready }, p));
+        if (msg && msg.progressWaived != null) {
+          progressWaived = !!msg.progressWaived;
+          if (progressWaived) { try { roomPlayers.forEach(p => { if (p) p.progressOk = true; }); myProgressOk = true; } catch(_){} }
+          try { syncLobbyProgressUI(); } catch(_){}
+        }
+
+        showEl('createBox', 'none'); showEl('joinBox', 'none');
+        $('#lobby').classList.add('on');
+        const _bs = document.getElementById('btnStart'); if (_bs) _bs.style.display='none';
+        renderSlots();
+        $('#lobbyTitle').textContent = 'لوبي «' + (msg.roomName||rn||'LAN') + '» · سلوتك ' + mySlot;
+        $('#joinMsg').className = 'msg ok';
+        $('#joinMsg').textContent = '✔ انضمّيت · اضغط «أنا مستعد» وانتظر المضيف';
+        updReadyBtn();
+      },
+      onLobby(players) {
+        // دمج مع الحالة المحلية عشان الـ poll من السيرفر ما يمسحش ready/progressOk
+        const incoming = players || [];
+        const byId = new Map(roomPlayers.map(p => p && [p.id, p]));
+        const bySlot = new Map(roomPlayers.filter(p => p && p.slot).map(p => [p.slot, p]));
+        roomPlayers = incoming.map(p => {
+          if (!p) return p;
+          const prev = byId.get(p.id) || bySlot.get(p.slot) || {};
+          return Object.assign({}, p, {
+            ready: (p.ready != null) ? !!p.ready : !!prev.ready,
+            progressOk: (p.progressOk != null) ? !!p.progressOk : !!prev.progressOk,
+            progressName: p.progressName || prev.progressName || '',
+            pad: (p.pad != null) ? !!p.pad : !!prev.pad
+          });
+        });
+        renderSlots();
+      },
+      onStart(msg) {
+        if (window.__hawaLaunched) return;   // اللعبة بدأت عند الجهاز ده خلاص: أي إشارة بدء تانية (مثلاً من polling الـLAN) تتجاهل
+        try { hawaShowStartLoading(); } catch (_) {}
+        if (msg && msg.sid != null) {
+          if (!hawaSync || hawaSync.isHost) hawaEnsureSync(false);
+          if (!hawaSync.adoptSid(msg.sid)) return;   // إشارة مكررة: ماتبدأش مرتين
+        }
+        const v = (msg && msg.voice != null) ? !!msg.voice : true;
+        startPlay({ mode:'online', data: gameData, slot: mySlot, players: roomPlayers, net, isHost: false, transport: netType, voice: v });
+      },
+      onMessage(from, msg) {
+        try { if (hawaSync && msg && msg.t === 'go') hawaSync.onNet(msg); } catch (_) {}
+        if (msg.t === 'state' && window.HawaPlay) HawaPlay.applyRemote(from, msg);
+        if (msg.t === 'kick' && (msg.slot == null || +msg.slot === +mySlot)) { hawaReturnToPlayList(msg.reason || 'تم طردك من الرووم'); return; }
+        if (msg.t === 'lock') { hawaReturnToPlayList(msg.reason || 'تم إلغاء الرووم'); return; }
+        if (msg.t === 'ready') {
+          const p = roomPlayers.find(x => x.id === from || x.slot === msg.slot);
+          if (p) { p.ready = !!msg.ready; renderSlots(); }
+        }
+        if (msg.t === 'progressWaive') {
+          progressWaived = !!msg.waived;
+          try { if (progressWaived) sessionStorage.setItem('hawa_progress_waived','1'); else sessionStorage.removeItem('hawa_progress_waived'); } catch(_){}
+          if (progressWaived) { try { roomPlayers.forEach(p => { if (p) p.progressOk = true; }); } catch(_){} }
+          try { syncLobbyProgressUI(); renderSlots(); } catch(_){}
+        }
+        if (msg.t === 'lobby' && msg.players) {
+          roomPlayers = msg.players.map(p => Object.assign({ ready: !!p.ready, progressOk: !!p.progressOk }, p));
+          if (msg.progressWaived != null) {
+            progressWaived = !!msg.progressWaived;
+            if (progressWaived) { try { roomPlayers.forEach(p => { if (p) p.progressOk = true; }); } catch(_){} }
+          }
+          try { syncLobbyProgressUI(); } catch(_){}
+          renderSlots();
+        }
+      },
+      onClose() { $('#joinMsg').className='msg err'; $('#joinMsg').textContent='⚠ انقطع الاتصال'; }
+    };
+    if (netType === 'lan') {
+      net = await HawaNet.joinHostLan(common);
+    } else {
+      net = await HawaNet.joinHost(common);
+    }
+  } catch (e) {
+    $('#joinMsg').className = 'msg err';
+    $('#joinMsg').textContent = '⚠ ' + netErrHint(e);
+  }
+};
+
+
+function hawaReturnToPlayList(reason) {
+  const msg = reason || 'تم إغلاق الرووم';
+  try {
+    if (net) { try { net.destroy(true); } catch(_){} net = null; }
+  } catch(_){}
+  try { sessionStorage.setItem('hawa_room_notice', msg); } catch(_){}
+  try { localStorage.setItem('hawa_room_notice', msg); } catch(_){}
+  // Electron: ارجع لقائمة الألعاب
+  if (window.hawaDesktop) {
+    try {
+      if (typeof window.hawaDesktop.returnMyGames === 'function') {
+        window.hawaDesktop.returnMyGames();
+        return;
+      }
+      if (typeof window.hawaDesktop.openMyGames === 'function') {
+        window.hawaDesktop.openMyGames();
+        return;
+      }
+      if (typeof window.hawaDesktop.openPlayMode === 'function') {
+        window.hawaDesktop.openPlayMode();
+        return;
+      }
+    } catch (e) { console.warn(e); }
+  }
+  // متصفح: صفحة ألعابي أو اختيار الوضع
+  try {
+    location.href = 'my-games.html?notice=' + encodeURIComponent(msg);
+  } catch (_) {
+    try { location.href = 'mode-select.html'; } catch(__) { location.reload(); }
+  }
+}
+
+$('#btnLockRoom') && ($('#btnLockRoom').onclick = () => {
+  if (!isHost || !net) return;
+  const lockMsg = { t: 'lock', reason: 'تم إلغاء الرووم' };
+  // أرسل أكثر من مرة عشان الرسالة توصل قبل ما القناة تقفل
+  try { net.broadcast(lockMsg); } catch (_) {}
+  try { setTimeout(function(){ try { net.broadcast(lockMsg); } catch(_){} }, 40); } catch(_){}
+  try { setTimeout(function(){ try { net.broadcast(lockMsg); } catch(_){} }, 120); } catch(_){}
+  // LAN: علّم السيرفر إن الرووم اتقفلت
+  try {
+    if (netType === 'lan' && net && net.code) {
+      const base = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('hawa_lan_base')) || '';
+      const url = (base || '') + '/api/lan/lock';
+      fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: net.code, peerId: net.peerId }) }).catch(function(){});
+    }
+  } catch(_){}
+  setTimeout(function(){
+    try { if (net) net.destroy(); } catch (_) {}
+    hawaReturnToPlayList('تم إلغاء الرووم');
+  }, 280);
+});
+$('#btnLeave').onclick = () => {
+  try {
+    if (net) {
+      try { net.broadcast && net.broadcast({ t: 'leave', slot: mySlot }); } catch(_){}
+      try { net.destroy(false); } catch(_){}
+      net = null;
+    }
+  } catch(_){}
+  if (typeof hawaReturnToPlayList === 'function') hawaReturnToPlayList('خرجت من الرووم');
+  else location.reload();
+};
+$('#btnLobbyBackGames') && ($('#btnLobbyBackGames').onclick = () => {
+  try {
+    if (net) {
+      try { net.broadcast && net.broadcast({ t: 'leave', slot: mySlot }); } catch(_){}
+      try { net.destroy(false); } catch(_){}
+      net = null;
+    }
+  } catch(_){}
+  try { sessionStorage.setItem('hawa_room_notice', 'رجعت لقائمة ألعابي'); } catch(_){}
+  try {
+    if (window.hawaDesktop && typeof window.hawaDesktop.openMyGames === 'function') {
+      window.hawaDesktop.openMyGames();
+      return;
+    }
+  } catch(_){}
+  location.href = 'my-games.html';
+});
+$('#btnExit').onclick = () => {
+  try { if (net) { try { net.destroy(false); } catch(_){} net = null; } } catch(_){}
+  if (typeof hawaReturnToPlayList === 'function') hawaReturnToPlayList('خرجت من الرووم');
+  else location.reload();
+};
+
+/** من منظور المنضم: امسح العرض والرد نهائياً بعد نجاح الاتصال */
+function clearJoinerCodesUI() {
+  try {
+    const offerIn = document.getElementById('codesOfferIn');
+    const answerOut = document.getElementById('codesAnswerOut');
+    const offerOut = document.getElementById('codesOfferOut');
+    const answerIn = document.getElementById('codesAnswerIn');
+    if (offerIn) offerIn.value = '';
+    if (answerOut) answerOut.value = '';
+    // المنضم ما يستخدمش عرض المضيف — بس نمسح أي بقايا
+    const joinPane = document.getElementById('codesJoinPane');
+    if (joinPane) joinPane.style.display = 'none';
+    const codesBox = document.getElementById('codesBox');
+    if (codesBox) codesBox.style.display = 'none';
+    if (net && typeof net.clearCodes === 'function') net.clearCodes();
+  } catch (_) {}
+}
+function clearHostAnswerForJoined(slot) {
+  try {
+    const answerIn = document.getElementById('codesAnswerIn');
+    if (answerIn) answerIn.value = '';
+    // بطاقة السلوت في اللوبي: شيل حقول العرض/الرد لو كانت ظاهرة
+    const hostBox = document.getElementById('codesAnswersHost');
+    if (hostBox && slot != null) {
+      const card = hostBox.querySelector('[data-slot="'+slot+'"]');
+      if (card) {
+        card.querySelectorAll('textarea').forEach(t => { t.value = ''; t.style.display = 'none'; });
+        const labs = card.querySelectorAll('label, .codes-offer, .codes-answer, button');
+        // سيب بس رسالة الانضمام
+      }
+    }
+  } catch (_) {}
+}
+function codesCopy(id) {
+  const ta = document.getElementById(id);
+  if (!ta || !ta.value) return;
+  const v = ta.value;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(v).then(() => { const m=$('#codesMsg'); if(m){m.className='msg ok';m.textContent='✔ تم النسخ';} }).catch(() => {});
+  } else {
+    ta.select(); try { document.execCommand('copy'); } catch(_){}
+  }
+}
+function codesDownload(id, name) {
+  const ta = document.getElementById(id);
+  if (!ta || !ta.value) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ta.value], { type: 'text/plain;charset=utf-8' }));
+  a.download = name || 'hawa-code.txt';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function codesLoadFile(input, targetId) {
+  const f = input && input.files && input.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { const el = document.getElementById(targetId); if (el) el.value = String(r.result || ''); };
+  r.readAsText(f);
+}
+
+if ($('#codesCopyOffer')) $('#codesCopyOffer').onclick = () => codesCopy('codesOfferOut');
+if ($('#codesDlOffer')) $('#codesDlOffer').onclick = () => codesDownload('codesOfferOut', 'hawa-offer.txt');
+if ($('#codesCopyAnswer')) $('#codesCopyAnswer').onclick = () => codesCopy('codesAnswerOut');
+if ($('#codesDlAnswer')) $('#codesDlAnswer').onclick = () => codesDownload('codesAnswerOut', 'hawa-answer.txt');
+if ($('#codesAnswerFile')) $('#codesAnswerFile').onchange = e => codesLoadFile(e.target, 'codesAnswerIn');
+if ($('#codesOfferFile')) $('#codesOfferFile').onchange = e => codesLoadFile(e.target, 'codesOfferIn');
+
+if ($('#codesApplyAnswer')) $('#codesApplyAnswer').onclick = async () => {
+  const raw = ($('#codesAnswerIn') && $('#codesAnswerIn').value || '').trim();
+  if (!raw) { $('#codesMsg').className='msg err'; $('#codesMsg').textContent='⚠ الصق كود الرد'; return; }
+  try {
+    if (net && net.applyAnswer) await net.applyAnswer(raw);
+    // امسح كود الرد من واجهة المضيف بعد التطبيق (العرض يتشال لما القناة تتأكد عبر hideCodesForSlot)
+    if ($('#codesAnswerIn')) $('#codesAnswerIn').value = '';
+    $('#codesMsg').className='msg ok';
+    $('#codesMsg').textContent = '✔ تم تطبيق الرد — بانتظار اكتمال القناة…';
+  } catch (e) {
+    $('#codesMsg').className='msg err';
+    $('#codesMsg').textContent = '⚠ '+(e.message||e);
+  }
+};
+if ($('#codesMakeAnswer')) $('#codesMakeAnswer').onclick = async () => {
+  const raw = ($('#codesOfferIn') && $('#codesOfferIn').value || '').trim();
+  const jn = ($('#joinName') && $('#joinName').value || 'لاعب').trim() || 'لاعب';
+  if (!raw) { $('#codesMsg').className='msg err'; $('#codesMsg').textContent='⚠ الصق كود العرض'; return; }
+  if (!gameData) { $('#codesMsg').className='msg err'; $('#codesMsg').textContent='⚠ حمّل ملف اللعبة الأول'; return; }
+  try {
+    isHost = false; myReady = false;
+    net = await HawaNet.joinHostCodes({
+      offer: raw,
+      offerCode: raw,
+      playerName: jn,
+      onWelcome(msg) {
+        if (msg && msg.slot != null && +msg.slot > 0) mySlot = +msg.slot;
+        if (msg && Array.isArray(msg.players) && msg.players.length) {
+          roomPlayers = msg.players.map(p => Object.assign({ ready: !!p.ready, host: !!(p.host || p.isHost) }, p));
+        }
+        if (msg && msg.progressWaived != null) {
+          progressWaived = !!msg.progressWaived;
+          if (progressWaived) { try { roomPlayers.forEach(p => { if (p) p.progressOk = true; }); myProgressOk = true; } catch(_){} }
+          try { syncLobbyProgressUI(); } catch(_){}
+        }
+        showEl('createBox','none'); showEl('joinBox','none');
+        // من منظور المنضم: اتشال العرض والرد بعد ما القائد طبّق الرد واتصلت القناة
+        clearJoinerCodesUI();
+        $('#lobby').classList.add('on');
+        const _bs = document.getElementById('btnStart'); if (_bs) _bs.style.display='none';
+        renderSlots();
+        const slotLabel = mySlot ? ('سلوتك ' + mySlot) : 'بانتظار تعيين السلوت…';
+        $('#lobbyTitle').textContent = 'لوبي · ' + slotLabel;
+        const cm = $('#codesMsg');
+        if (cm) { cm.className='msg ok'; cm.textContent = mySlot ? '✔ انضمّيت · اضغط «أنا مستعد»' : '✔ القناة اتصلت — بانتظار تأكيد المضيف'; }
+        const lm = $('#lobbyMsg');
+        if (lm) { lm.className='msg ok'; lm.textContent = mySlot ? '✔ تم الانضمام — أكواد العرض والرد اتشالت' : '✔ متصل — أكواد العرض والرد اتشالت'; }
+        updReadyBtn();
+      },
+      onConnected() {
+        clearJoinerCodesUI();
+      },
+      onLobby(players) {
+        const incoming = players || [];
+        const byId = new Map(roomPlayers.map(p => p && [p.id, p]));
+        const bySlot = new Map(roomPlayers.filter(p => p && p.slot).map(p => [p.slot, p]));
+        roomPlayers = incoming.map(p => {
+          if (!p) return p;
+          const prev = byId.get(p.id) || bySlot.get(p.slot) || {};
+          return Object.assign({}, p, {
+            ready: (p.ready != null) ? !!p.ready : !!prev.ready,
+            progressOk: (p.progressOk != null) ? !!p.progressOk : !!prev.progressOk,
+            progressName: p.progressName || prev.progressName || '',
+            pad: (p.pad != null) ? !!p.pad : !!prev.pad
+          });
+        });
+        renderSlots();
+      },
+      onStart(msg) {
+        if (window.__hawaLaunched) return;   // اللعبة بدأت عند الجهاز ده خلاص: أي إشارة بدء تانية (مثلاً من polling الـLAN) تتجاهل
+        try { hawaShowStartLoading(); } catch (_) {}
+        if (msg && msg.sid != null) {
+          if (!hawaSync || hawaSync.isHost) hawaEnsureSync(false);
+          if (!hawaSync.adoptSid(msg.sid)) return;   // إشارة مكررة: ماتبدأش مرتين
+        }
+        const v = (msg && msg.voice != null) ? !!msg.voice : true;
+        startPlay({ mode:'online', data: gameData, slot: mySlot, players: roomPlayers, net, isHost: false, transport: 'codes', voice: v });
+      },
+      onMessage(from, msg) {
+        try { if (hawaSync && msg && msg.t === 'go') hawaSync.onNet(msg); } catch (_) {}
+        if (msg.t === 'state' && window.HawaPlay) HawaPlay.applyRemote(from, msg);
+        if (msg.t === 'kick' && (msg.slot == null || +msg.slot === +mySlot)) { hawaReturnToPlayList(msg.reason || 'تم طردك من الرووم'); return; }
+        if (msg.t === 'lock') { hawaReturnToPlayList(msg.reason || 'تم إلغاء الرووم'); return; }
+        if (msg.t === 'ready') {
+          const p = roomPlayers.find(x => x.id === from || x.slot === msg.slot);
+          if (p) { p.ready = !!msg.ready; renderSlots(); }
+        }
+        if (msg.t === 'progressWaive') {
+          progressWaived = !!msg.waived;
+          try { if (progressWaived) sessionStorage.setItem('hawa_progress_waived','1'); else sessionStorage.removeItem('hawa_progress_waived'); } catch(_){}
+          if (progressWaived) { try { roomPlayers.forEach(p => { if (p) p.progressOk = true; }); } catch(_){} }
+          try { syncLobbyProgressUI(); renderSlots(); } catch(_){}
+        }
+        if (msg.t === 'lobby' && msg.players) {
+          roomPlayers = msg.players.map(p => Object.assign({ ready: !!p.ready, progressOk: !!p.progressOk }, p));
+          if (msg.progressWaived != null) {
+            progressWaived = !!msg.progressWaived;
+            if (progressWaived) { try { roomPlayers.forEach(p => { if (p) p.progressOk = true; }); } catch(_){} }
+          }
+          try { syncLobbyProgressUI(); } catch(_){}
+          renderSlots();
+        }
+      },
+      onAnswer(answer) {
+        if ($('#codesAnswerOut')) $('#codesAnswerOut').value = answer;
+        $('#codesMsg').className='msg ok';
+        $('#codesMsg').textContent = '✔ تم توليد كود الرد — انسخه وابعته للمضيف';
+      }
+    });
+  } catch (e) {
+    $('#codesMsg').className='msg err';
+    $('#codesMsg').textContent = '⚠ '+(e.message||e);
+  }
+};
+
+$('#btnStart').onclick = async () => {
+  if (!isHost || !net) return;
+  if (PadUI.reqd() && !PadUI.ok()) { $('#lobbyMsg').className='msg err'; $('#lobbyMsg').textContent='🎮 وصّل الدراع الأول'; return; }
+  if (!roomReadyToStart()) {
+    $('#lobbyMsg').className = 'msg err';
+    $('#lobbyMsg').textContent = '⚠ محتاجين على الأقل ' + minSlots() + ' لاعب (حالياً ' + roomPlayers.length + '/' + maxSlots() + ')';
+    return;
+  }
+  if (!allReady()) {
+    $('#lobbyMsg').className = 'msg err';
+    $('#lobbyMsg').textContent = '⚠ كل اللاعبين لازم يكونوا مستعدين قبل البدء';
+    return;
+  }
+  try { hawaShowStartLoading(); } catch (_) {}
+  const voice = !!(document.getElementById('lobbyMic') && document.getElementById('lobbyMic').checked);
+  // ابث البدء فوراً قبل أي تجهيز (كان بيستنى حفظ اللعبة كلها الأول فالإشارة بتتأخر)
+  const sid = 'st' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  hawaEnsureSync(true);
+  try { hawaSync.begin(sid); } catch (_) {}
+  const startMsg = { t: 'start', voice, players: roomPlayers, sid: sid };
+  try { net.broadcast(startMsg); } catch(_){}
+  try { setTimeout(function(){ try { net.broadcast(startMsg); } catch(_){} }, 120); } catch(_){}
+  // حضّر بيانات اللعب بعد البث (الضيوف بيحمّلوا اللعبة من نفس الوقت)
+  try {
+    if (typeof saveGameForPlay === 'function') await saveGameForPlay(gameData);
+  } catch (_) {}
+  try {
+    sessionStorage.setItem('hawa_last_play_net', 'online');
+    localStorage.setItem('hawa_last_play_net', 'online');
+  } catch (_) {}
+  // القائد يدخل فوراً
+  startPlay({ mode:'online', data: gameData, slot: 1, players: roomPlayers, net, isHost: true, transport: netType, voice });
+};
+
+function saveGameForPlay(data) {
+  return new Promise((resolve) => {
+    if (!data || typeof data !== 'object') { resolve(false); return; }
+    let ok = false;
+    // المفتاح اللي المحرك بيقرأه: hawa_game (+ نسخة احتياطية hawa_game_data)
+    try {
+      const s = JSON.stringify(data);
+      sessionStorage.setItem('hawa_game', s);
+      sessionStorage.setItem('hawa_game_data', s);
+      ok = true;
+    } catch (e) {
+      // sessionStorage ممتلئ (لعبة كبيرة) — نمسح القديم ونجرب، وإلا IndexedDB
+      try {
+        sessionStorage.removeItem('hawa_game');
+        sessionStorage.removeItem('hawa_game_data');
+        const s = JSON.stringify(data);
+        sessionStorage.setItem('hawa_game', s);
+        ok = true;
+      } catch (_) { ok = false; }
+    }
+    // دائماً نكتب IndexedDB كنسخة موثوقة (خصوصاً الأونلاين/الأكواد)
+    try {
+      const req = indexedDB.open('hawa_play_tmp', 1);
+      req.onupgradeneeded = () => {
+        try { req.result.createObjectStore('g'); } catch (_) {}
+      };
+      req.onsuccess = () => {
+        try {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('g')) {
+            db.close();
+            const r2 = indexedDB.open('hawa_play_tmp', 2);
+            r2.onupgradeneeded = () => { try { r2.result.createObjectStore('g'); } catch (_) {} };
+            r2.onsuccess = () => {
+              try {
+                const tx = r2.result.transaction('g', 'readwrite');
+                tx.objectStore('g').put(data, 'game');
+                tx.oncomplete = () => { try { r2.result.close(); } catch (_) {} resolve(true); };
+                tx.onerror = () => resolve(ok);
+              } catch (_) { resolve(ok); }
+            };
+            r2.onerror = () => resolve(ok);
+            return;
+          }
+          const tx = db.transaction('g', 'readwrite');
+          tx.objectStore('g').put(data, 'game');
+          tx.oncomplete = () => { try { db.close(); } catch (_) {} resolve(true); };
+          tx.onerror = () => resolve(ok);
+        } catch (_) { resolve(ok); }
+      };
+      req.onerror = () => resolve(ok);
+    } catch (_) { resolve(ok); }
+  });
+}
+
+/* ===== شاشة تحميل بدء اللعبة (القائد + الضيوف) =====
+   بتظهر من لحظة البدء، وبتتقفل لما اللعبة تبدأ فعلاً (إشارة hawa_play_started من الـiframe) */
+var __hawaStartTimer = null;
+function hawaShowStartLoading() {
+  var el = document.getElementById('hawaStartLoad');
+  if (!el) {
+    if (!document.getElementById('hawaStartLoadStyle')) {
+      var st = document.createElement('style');
+      st.id = 'hawaStartLoadStyle';
+      st.textContent = '@keyframes hslSpin{to{transform:rotate(360deg)}}@keyframes hslPulse{0%,100%{opacity:.45}50%{opacity:1}}';
+      document.head.appendChild(st);
+    }
+    el = document.createElement('div');
+    el.id = 'hawaStartLoad';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;background:radial-gradient(ellipse at 50% 28%,#1e1838 0%,#08060f 72%);color:#f4efe4;font-family:Cairo,Tahoma,sans-serif;opacity:0;transition:opacity .25s ease';
+    el.innerHTML =
+      '<div style="width:64px;height:64px;border-radius:50%;border:5px solid #2a2438;border-top-color:#7ff0dc;animation:hslSpin .9s linear infinite"></div>' +
+      '<div style="font-size:20px;font-weight:900;letter-spacing:.04em">▶ القائد بدأ اللعبة</div>' +
+      '<div id="hawaStartLoadTxt" style="opacity:.9;font-weight:700;font-size:14px;animation:hslPulse 1.6s ease-in-out infinite">جاري تحميل اللعبة… استنّى لحد ما تبدأ</div>' +
+      '<button type="button" id="hawaStartLoadX" style="display:none;margin-top:6px;padding:8px 18px;border-radius:10px;border:1px solid #3a3450;background:#15111f;color:#f4efe4;font-family:inherit;font-weight:700;cursor:pointer">إغلاق</button>';
+    document.body.appendChild(el);
+    requestAnimationFrame(function () { el.style.opacity = '1'; });
+  } else {
+    el.style.display = 'flex';
+    el.style.opacity = '1';
+  }
+  clearTimeout(__hawaStartTimer);
+  __hawaStartTimer = setTimeout(function () {
+    var t = document.getElementById('hawaStartLoadTxt');
+    if (t) t.textContent = 'اللعبة بتتحمل أبطأ من المعتاد… لو فضلت كده اضغط إغلاق';
+    var x = document.getElementById('hawaStartLoadX');
+    if (x) x.style.display = 'inline-block';
+  }, 45000);
+}
+function hawaHideStartLoading() {
+  clearTimeout(__hawaStartTimer);
+  var el = document.getElementById('hawaStartLoad');
+  if (!el) return;
+  el.style.opacity = '0';
+  setTimeout(function () { try { el.remove(); } catch (_) {} }, 300);
+}
+window.addEventListener('message', function (e) {
+  var d = e.data;
+  if (!d || d.t !== 'hawa_play_started') return;
+  var fr = document.getElementById('hawaCodesFrame');
+  if (fr && e.source !== fr.contentWindow) return;
+  hawaHideStartLoading();
+});
+document.addEventListener('click', function (e) {
+  if (e.target && e.target.id === 'hawaStartLoadX') hawaHideStartLoading();
+});
+/* نقطة اتفاق البدء الجماعي: كل الأجهزة تبلّغ جاهزيتها، والمضيف يبعت "انطلق" */
+var hawaSync = null;
+function hawaEnsureSync(isHost) {
+  if (!window.HawaStartSync) return null;
+  if (hawaSync && hawaSync.isHost === !!isHost) return hawaSync;
+  hawaSync = HawaStartSync.create({
+    isHost: !!isHost,
+    getNet: function () { return net; },
+    getSlot: function () { return mySlot; },
+    getSlots: function () { return roomPlayers.map(function (p) { return p && p.slot; }); },
+    onGo: function () { hawaPostGo(); },
+    timeoutMs: 20000
+  });
+  return hawaSync;
+}
+function hawaPostGo() {
+  var fr = document.getElementById('hawaCodesFrame');
+  try { if (fr && fr.contentWindow) fr.contentWindow.postMessage({ t: 'hawa_go' }, '*'); } catch (_) {}
+}
+window.addEventListener('message', function (e) {
+  var d = e.data;
+  if (!d || d.t !== 'hawa_play_ready') return;
+  var fr = document.getElementById('hawaCodesFrame');
+  if (!fr || e.source !== fr.contentWindow) return;
+  try { if (hawaSync) hawaSync.localReady(); } catch (_) {}
+});
+
+async function startPlay(opts) {
+  if (opts && opts.mode === 'online') { window.__hawaLaunched = true; try { hawaShowStartLoading(); } catch (_) {} }
+  try {
+    const plist = opts.players || [];
+    const me = plist.find(p => p && (+p.slot === +opts.slot)) || plist.find(p => p && p.host) || null;
+    const playerName = (me && me.name) || (opts.isHost ? (($('#hostName')&&$('#hostName').value)||'مضيف') : (($('#joinName')&&$('#joinName').value)||'لاعب'));
+    const meta = {
+      mode: opts.mode,
+      slot: Math.max(1, +opts.slot || 1),
+      hostSlot: 1,
+      players: plist.map(p => ({
+        id: p.id,
+        name: p.name,
+        slot: Math.max(1, +p.slot || 1),
+        host: !!(p.host || p.isHost || +p.slot === 1),
+        ready: !!p.ready
+      })),
+      isHost: !!opts.isHost,
+      transport: opts.transport || '',
+      voice: opts.voice !== false,
+      gameName: (opts.data && opts.data.name) || '',
+      playerName: String(playerName || 'لاعب').slice(0, 32),
+      code: (opts.net && (opts.net.code || opts.net.peerId)) || '',
+      lanBase: (opts.transport === 'lan') ? (function(){ try { return sessionStorage.getItem('hawa_lan_base') || ''; } catch (_) { return ''; } })() : ''
+    };
+    try {
+      const hostP = meta.players.find(p => p && p.host);
+      if (hostP) meta.hostSlot = +hostP.slot || 1;
+      if (opts.isHost) meta.hostSlot = meta.slot;
+    } catch (_) {}
+    sessionStorage.setItem('hawa_play_meta', JSON.stringify(meta));
+    sessionStorage.setItem('hawa_play', JSON.stringify(meta));
+  } catch(_){}
+  if (opts.data) {
+    const saved = await saveGameForPlay(opts.data);
+    if (!saved) {
+      hawaAlert('⚠ مش قادر أحفظ بيانات اللعبة قبل التشغيل (المساحة ممتلئة أو المتصفح منع التخزين).\nجرّب ترفع ملف اللعبة تاني أو استخدم لعبة أصغر.');
+      return;
+    }
+  } else {
+    hawaAlert('⚠ مفيش بيانات لعبة. ارفع ملف اللعبة من صفحة فتح اللعبة أولاً.');
+    return;
+  }
+  const load = document.getElementById('hawaLoad');
+  if (load) {
+    load.classList.add('on');
+    load.style.display = 'flex';
+    const bar = document.getElementById('hawaLoadBar');
+    const txt = document.getElementById('hawaLoadTxt');
+    let p = 0;
+    const iv = setInterval(() => {
+      p = Math.min(100, p + 12 + Math.random()*10);
+      if (bar) bar.style.width = p + '%';
+      if (txt) txt.textContent = p < 40 ? 'تحميل الأصول…' : p < 80 ? 'تهيئة الشبكة…' : 'جاري الدخول…';
+      if (p >= 100) {
+        clearInterval(iv);
+        goPlay(opts);
+      }
+    }, 90);
+  } else {
+    goPlay(opts);
+  }
+}
+function goPlay(opts) {
+  // أونلاين مع اتصال حي: نفس النافذة + iframe (متضيعش الشبكة ولا تروح قائمة فاضية)
+  if (opts.mode === 'online' && opts.net) {
+    try {
+      const load = document.getElementById('hawaLoad');
+      if (load) {
+        load.classList.remove('on');
+        load.style.display = 'none';
+        load.style.visibility = 'hidden';
+        load.style.pointerEvents = 'none';
+        try { load.remove(); } catch (_) {}
+      }
+      document.querySelectorAll('.wrap, main, #app, .panel, #lobby, #codesBox, .lib-session-bar').forEach(el => {
+        try { el.style.display = 'none'; el.style.visibility = 'hidden'; } catch (_) {}
+      });
+      const lob = document.getElementById('lobby');
+      if (lob) lob.classList.remove('on');
+      document.body.style.overflow = 'hidden';
+      document.body.style.background = '#09070d';
+    } catch (_) {}
+    let fr = document.getElementById('hawaCodesFrame');
+    if (!fr) {
+      fr = document.createElement('iframe');
+      fr.id = 'hawaCodesFrame';
+      fr.title = 'Hawa Play';
+      fr.style.cssText = 'position:fixed;inset:0;border:0;width:100%;height:100%;z-index:2147483646;background:#09070d';
+      document.body.appendChild(fr);
+    }
+    fr.onload = function () {
+      try {
+        const w = fr.contentWindow;
+        if (!w) return;
+        w.__HAWA_LIVE_NET__ = opts.net;
+        w.__HAWA_CODES_READY = true;
+        try {
+          if (opts.data) {
+            w.HAWA_EMBEDDED_GAME = opts.data;
+            w.__HAWA_IDB_GAME = opts.data;
+          }
+          // ثبّت الميتا داخل الـ iframe عشان كل لاعب ياخد سلوته الصح
+          try {
+            var metaInj = null;
+            try { metaInj = JSON.parse(sessionStorage.getItem('hawa_play_meta') || 'null'); } catch (_) {}
+            if (!metaInj) {
+              metaInj = {
+                mode: opts.mode || 'online',
+                slot: opts.slot || 1,
+                isHost: !!opts.isHost,
+                transport: opts.transport || '',
+                players: opts.players || [],
+                playerName: (opts.players && opts.players.find(function(x){return x && +x.slot===+opts.slot;})) ? opts.players.find(function(x){return x && +x.slot===+opts.slot;}).name : 'لاعب'
+              };
+            } else {
+              if (opts.slot != null) metaInj.slot = opts.slot;
+              if (opts.isHost != null) metaInj.isHost = !!opts.isHost;
+              if (opts.transport) metaInj.transport = opts.transport;
+              if (opts.players) metaInj.players = opts.players;
+            }
+            w.sessionStorage.setItem('hawa_play_meta', JSON.stringify(metaInj));
+            w.sessionStorage.setItem('hawa_play', JSON.stringify(metaInj));
+            try {
+              w.localStorage.setItem('hawa_play_meta', JSON.stringify(metaInj));
+              w.localStorage.setItem('hawa_play', JSON.stringify(metaInj));
+            } catch (_) {}
+            w.__HAWA_PLAY_OPTS = {
+              mode: metaInj.mode || 'online',
+              slot: metaInj.slot || opts.slot || 1,
+              isHost: !!metaInj.isHost,
+              transport: metaInj.transport || opts.transport || '',
+              players: metaInj.players || opts.players || [],
+              playerName: metaInj.playerName || 'لاعب'
+            };
+          } catch (eMeta) { console.warn('meta inject', eMeta); }
+          if (opts.mode && !w.__HAWA_PLAY_OPTS) w.__HAWA_PLAY_OPTS = { mode: opts.mode, slot: opts.slot, isHost: opts.isHost, transport: opts.transport };
+          // ثبّت وضع المكتبة ومعرف اللعبة داخل iframe الأونلاين عشان حفظ التقدم يروح فولدر اللعبة
+          try {
+            var lid = sessionStorage.getItem('hawa_lib_game_id') || localStorage.getItem('hawa_lib_game_id') || '';
+            w.sessionStorage.setItem('hawa_lib_mode', '1');
+            w.localStorage.setItem('hawa_lib_mode', '1');
+            if (lid) {
+              w.sessionStorage.setItem('hawa_lib_game_id', lid);
+              w.localStorage.setItem('hawa_lib_game_id', lid);
+            }
+            // تمرير ملف التقدم للـ iframe (أونلاين)
+            try {
+              var progRaw = sessionStorage.getItem('hawa_lib_progress') || localStorage.getItem('hawa_lib_progress')
+                || sessionStorage.getItem('hawa_lobby_progress') || localStorage.getItem('hawa_lobby_progress') || '';
+              if (!progRaw && window.__HAWA_PROGRESS_FILE) {
+                try { progRaw = JSON.stringify(window.__HAWA_PROGRESS_FILE); } catch(_){}
+              }
+              if (progRaw) {
+                w.sessionStorage.setItem('hawa_lib_progress', progRaw);
+                w.localStorage.setItem('hawa_lib_progress', progRaw);
+                try { w.__HAWA_PROGRESS_FILE = JSON.parse(progRaw); } catch(_){}
+              }
+            } catch (_) {}
+            w.HAWA_PLAY_ONLY = true;
+          } catch (_) {}
+        } catch (_) {}
+        try { w.postMessage({ t: 'hawa_codes_net', game: opts.data || null }, '*'); } catch (_) {}
+      } catch (e) { console.error('inject live net', e); }
+    };
+    // حضّر بيانات اللعب قبل فتح الـ iframe (IPC مشترك بين النوافذ)
+    (async function(){
+      try {
+        if (window.hawaDesktop && window.hawaDesktop.playPrepare && opts.data) {
+          var meta = null;
+          try { meta = JSON.parse(sessionStorage.getItem('hawa_play_meta') || 'null'); } catch(e) {}
+          var progress = null;
+          try { progress = JSON.parse(sessionStorage.getItem('hawa_lib_progress') || localStorage.getItem('hawa_lib_progress') || sessionStorage.getItem('hawa_lobby_progress') || localStorage.getItem('hawa_lobby_progress') || 'null'); } catch(e) {}
+      try { if (!progress && window.__HAWA_PROGRESS_FILE) progress = window.__HAWA_PROGRESS_FILE; } catch(e) {}
+          await window.hawaDesktop.playPrepare({
+            game: opts.data,
+            meta: meta,
+            lib: sessionStorage.getItem('hawa_lib_mode') === '1',
+            libId: sessionStorage.getItem('hawa_lib_game_id') || '',
+            progress: progress
+          });
+        }
+      } catch (e) { console.warn(e); }
+      fr.src = 'play.html?desktop=1&lib=1&wait=1&libId=' + encodeURIComponent(sessionStorage.getItem('hawa_lib_game_id') || localStorage.getItem('hawa_lib_game_id') || '');
+    })();
+    return;
+  }
+  
+    (async function(){
+    try {
+      var game = null;
+      try { game = JSON.parse(sessionStorage.getItem('hawa_game') || sessionStorage.getItem('hawa_game_data') || 'null'); } catch(e) {}
+      var meta = null;
+      try { meta = JSON.parse(sessionStorage.getItem('hawa_play_meta') || sessionStorage.getItem('hawa_play') || 'null'); } catch(e) {}
+      var progress = null;
+      try { progress = JSON.parse(sessionStorage.getItem('hawa_lib_progress') || localStorage.getItem('hawa_lib_progress') || sessionStorage.getItem('hawa_lobby_progress') || localStorage.getItem('hawa_lobby_progress') || 'null'); } catch(e) {}
+      try { if (!progress && window.__HAWA_PROGRESS_FILE) progress = window.__HAWA_PROGRESS_FILE; } catch(e) {}
+      var lib = sessionStorage.getItem('hawa_lib_mode') === '1';
+      var libId = sessionStorage.getItem('hawa_lib_game_id') || '';
+      // localStorage احتياطي لنفس المنشأ
+      try {
+        if (game) localStorage.setItem('hawa_game', JSON.stringify(game));
+        if (meta) localStorage.setItem('hawa_play_meta', JSON.stringify(meta));
+        if (lib) { localStorage.setItem('hawa_lib_mode','1'); localStorage.setItem('hawa_lib_game_id', libId); }
+        if (progress) localStorage.setItem('hawa_lib_progress', JSON.stringify(progress));
+      } catch(e) {}
+      if (window.hawaDesktop && window.hawaDesktop.playPrepare) {
+        await window.hawaDesktop.playPrepare({ game: game, meta: meta, lib: lib, libId: libId, progress: progress });
+      }
+      if (window.hawaDesktop && window.hawaDesktop.playOpen) {
+        await window.hawaDesktop.playOpen('/play.html?desktop=1');
+        return;
+      }
+    } catch (e) { console.error(e); }
+    location.href = 'play.html';
+  })();
+
+}
+</script>
+
+<!-- شاشة تحميل كاملة فوق كل شيء -->
+<div id="hawaLoad"><img src="logo-256.png" alt="Hawa Engine" style="width:108px;height:108px;object-fit:contain;border-radius:50%;filter:drop-shadow(0 0 28px rgba(255,190,61,.55)) drop-shadow(0 0 48px rgba(255,190,61,.2));margin-bottom:10px">
+  <div style="font-size:42px;letter-spacing:.12em;font-weight:900;background:linear-gradient(90deg,#ffe2a6,#7ff0dc,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent">HAWA ENGINE</div>
+  <div style="opacity:.8;font-weight:700;font-size:15px" id="hawaLoadTxt">تهيئة وضع اللعب…</div>
+  <div style="width:min(280px,70vw);height:4px;border-radius:99px;background:#1e1a2e;overflow:hidden">
+    <div id="hawaLoadBar" style="height:100%;width:0%;background:linear-gradient(90deg,#7ff0dc,#ffe2a6);transition:width .25s"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var offB = document.getElementById('mOff'), onB = document.getElementById('mOn');
+  function setNet(v){ try { history.replaceState(null, '', '?net=' + v); } catch (e) {} }
+  if (offB) offB.addEventListener('click', function(){ setNet('offline'); });
+  if (onB) onB.addEventListener('click', function(){ setNet('online'); });
+  var n = new URLSearchParams(location.search).get('net');
+  if (n === 'online' && onB) onB.click();
+  else if (n === 'offline' && offB) offB.click();
+})();
+
+/* —— لوبي: رفع ملف التقدم —— */
+(function bindLobbyProgress() {
+  const up = document.getElementById('btnLobbyProgressUp');
+  const rep = document.getElementById('btnLobbyProgressReplace');
+  const clr = document.getElementById('btnLobbyProgressClear');
+  const fl = document.getElementById('lobbyProgressFile');
+  const waive = document.getElementById('btnLobbyProgressWaive');
+  if (!fl) return;
+  const pick = () => { fl.value = ''; fl.click(); };
+  if (up) up.onclick = pick;
+  if (rep) rep.onclick = pick;
+  const useLib = document.getElementById('btnLobbyProgressUseLib');
+  if (useLib && !useLib._bound) {
+    useLib._bound = 1;
+    useLib.onclick = async () => {
+      const sel = document.getElementById('lobbyProgressSelect');
+      if (!sel || !sel.value) {
+        const m = document.getElementById('lobbyMsg');
+        if (m) { m.className = 'msg err'; m.textContent = '⚠ اختر تقدماً من القائمة'; }
+        return;
+      }
+      const gid = sessionStorage.getItem('hawa_lib_game_id') || localStorage.getItem('hawa_lib_game_id') || '';
+      if (!(window.hawaDesktop && window.hawaDesktop.libraryReadProgress)) {
+        const m = document.getElementById('lobbyMsg');
+        if (m) { m.className = 'msg err'; m.textContent = '⚠ قراءة التقدم غير متاحة'; }
+        return;
+      }
+      try {
+        const r = await window.hawaDesktop.libraryReadProgress(gid, sel.value);
+        if (!r || !r.ok || !r.data) throw new Error((r && r.error) || 'تعذر قراءة الملف');
+        const data = r.data;
+        const myName = String(
+          (isHost ? (($('#hostName')&&$('#hostName').value) || 'مضيف') : (($('#joinName')&&$('#joinName').value) || 'لاعب'))
+          || ''
+        ).trim();
+        const filePlayer = String((data && (data.playerName || data.player || (data.meta && data.meta.playerName))) || '').trim();
+        if (!myName) {
+          throw new Error('اكتب اسمك الأول قبل اختيار التقدم');
+        }
+        if (!filePlayer) {
+          throw new Error('ملف التقدم ده مفيهوش اسم لاعب — لازم يكون مسجّل فيه نفس اسمك');
+        }
+        if (filePlayer !== myName) {
+          throw new Error('هذا التقدم باسم «' + filePlayer + '» — مش مطابق لاسمك «' + myName + '»');
+        }
+        myProgressOk = true;
+        myProgressName = (data && data.name) || sel.value;
+        try {
+          window.__HAWA_PROGRESS_FILE = data;
+          localStorage.setItem('hawa_lobby_progress', JSON.stringify(data));
+          sessionStorage.setItem('hawa_lib_progress', JSON.stringify(data));
+        } catch (_) {}
+        const me = roomPlayers.find(p => (isHost && p.host) || p.slot === mySlot || (net && p.id === (net.peerId || net.id)));
+        if (me) { me.progressOk = true; me.progressName = myProgressName; }
+        syncLobbyProgressUI(); renderSlots();
+        try {
+          if (isHost) broadcastLobby();
+          else if (net) {
+          const msg = { t: 'progress', ok: true, slot: mySlot, name: myProgressName };
+          try {
+            if (typeof net.sendToHost === 'function') net.sendToHost(msg);
+            else if (typeof net.send === 'function') net.send(msg);
+            else if (typeof net.broadcast === 'function') net.broadcast(msg);
+          } catch (_) {}
+        }
+        } catch (_) {}
+        const m = document.getElementById('lobbyMsg');
+        if (m) { m.className = 'msg ok'; m.textContent = '✔ تم اختيار التقدم من ألعابي: ' + myProgressName; }
+      } catch (err) {
+        const m = document.getElementById('lobbyMsg');
+        if (m) { m.className = 'msg err'; m.textContent = '⚠ ' + (err.message || err); }
+      }
+    };
+  }
+  if (waive && !waive._bound) {
+    waive._bound = 1;
+    waive.onclick = () => {
+      if (!isHost) return;
+      const mode = waive.dataset.mode || (progressWaived ? 'reenable' : 'waive');
+      if (mode === 'reenable' || progressWaived) {
+        progressWaived = false;
+        try { sessionStorage.removeItem('hawa_progress_waived'); } catch (_) {}
+        try { roomPlayers.forEach(p => { if (p) p.progressOk = false; }); } catch (_) {}
+        myProgressOk = false;
+        syncLobbyProgressUI();
+        renderSlots();
+        try { broadcastLobby(); } catch (_) {}
+        try { net && net.broadcast({ t: 'progressWaive', waived: false }); } catch (_) {}
+        const m = document.getElementById('lobbyMsg');
+        if (m) {
+          m.className = 'msg ok';
+          m.textContent = '✔ تم إعادة إلزام رفع التقدم — الكل لازم يرفع قبل الاستعداد.';
+        }
+        return;
+      }
+      progressWaived = true;
+      try { sessionStorage.setItem('hawa_progress_waived', '1'); } catch (_) {}
+      try { roomPlayers.forEach(p => { if (p) p.progressOk = true; }); } catch (_) {}
+      myProgressOk = true;
+      syncLobbyProgressUI();
+      renderSlots();
+      try { broadcastLobby(); } catch (_) {}
+      try { net && net.broadcast({ t: 'progressWaive', waived: true }); } catch (_) {}
+      const m = document.getElementById('lobbyMsg');
+      if (m) {
+        m.className = 'msg ok';
+        m.textContent = '✔ تم إلغاء إلزام رفع التقدم لهذه الجولة.';
+      }
+    };
+  }
+  if (clr) clr.onclick = () => {
+    myProgressOk = false; myProgressName = '';
+    try {
+      const me = roomPlayers.find(p => (isHost && p.host) || p.slot === mySlot || (net && p.id === (net.peerId || net.id)));
+      if (me) { me.progressOk = false; me.progressName = ''; }
+    } catch (_) {}
+    syncLobbyProgressUI(); renderSlots();
+    try {
+      if (isHost) broadcastLobby();
+      else if (net) {
+      const msg = { t: 'progress', ok: false, slot: mySlot, name: '' };
+      try {
+        if (typeof net.sendToHost === 'function') net.sendToHost(msg);
+        else if (typeof net.send === 'function') net.send(msg);
+        else if (typeof net.broadcast === 'function') net.broadcast(msg);
+      } catch (_) {}
+    }
+    } catch (_) {}
+  };
+  fl.onchange = async () => {
+    const f = fl.files && fl.files[0]; fl.value = '';
+    if (!f) return;
+    try {
+      const text = await f.text();
+      const data = JSON.parse(text);
+      if (!data || !(data.kind === 'hawa-progress' || data.progress || data.kind === 'progress')) {
+        if (!(data && typeof data === 'object')) throw new Error('ملف غير صالح');
+      }
+      // تحقق اسم اللاعب في ملف التقدم (أونلاين)
+      try {
+        const myName = String(
+          (isHost ? (($('#hostName')&&$('#hostName').value) || 'مضيف') : (($('#joinName')&&$('#joinName').value) || 'لاعب'))
+          || ''
+        ).trim();
+        const filePlayer = String((data && (data.playerName || data.player || (data.meta && data.meta.playerName))) || '').trim();
+        if (!myName) {
+          throw new Error('اكتب اسمك الأول قبل رفع ملف التقدم');
+        }
+        if (!filePlayer) {
+          throw new Error('ملف التقدم مفيهوش اسم لاعب — لازم يكون نفس الاسم اللي كاتبه');
+        }
+        if (filePlayer !== myName) {
+          throw new Error('هذا ملف التقدم باسم «' + filePlayer + '» — مش مطابق لاسمك «' + myName + '». ارفع ملف تقدمك أنت.');
+        }
+      } catch (nameErr) {
+        if (nameErr && nameErr.message && /ملف التقدم/.test(nameErr.message)) throw nameErr;
+      }
+      myProgressOk = true;
+      myProgressName = (data && data.name) || f.name || 'progress.json';
+      try {
+        // خزن للاستخدام وقت التشغيل (lib + lobby عشان Electron والأونلاين)
+        window.__HAWA_PROGRESS_FILE = data;
+        localStorage.setItem('hawa_lobby_progress', JSON.stringify(data));
+        localStorage.setItem('hawa_lib_progress', JSON.stringify(data));
+        sessionStorage.setItem('hawa_lib_progress', JSON.stringify(data));
+        sessionStorage.setItem('hawa_lobby_progress', JSON.stringify(data));
+      } catch (_) {}
+      const me = roomPlayers.find(p => (isHost && p.host) || p.slot === mySlot || (net && p.id === (net.peerId || net.id)));
+      if (me) { me.progressOk = true; me.progressName = myProgressName; }
+      syncLobbyProgressUI(); renderSlots();
+      try {
+        if (isHost) broadcastLobby();
+        else if (net) {
+          const msg = { t: 'progress', ok: true, slot: mySlot, name: myProgressName };
+          try {
+            if (typeof net.sendToHost === 'function') net.sendToHost(msg);
+            else if (typeof net.send === 'function') net.send(msg);
+            else if (typeof net.broadcast === 'function') net.broadcast(msg);
+          } catch (_) {}
+        }
+      } catch (_) {}
+      const m = document.getElementById('lobbyMsg');
+      if (m) { m.className = 'msg ok'; m.textContent = '✔ تم رفع ملف التقدم'; }
+    } catch (err) {
+      const m = document.getElementById('lobbyMsg');
+      if (m) { m.className = 'msg err'; m.textContent = '⚠ ' + (err.message || err); }
+    }
+  };
+})();
+
+</script>
+
+<script>
+/* مكتبة ألعابي: تشغيل بدون إعادة رفع zip + تقدم */
+(function(){
+  document.addEventListener('DOMContentLoaded', function(){
+    var b = document.getElementById('libBackMyGames');
+    if (b) b.onclick = function(){
+      if (window.hawaDesktop && window.hawaDesktop.openMyGames) window.hawaDesktop.openMyGames();
+      else location.href = 'my-games.html?desktop=1';
+    };
+  });
+  // فوري لو DOM جاهز
+  try {
+    var b0 = document.getElementById('libBackMyGames');
+    if (b0) b0.onclick = function(){
+      if (window.hawaDesktop && window.hawaDesktop.openMyGames) window.hawaDesktop.openMyGames();
+      else location.href = 'my-games.html?desktop=1';
+    };
+  } catch(e){}
+  function qs(k){
+    try { return new URLSearchParams(location.search).get(k); } catch(e){ return null; }
+  }
+  
+    function applyLibSessionUI(mode, data, gameId){
+      try {
+        document.body.classList.add('lib-session');
+        var nm = (data && data.name) || gameId || 'لعبة';
+        var elN = document.getElementById('libSessionName');
+        var elB = document.getElementById('libSessionBadge');
+        if (elN) elN.textContent = nm;
+        if (elB) {
+          if (mode === 'online') {
+            elB.textContent = 'أونلاين';
+            elB.classList.add('on');
+          } else {
+            elB.textContent = 'أوفلاين';
+            elB.classList.remove('on');
+          }
+        }
+        // أخفِ مناطق الرفع
+        ['offZone','onZone'].forEach(function(id){
+          var z = document.getElementById(id);
+          if (z) { z.style.display = 'none'; z.hidden = true; }
+        });
+        var ms = document.querySelector('.mode-switch');
+        if (ms) ms.style.display = 'none';
+        // فعّل اللوحة المناسبة
+        var pOff = document.getElementById('pOff');
+        var pOn = document.getElementById('pOn');
+        if (mode === 'online') {
+          if (pOff) pOff.classList.remove('on');
+          if (pOn) pOn.classList.add('on');
+          var onB = document.getElementById('btnOn');
+          if (onB) try { onB.click(); } catch(e){}
+        } else {
+          if (pOn) pOn.classList.remove('on');
+          if (pOff) pOff.classList.add('on');
+        }
+        // حدّث عناوين اللوحة
+        try {
+          var h2 = document.querySelector('#pOff .panel-head h2');
+          if (h2 && mode !== 'online') h2.textContent = nm;
+          var h2o = document.querySelector('#pOn .panel-head h2');
+          if (h2o && mode === 'online') h2o.textContent = nm;
+        } catch(e){}
+      } catch(e){}
+    }
+
+  window.__hawaLibBoot = async function(){
+    var auto = qs('auto');
+    var lib = qs('lib');
+    if(!auto && lib!=='1') return false;
+    var mode = (auto==='online' || qs('mode')==='online') ? 'online' : 'offline';
+    if(auto==='online' || auto==='offline') mode = auto;
+    var data = null, progress = null, gameId = qs('gid')||'';
+    try {
+      if(window.hawaDesktop && window.hawaDesktop.libraryPending){
+        var r = await window.hawaDesktop.libraryPending();
+        if(r && r.ok && r.gameJson){
+          data = r.gameJson;
+          if(r.mode) mode = r.mode;
+          if(r.id) gameId = r.id;
+          if(r.progress) progress = r.progress;
+        }
+      }
+    } catch(e){}
+    if(!data){
+      try {
+        var s = sessionStorage.getItem('hawa_game') || sessionStorage.getItem('hawa_game_data');
+        if(s) data = JSON.parse(s);
+      } catch(e){}
+    }
+    if(!data) return false;
+    try { gameData = data; } catch(e){ window.gameData = data; }
+    try {
+      sessionStorage.setItem('hawa_lib_mode', '1');
+      try { document.body.classList.add('lib-session'); } catch(e){}
+      sessionStorage.setItem('hawa_lib_game_id', gameId||'');
+      if(progress){
+        sessionStorage.setItem('hawa_lib_progress', JSON.stringify(progress));
+        try { localStorage.setItem('hawa_lobby_progress', JSON.stringify(progress)); } catch(e2){}
+        try { localStorage.setItem('hawa_lib_progress', JSON.stringify(progress)); } catch(e2){}
+        try { window.__HAWA_PROGRESS_FILE = progress; } catch(e3){}
+        try { sessionStorage.removeItem('hawa_lib_fresh'); localStorage.removeItem('hawa_lib_fresh'); } catch(e5){}
+      } else {
+        try {
+          sessionStorage.removeItem('hawa_lib_progress');
+          localStorage.removeItem('hawa_lib_progress');
+          localStorage.removeItem('hawa_lobby_progress');
+          window.__HAWA_PROGRESS_FILE = null;
+          sessionStorage.setItem('hawa_lib_fresh', '1');
+          localStorage.setItem('hawa_lib_fresh', '1');
+        } catch(e4){}
+      }
+    } catch(e){}
+    try {
+      var oz = document.getElementById('offZone'); if(oz) oz.style.display='none';
+      var onz = document.getElementById('onZone'); if(onz) onz.style.display='none';
+    } catch(e){}
+    if(mode==='online'){
+      try {
+        applyLibSessionUI('online', data, gameId);
+        var mOn = document.getElementById('mOn'); if(mOn) mOn.click();
+        var msg = document.getElementById('onFileMsg');
+        if(msg){ msg.className='msg ok'; msg.textContent='✔ لعبة المكتبة جاهزة: «'+(data.name||'')+'» — من غير رفع zip'; }
+        if(progress){
+          try {
+            myProgressOk = true;
+            myProgressName = progress.name || 'تقدم المكتبة';
+            window.__HAWA_PROGRESS_FILE = progress;
+          } catch(e4){}
+        }
+        // تأكيد الاسم/النوع فوق بعد أي نقرات تبويب
+        setTimeout(function(){ try { applyLibSessionUI('online', data, gameId); } catch(e){} }, 100);
+        setTimeout(function(){ try { applyLibSessionUI('online', data, gameId); } catch(e){} }, 500);
+      } catch(e){}
+      return true;
+    }
+    try {
+      applyLibSessionUI(mode, data, gameId);
+      try { window.gameData = data; } catch(e){}
+      try {
+        // جهّز اللعبة بدون رفع ملف — نفس تصميم الأوفلاين
+        if (typeof applyGameFile === 'function') applyGameFile(data);
+        else if (typeof setGameFromData === 'function') setGameFromData(data);
+      } catch(e){}
+      var msg = document.getElementById('offMsg');
+      if(msg){ msg.className='msg ok'; msg.textContent='✔ «'+((data&&data.name)||'اللعبة')+'» جاهزة — اضغط ابدأ اللعب'+(progress?' (مع التقدم)':''); }
+      var zone = document.getElementById('offZone');
+      if(zone){ zone.style.display='none'; zone.hidden=true; }
+      // تأكد إن زر البدء يشتغل على gameData
+      var btn = document.getElementById('btnOffPlay');
+      if(btn){
+        btn.disabled = false;
+        btn.style.opacity = '1';
+      }
+    } catch(e){ console.error(e); }
+    return true;
+  };
+  /* شيل غطاء «جاري تحميل اللعبة…» وأظهر اللوبي (كان بيفضل ظاهر للأبد) */
+  window.__hawaRevealLobby = function(){
+    try { var c = document.getElementById('hawaBootLoad'); if (c) c.remove(); } catch(e){}
+    try { var st = document.getElementById('hawaBootHideCss'); if (st) st.remove(); } catch(e){}
+    try { document.querySelectorAll('#app,#bar').forEach(function(el){ el.style.visibility=''; el.style.opacity=''; }); } catch(e){}
+  };
+  function run(){
+    var need = /[?&](lib=1|auto=)/.test(location.search);
+    if(!need) return;
+    setTimeout(function(){
+      var p;
+      try { p = window.__hawaLibBoot(); } catch(e){ console.error(e); window.__hawaRevealLobby(); return; }
+      Promise.resolve(p).then(function(){ window.__hawaRevealLobby(); }, function(e){ console.error(e); window.__hawaRevealLobby(); });
+    }, 350);
+    /* أمان: مهما حصل، متسيبش الغطاء أكتر من 4 ثواني */
+    setTimeout(function(){ window.__hawaRevealLobby(); }, 4000);
+  }
+  if(document.readyState==='complete') run();
+  else window.addEventListener('load', run);
+})();
+</script>
+
+<script>(function(){
+  if (window.__hawaNoDragUI) return;
+  window.__hawaNoDragUI = true;
+  document.addEventListener('dragstart', function(e){
+    var t = e.target;
+    if (!t) return;
+    if (t.closest && t.closest('a, button, .card, .tab, .btn, .mode-btn, [role="button"], #pProgressIcon, #pMic')) {
+      e.preventDefault();
+    }
+    if (t.tagName === 'IMG' || t.tagName === 'A' || t.tagName === 'BUTTON') e.preventDefault();
+  }, true);
+})();</script>
+
+<script>
+/* جسر من iframe اللعب → النافذة الأم (فيها hawaDesktop) */
+window.addEventListener('message', function (ev) {
+  try {
+    var d = ev && ev.data;
+    if (!d || !d.t) return;
+    if (d.t === 'hawa_return_mygames') {
+      (async function () {
+        try {
+          if (window.hawaDesktop && window.hawaDesktop.returnMyGames) {
+            await window.hawaDesktop.returnMyGames();
+            return;
+          }
+        } catch (_) {}
+        try { location.replace('my-games.html?desktop=1&t=' + Date.now()); } catch (_) {}
+      })();
+    }
+    if (d.t === 'hawa_save_progress' && d.payload) {
+      (async function () {
+        try {
+          var p = d.payload;
+          if (window.hawaDesktop && window.hawaDesktop.librarySaveProgress) {
+            await window.hawaDesktop.librarySaveProgress(p.id, p.name, p.data, !!p.auto);
+            try { ev.source && ev.source.postMessage({ t: 'hawa_save_progress_ok' }, '*'); } catch (_) {}
+            return;
+          }
+          // موبايل: حفظ في مجلد اللعبة offline|online/اسم/progress/
+          if (window.HawaDeviceFS && HawaDeviceFS.saveProgressToGame) {
+            var uri = sessionStorage.getItem('hawa_lib_store_uri') || localStorage.getItem('hawa_lib_store_uri') || '';
+            if (!uri) {
+              try {
+                var stores = JSON.parse(localStorage.getItem('hawa_lib_stores') || '[]') || [];
+                var aid = localStorage.getItem('hawa_lib_store_active') || 'default';
+                var st = stores.find(function(s){ return s && s.id === aid; });
+                if (st && st.uri) uri = st.uri;
+              } catch (_) {}
+            }
+            var net = sessionStorage.getItem('hawa_lib_game_net') || localStorage.getItem('hawa_lib_game_net') || 'offline';
+            var gname = sessionStorage.getItem('hawa_lib_game_folder') || sessionStorage.getItem('hawa_lib_game_name') || (p && p.gameName) || 'game';
+            var fn = (p && p.name) || 'progress.json';
+            await HawaDeviceFS.saveProgressToGame(uri, net, gname, p.data || p, fn);
+            try { sessionStorage.setItem('hawa_lib_saved_ok', '1'); } catch (_) {}
+            try { ev.source && ev.source.postMessage({ t: 'hawa_save_progress_ok' }, '*'); } catch (_) {}
+          }
+        } catch (e) { console.warn('mobile save progress', e); }
+      })();
+    }
+  } catch (_) {}
+});
+</script>
+</body>
+</html>

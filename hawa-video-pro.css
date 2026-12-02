@@ -1,0 +1,608 @@
+/* =====================================================================
+   Hawa Editor — التصميم الجديد (طبقة بصرية كاملة)
+   ---------------------------------------------------------------------
+   الاتجاه: أداة مونتاج هادية ونضيفة. رمادي فحمي مائل للأزرق بدل الأسود
+   الحاد، لون تمييز واحد أزرق سماوي هادي، الأحمر للتسجيل بس، والعنبري
+   لرأس التشغيل بس. حواف ناعمة، فواصل رفيعة، مسافات متناسقة (شبكة 4px).
+   مفيش تغيير في الهيكل أو الكلاسات أو الـ ids اللي السكربت بيعتمد عليها.
+   بيتحمّل آخر ملف فوق hawa-video.css و hawa-video-theme.css.
+   ===================================================================== */
+
+body.hv-on {
+  --hp-bg: #0f1216;
+  --hp-s1: #151a20;
+  --hp-s2: #1a2027;
+  --hp-s3: #212832;
+  --hp-s4: #2a323e;
+  --hp-line: rgba(255, 255, 255, .06);
+  --hp-line2: rgba(255, 255, 255, .11);
+  --hp-line3: rgba(255, 255, 255, .18);
+  --hp-t1: #e7ebf0;
+  --hp-t2: #9ca6b4;
+  --hp-t3: #687282;
+  --hp-ac: #7db3e8;
+  --hp-ac2: #a4cdf3;
+  --hp-ac-soft: rgba(125, 179, 232, .13);
+  --hp-ac-line: rgba(125, 179, 232, .38);
+  --hp-rec: #e8727a;
+  --hp-amber: #e9b872;
+  --hp-ok: #7fc8a6;
+  --hp-r1: 8px;
+  --hp-r2: 12px;
+  --hp-r3: 16px;
+  --hp-shadow: 0 8px 28px rgba(0, 0, 0, .38);
+  --hp-ease: cubic-bezier(.2, .7, .2, 1);
+  --hp-font: "Hawa Cairo", Cairo, "Segoe UI", system-ui, Tahoma, sans-serif;
+  background: var(--hp-bg) !important;
+  color: var(--hp-t1);
+  font-family: var(--hp-font);
+}
+
+/* ---------------------------------------------------------------- */
+/* الأيقونات                                                          */
+/* ---------------------------------------------------------------- */
+.hvi { display: inline-flex; align-items: center; justify-content: center; width: 1.15em; height: 1.15em; flex: 0 0 auto; vertical-align: -0.2em; line-height: 0; }
+.hvi svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.hvi + *, * + .hvi { margin-inline-start: 0; }
+button > .hvi:not(:only-child), .hv-scn > span.hvi, label > .hvi { margin-inline-end: 6px; }
+button > .hvi:only-child { margin: 0; }
+button > .hvi:only-child { width: 1.3em; height: 1.3em; }
+
+/* ---------------------------------------------------------------- */
+/* الهيكل العام                                                       */
+/* ---------------------------------------------------------------- */
+body.hv-on #bar {
+  background: var(--hp-bg) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--hp-line) !important;
+  box-shadow: none !important;
+  height: 48px !important;
+  padding: 0 14px !important;
+}
+body.hv-on #bar::before, body.hv-on #bar::after { display: none !important; }
+body.hv-on #app { background: var(--hp-bg) !important; gap: 0 !important; padding: 10px !important; }
+body.hv-on:not(.is-mobile) #app { grid-template-rows: 48px minmax(0, 1fr) !important; }
+body.hv-on:not(.is-mobile) #app::before, body.hv-on:not(.is-mobile) #app::after { display: none !important; }
+
+/* الشريط العلوي */
+body.hv-on #hvTopBar { gap: 10px !important; width: 100%; justify-content: space-between; }
+body.hv-on #hvTopBar::before {
+  content: "Hawa Editor";
+  order: 2; margin-inline-start: auto;
+  font: 800 14px/1 var(--hp-font); letter-spacing: .2px; color: var(--hp-t1);
+  display: inline-flex; align-items: center; gap: 10px;
+}
+body.hv-on #hvTopBar::after {
+  content: ""; order: 1; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--hp-ac); box-shadow: 0 0 0 4px var(--hp-ac-soft);
+  margin-inline-start: 4px;
+}
+body.hv-on .hv-top-btn, body.hv-on #hvTopBuild {
+  order: 0;
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 700 12.5px/1 var(--hp-font); color: var(--hp-t1);
+  background: var(--hp-s2); border: 1px solid var(--hp-line2); border-radius: var(--hp-r1);
+  padding: 0 14px; height: 34px; cursor: pointer;
+  transition: background .15s var(--hp-ease), border-color .15s var(--hp-ease);
+}
+body.hv-on .hv-top-btn:hover { background: var(--hp-s3); border-color: var(--hp-line3); }
+
+/* ---------------------------------------------------------------- */
+/* القائمة الجانبية (الدوك)                                            */
+/* ---------------------------------------------------------------- */
+body.hv-on #dock { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+body.hv-on #videoP {
+  background: var(--hp-s1) !important;
+  border: 1px solid var(--hp-line) !important;
+  border-radius: var(--hp-r3) !important;
+  box-shadow: none !important;
+  padding: 14px !important;
+  gap: 12px;
+  color: var(--hp-t1);
+}
+body.hv-on #videoP::before, body.hv-on #videoP::after { display: none !important; }
+body.hv-on #videoP * { scrollbar-width: thin; scrollbar-color: var(--hp-s4) transparent; }
+
+body.hv-on #videoP .hv-head { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; padding: 0; }
+body.hv-on #videoP .hv-title { font: 800 15px/1.2 var(--hp-font); color: var(--hp-t1); background: none !important; -webkit-text-fill-color: currentColor !important; }
+
+/* شاشة المشاريع */
+body.hv-on #videoP .hv-btn.big, body.hv-on #videoP button.big {
+  width: 100%; min-height: 44px; justify-content: center;
+  background: var(--hp-ac) !important; color: #0c1620 !important; border: 0 !important;
+  border-radius: var(--hp-r2) !important; font: 800 13.5px/1 var(--hp-font) !important; box-shadow: none !important;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+body.hv-on #videoP .hv-btn.big:hover { background: var(--hp-ac2) !important; }
+body.hv-on #videoP .hv-btn.big .hvi { margin: 0; }
+
+/* التبويبات: مربعات أيقونة فوق الاسم */
+body.hv-on #videoP .hv-subtabs {
+  display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+  background: transparent !important; border: 0 !important; padding: 0 !important; margin: 0;
+}
+body.hv-on #videoP .hv-subtabs .hv-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px;
+  min-height: 62px; padding: 10px 4px 8px; margin: 0;
+  background: var(--hp-s2) !important; color: var(--hp-t2) !important;
+  border: 1px solid transparent !important; border-radius: var(--hp-r2) !important;
+  font: 700 10.5px/1.25 var(--hp-font) !important; text-align: center; white-space: normal;
+  box-shadow: none !important;
+  transition: background .15s var(--hp-ease), color .15s var(--hp-ease), border-color .15s var(--hp-ease);
+}
+body.hv-on #videoP .hv-subtabs .hv-btn .hvi { width: 20px; height: 20px; margin: 0; opacity: .9; }
+body.hv-on #videoP .hv-subtabs .hv-btn:hover { background: var(--hp-s3) !important; color: var(--hp-t1) !important; }
+body.hv-on #videoP .hv-subtabs .hv-btn.on {
+  background: var(--hp-ac-soft) !important; color: var(--hp-ac2) !important; border-color: var(--hp-ac-line) !important;
+}
+body.hv-on #videoP .hv-subtabs .hv-btn.on::after, body.hv-on #videoP .hv-subtabs .hv-btn.on::before { display: none !important; }
+
+/* عنوان القسم داخل اللوحة */
+body.hv-on #videoP #hvPane > .sub {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 2px 10px; margin: 0 0 10px; border-bottom: 1px solid var(--hp-line);
+  font: 800 13px/1 var(--hp-font); color: var(--hp-t1);
+}
+body.hv-on #videoP #hvPane > .sub .mut {
+  font: 700 11px/1 var(--hp-font); color: var(--hp-t2);
+  background: var(--hp-s2); border-radius: 99px; padding: 5px 9px;
+}
+
+/* صفوف الأزرار داخل اللوحة */
+body.hv-on #videoP .hv-pbar, body.hv-on #videoP .row.hv-pbar { display: flex; gap: 8px; margin: 0 0 10px; }
+body.hv-on #videoP .hv-pbar button, body.hv-on #videoP .row button:not(.hv-btn) {
+  flex: 1; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: var(--hp-s2); color: var(--hp-t1); border: 1px solid var(--hp-line2); border-radius: var(--hp-r1);
+  font: 700 12px/1 var(--hp-font); padding: 0 12px; cursor: pointer;
+  transition: background .15s var(--hp-ease), border-color .15s var(--hp-ease);
+}
+body.hv-on #videoP .hv-pbar button:hover, body.hv-on #videoP .row button:not(.hv-btn):hover { background: var(--hp-s3); border-color: var(--hp-line3); }
+body.hv-on #videoP .hv-pbar button.pri, body.hv-on #videoP .row button.pri {
+  flex: 2; background: var(--hp-ac); color: #0c1620; border-color: transparent; font-weight: 800;
+}
+body.hv-on #videoP .hv-pbar button.pri:hover, body.hv-on #videoP .row button.pri:hover { background: var(--hp-ac2); }
+body.hv-on #videoP .hv-pbar button:not(.pri) { flex: 0 0 auto; }
+
+/* البحث والحقول */
+body.hv-on .hv-input, body.hv-on #videoP input[type="text"], body.hv-on #videoP input[type="number"],
+body.hv-on #videoP input:not([type]), body.hv-on #videoP select, body.hv-on #videoP textarea, body.hv-on #hvTL select {
+  background: var(--hp-bg) !important; color: var(--hp-t1) !important;
+  border: 1px solid var(--hp-line2) !important; border-radius: var(--hp-r1) !important;
+  font: 600 12.5px/1.3 var(--hp-font) !important; padding: 9px 12px !important; min-height: 36px;
+  box-shadow: none !important; outline: none;
+  transition: border-color .15s var(--hp-ease), background .15s var(--hp-ease);
+}
+body.hv-on .hv-input::placeholder, body.hv-on #videoP input::placeholder { color: var(--hp-t3); }
+body.hv-on .hv-input:focus, body.hv-on #videoP input:focus, body.hv-on #videoP select:focus, body.hv-on #videoP textarea:focus {
+  border-color: var(--hp-ac-line) !important; background: #0c0f13 !important;
+}
+body.hv-on #videoP .hv-search { margin: 0 0 10px; }
+body.hv-on #videoP .hv-field { margin: 0 0 10px; }
+body.hv-on #videoP .hv-field > span { color: var(--hp-t2); font: 700 11px/1 var(--hp-font); margin-bottom: 6px; display: block; }
+
+/* الأزرار العامة */
+body.hv-on .hv-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0;
+  font: 700 12px/1 var(--hp-font);
+  color: var(--hp-t1); background: var(--hp-s2);
+  border: 1px solid var(--hp-line2); border-radius: var(--hp-r1);
+  padding: 0 12px; min-height: 34px; height: 34px; box-shadow: none;
+  transition: background .15s var(--hp-ease), border-color .15s var(--hp-ease), color .15s var(--hp-ease), transform .1s var(--hp-ease);
+}
+body.hv-on .hv-btn:hover { background: var(--hp-s3); border-color: var(--hp-line3); }
+body.hv-on .hv-btn:active { transform: translateY(1px); background: var(--hp-s4); }
+body.hv-on .hv-btn.on { background: var(--hp-ac-soft); color: var(--hp-ac2); border-color: var(--hp-ac-line); }
+body.hv-on .hv-btn.pri { background: var(--hp-ac); color: #0c1620; border-color: transparent; font-weight: 800; }
+body.hv-on .hv-btn.pri:hover { background: var(--hp-ac2); }
+body.hv-on .hv-btn.ghost { background: transparent; border-color: transparent; color: var(--hp-t2); }
+body.hv-on .hv-btn.ghost:hover { background: var(--hp-s2); color: var(--hp-t1); }
+body.hv-on .hv-btn.danger { color: #f0959b; background: transparent; border-color: rgba(232, 114, 122, .3); }
+body.hv-on .hv-btn.danger:hover { background: rgba(232, 114, 122, .12); border-color: rgba(232, 114, 122, .5); }
+body.hv-on .hv-btn:disabled { opacity: .38; pointer-events: none; }
+body.hv-on .hv-btn:focus-visible { outline: 2px solid var(--hp-ac); outline-offset: 2px; }
+
+/* بطاقات المشاريع والكائنات والملفات */
+body.hv-on #videoP .hv-proj, body.hv-on #videoP .hv-card, body.hv-on #videoP .hv-row-item, body.hv-on #videoP .hv-anim-card {
+  background: var(--hp-s2) !important; border: 1px solid var(--hp-line) !important; border-radius: var(--hp-r2) !important;
+  color: var(--hp-t1); box-shadow: none !important; transition: background .15s var(--hp-ease), border-color .15s var(--hp-ease);
+}
+body.hv-on #videoP .hv-proj:hover, body.hv-on #videoP .hv-card:hover, body.hv-on #videoP .hv-row-item:hover, body.hv-on #videoP .hv-anim-card:hover {
+  background: var(--hp-s3) !important; border-color: var(--hp-line2) !important;
+}
+body.hv-on #videoP .hv-card.on, body.hv-on #videoP .hv-row-item.on, body.hv-on #videoP .hv-anim-card.on {
+  background: var(--hp-ac-soft) !important; border-color: var(--hp-ac-line) !important;
+}
+body.hv-on #videoP .hv-proj b, body.hv-on #videoP .hv-row-item b, body.hv-on #videoP .hv-card b { color: var(--hp-t1); font-weight: 700; }
+body.hv-on #videoP .hv-proj small, body.hv-on #videoP .hv-row-item small, body.hv-on #videoP .hv-anim-meta small { color: var(--hp-t3); }
+body.hv-on #videoP .hv-empty-note, body.hv-on #videoP .hv-muted {
+  color: var(--hp-t3); font: 600 12px/1.4 var(--hp-font); text-align: center;
+  background: transparent !important; border: 1px dashed var(--hp-line2) !important; border-radius: var(--hp-r2); padding: 22px 12px;
+}
+body.hv-on #videoP .hv-muted { border: 0 !important; padding: 8px 2px; }
+body.hv-on #videoP .hv-sel-note { color: var(--hp-t2); font: 700 12px/1 var(--hp-font); background: var(--hp-s2); border-radius: var(--hp-r1); padding: 8px 10px; }
+
+/* ---------------------------------------------------------------- */
+/* المسرح                                                             */
+/* ---------------------------------------------------------------- */
+body.hv-on #hvStage { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+body.hv-on #hvStage .hv-view {
+  background: #0b0d11 !important; border: 1px solid var(--hp-line) !important;
+  border-radius: var(--hp-r3) !important; overflow: hidden; box-shadow: none !important;
+}
+body.hv-on #hvStage .hv-view::before, body.hv-on #hvStage .hv-view::after { display: none !important; }
+
+/* شريط أدوات المسرح: كبسولة عائمة */
+body.hv-on #hvStage .hv-toolbar { top: 12px !important; left: 50% !important; right: auto !important; transform: translateX(-50%); width: auto; max-width: calc(100% - 28px); background: none !important; border: 0 !important; padding: 0 !important; }
+body.hv-on #hvStage .hv-seg {
+  background: rgba(21, 26, 32, .82) !important; backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid var(--hp-line2) !important; border-radius: 14px !important; padding: 5px !important;
+  gap: 2px !important; box-shadow: var(--hp-shadow); display: flex; align-items: center; flex-wrap: nowrap; overflow: visible;
+}
+body.hv-on #hvStage .hv-seg .hv-btn {
+  min-width: 34px; height: 32px; min-height: 32px; padding: 0 8px; background: transparent !important; border-color: transparent !important; color: var(--hp-t2) !important; border-radius: 9px !important;
+}
+body.hv-on #hvStage .hv-seg .hv-btn:hover { background: var(--hp-s3) !important; color: var(--hp-t1) !important; }
+body.hv-on #hvStage .hv-seg .hv-btn.on { background: var(--hp-ac-soft) !important; color: var(--hp-ac2) !important; }
+body.hv-on #hvStage #hvExport { padding: 0 12px; color: var(--hp-t1) !important; font-weight: 700; }
+body.hv-on #hvStage #hvExport .hvi { margin-inline-end: 7px; }
+body.hv-on #hvStage #hvVolMain { width: 70px !important; accent-color: var(--hp-ac) !important; margin: 0 4px; }
+body.hv-on #hvStage .hv-exp-menu {
+  background: var(--hp-s1) !important; border: 1px solid var(--hp-line2) !important; border-radius: var(--hp-r2) !important;
+  box-shadow: var(--hp-shadow); padding: 6px !important; gap: 4px; min-width: 190px;
+}
+body.hv-on #hvStage .hv-exp-menu .hv-btn { width: 100%; justify-content: flex-start; background: transparent; border-color: transparent; height: 38px; }
+body.hv-on #hvStage .hv-exp-menu .hv-btn:hover { background: var(--hp-s3); }
+body.hv-on #hvStage .hv-exp-menu small { display: none !important; }
+
+/* أدوات الكائن: عمود أيقونات */
+body.hv-on #hvStage .hv-xf-panel {
+  background: rgba(21, 26, 32, .86) !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--hp-line2) !important; border-radius: 14px !important; box-shadow: var(--hp-shadow);
+  padding: 6px !important; width: auto !important;
+}
+body.hv-on #hvStage .hv-xf-title { display: none !important; }
+body.hv-on #hvStage .hv-xf-grid { display: flex !important; flex-direction: column; gap: 2px; }
+body.hv-on #hvStage .hv-xf-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  width: 52px; height: 48px; padding: 0;
+  background: transparent !important; border: 1px solid transparent !important; border-radius: 10px !important;
+  color: var(--hp-t2) !important; font: 700 10px/1 var(--hp-font) !important; box-shadow: none !important;
+  transition: background .15s var(--hp-ease), color .15s var(--hp-ease);
+}
+body.hv-on #hvStage .hv-xf-btn .hv-xf-ico { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 0; }
+body.hv-on #hvStage .hv-xf-btn .hv-xf-ico .hvi { width: 20px; height: 20px; margin: 0; }
+body.hv-on #hvStage .hv-xf-btn:hover { background: var(--hp-s3) !important; color: var(--hp-t1) !important; }
+body.hv-on #hvStage .hv-xf-btn.on { background: var(--hp-ac-soft) !important; color: var(--hp-ac2) !important; border-color: var(--hp-ac-line) !important; }
+body.hv-on #hvStage .hv-xf-desel { margin-top: 4px; border-top: 1px solid var(--hp-line) !important; border-radius: 0 0 10px 10px !important; }
+
+/* قائمة المشهد */
+body.hv-on #hvStage .hv-scenes {
+  background: rgba(21, 26, 32, .88) !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--hp-line2) !important; border-radius: 14px !important; box-shadow: var(--hp-shadow);
+  padding: 10px 8px 8px !important; color: var(--hp-t1);
+}
+body.hv-on #hvStage .hv-scn-h { color: var(--hp-t1); font: 800 12.5px/1 var(--hp-font); padding: 2px 6px 10px; border-bottom: 1px solid var(--hp-line); margin-bottom: 6px; }
+body.hv-on #hvStage .hv-scn-h small { color: var(--hp-t2); background: var(--hp-s3); border-radius: 99px; padding: 3px 8px; font-weight: 700; margin-inline-start: 6px; }
+body.hv-on #hvStage .hv-scn-note { display: none !important; }
+body.hv-on #hvStage .hv-scn-acts button {
+  font: 700 11px/1 var(--hp-font); color: var(--hp-t1); background: var(--hp-s3); border: 1px solid var(--hp-line2); border-radius: 8px; padding: 7px 10px;
+}
+body.hv-on #hvStage .hv-scn-acts button:hover { background: var(--hp-s4); }
+body.hv-on #hvStage .hv-scn {
+  display: flex; align-items: center; gap: 0; min-height: 34px; padding: 0 8px;
+  background: transparent !important; color: var(--hp-t1); border: 1px solid transparent !important; border-radius: 9px !important;
+  font: 600 12.5px/1 var(--hp-font); transition: background .12s var(--hp-ease);
+}
+body.hv-on #hvStage .hv-scn:hover { background: var(--hp-s3) !important; }
+body.hv-on #hvStage .hv-scn.on { background: var(--hp-ac-soft) !important; border-color: var(--hp-ac-line) !important; }
+body.hv-on #hvStage .hv-scn > span { color: var(--hp-t2); display: inline-flex; align-items: center; }
+body.hv-on #hvStage .hv-scn.on > span { color: var(--hp-ac2); }
+body.hv-on #hvStage .hv-scn b { font-weight: 700; flex: 1; text-align: start; margin-inline: 8px; }
+body.hv-on #hvStage .hv-scn em { font-style: normal; color: var(--hp-t3); display: inline-flex; }
+body.hv-on #hvStage .hv-scn em .hvi { width: 14px; height: 14px; margin: 0; }
+
+/* أسهم الإظهار والإخفاء */
+body.hv-on #hvStage .hv-pane-arrow, body.hv-on #hvStage .hv-cam-arrow, body.hv-on .hv-dock-arrow, body.hv-on .hv-pip-hide, body.hv-on .hv-pip-tab {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(21, 26, 32, .86) !important; backdrop-filter: blur(10px); color: var(--hp-t1) !important;
+  border: 1px solid var(--hp-line2) !important; border-radius: 10px !important; box-shadow: none;
+  width: 32px; height: 32px; padding: 0; font-size: 0;
+  transition: background .15s var(--hp-ease);
+}
+body.hv-on #hvStage .hv-pane-arrow:hover, body.hv-on #hvStage .hv-cam-arrow:hover, body.hv-on .hv-dock-arrow:hover, body.hv-on .hv-pip-hide:hover, body.hv-on .hv-pip-tab:hover {
+  background: var(--hp-s3) !important; color: var(--hp-ac2) !important;
+}
+body.hv-on .hv-pip-tab { width: auto; padding: 0 10px; gap: 6px; font: 700 11px/1 var(--hp-font); }
+body.hv-on .hv-pip-tab .hvi { margin: 0; }
+body.hv-on #hvStage .hv-arrow-stack { gap: 6px; }
+
+/* ما تراه الكاميرا: نافذة صغيرة أسفل المسرح */
+body.hv-on .hv-pip {
+  top: auto; bottom: 14px; left: 14px; width: 232px;
+  background: #080a0d !important; border: 1px solid var(--hp-line3) !important; border-radius: 12px !important;
+  box-shadow: var(--hp-shadow) !important;
+}
+body.hv-on .hv-pip span:not(.hvi) {
+  position: absolute; bottom: 6px; right: 6px; left: auto; top: auto;
+  background: rgba(15, 18, 22, .75); color: var(--hp-t2); border-radius: 6px; padding: 3px 7px;
+  font: 700 10px/1 var(--hp-font); backdrop-filter: blur(6px);
+}
+body.hv-on .hv-pip-hide { width: 26px; height: 26px; top: 6px; left: 6px; border-radius: 8px !important; }
+
+/* لا تعليمات على المسرح */
+body.hv-on .hv-hint, body.hv-on #hvHint { display: none !important; }
+body.hv-on .hv-empty {
+  background: transparent !important; color: var(--hp-t3); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px;
+}
+body.hv-on .hv-empty b { font: 800 22px/1 var(--hp-font); color: var(--hp-t2); letter-spacing: .3px; }
+body.hv-on .hv-empty span { display: none; }
+
+/* ---------------------------------------------------------------- */
+/* التايم لاين                                                        */
+/* ---------------------------------------------------------------- */
+body.hv-on #hvTL {
+  background: var(--hp-s1) !important; border: 1px solid var(--hp-line) !important; border-radius: var(--hp-r3) !important;
+  margin-top: 10px !important; box-shadow: none !important; overflow: hidden;
+}
+body.hv-on #hvTL::before, body.hv-on #hvTL::after { display: none !important; }
+body.hv-on .hv-tl-grip { background: transparent; height: 12px; display: flex; align-items: center; justify-content: center; }
+body.hv-on #hvDockGrip i, body.hv-on .hv-tl-grip i { background: var(--hp-line3) !important; transition: background .15s var(--hp-ease); }
+body.hv-on .hv-tl-grip i { width: 44px; height: 4px; }
+body.hv-on .hv-tl-grip:hover i, body.hv-on #hvDockGrip:hover i, body.hv-resizing-x #hvDockGrip i { background: var(--hp-ac) !important; }
+
+body.hv-on .hv-tl-bar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px;
+  padding: 6px 12px 10px !important; background: transparent !important; border-bottom: 1px solid var(--hp-line) !important;
+}
+body.hv-on .hv-tl-bar .hv-btn { height: 32px; min-height: 32px; padding: 0 11px; }
+body.hv-on .hv-tl-views { display: inline-flex; padding: 3px; gap: 2px; background: var(--hp-bg); border: 1px solid var(--hp-line); border-radius: 11px; }
+body.hv-on .hv-tl-views .hv-btn { background: transparent; border-color: transparent; color: var(--hp-t2); height: 28px; min-height: 28px; border-radius: 8px; font-size: 11.5px; }
+body.hv-on .hv-tl-views .hv-btn:hover { background: var(--hp-s2); color: var(--hp-t1); }
+body.hv-on .hv-tl-views .hv-btn.on { background: var(--hp-ac-soft); color: var(--hp-ac2); border-color: var(--hp-ac-line); }
+body.hv-on .hv-tl-views #hvPwOpen { color: var(--hp-t1); }
+body.hv-on .hv-sep { display: inline-block; width: 1px !important; height: 20px; background: var(--hp-line2); margin: 0 4px; }
+
+/* أزرار التشغيل */
+body.hv-on #hvRew, body.hv-on #hvPwRew { width: 34px; padding: 0; }
+body.hv-on #hvPlay, body.hv-on #hvPwPlay {
+  width: 40px; height: 40px; padding: 0; border-radius: 50% !important;
+  background: var(--hp-ac) !important; color: #0c1620 !important; border-color: transparent !important;
+}
+body.hv-on #hvPlay:hover, body.hv-on #hvPwPlay:hover { background: var(--hp-ac2) !important; }
+body.hv-on #hvPlay .hvi, body.hv-on #hvPwPlay .hvi { width: 18px; height: 18px; }
+body.hv-on #hvRec {
+  width: 34px; padding: 0; color: var(--hp-rec) !important; background: rgba(232, 114, 122, .1) !important; border-color: rgba(232, 114, 122, .35) !important; border-radius: 50% !important; height: 34px;
+}
+body.hv-on #hvRec:hover { background: rgba(232, 114, 122, .2) !important; }
+body.hv-on #hvRec.live { background: var(--hp-rec) !important; color: #200c0e !important; animation: hpPulse 1.4s ease-in-out infinite; }
+@keyframes hpPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(232, 114, 122, .5); } 50% { box-shadow: 0 0 0 7px rgba(232, 114, 122, 0); } }
+body.hv-on #hvKey { color: var(--hp-ac2); border-color: var(--hp-ac-line); background: var(--hp-ac-soft); }
+body.hv-on #hvKey:hover { background: rgba(125, 179, 232, .22); }
+
+/* الوقت */
+body.hv-on .hv-time, body.hv-on #hvTime {
+  font: 700 13px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace !important; font-variant-numeric: tabular-nums;
+  color: var(--hp-amber) !important; background: var(--hp-bg) !important; border: 1px solid var(--hp-line) !important;
+  border-radius: 9px; padding: 9px 12px; letter-spacing: .3px; box-shadow: none !important; text-shadow: none !important; direction: ltr;
+}
+body.hv-on .hv-tl-bar label.hv-muted { display: inline-flex; align-items: center; gap: 6px; color: var(--hp-t2) !important; font: 700 11.5px/1 var(--hp-font); background: none !important; border: 0 !important; padding: 0 !important; }
+body.hv-on .hv-tl-bar label .hv-input { padding: 5px 8px !important; min-height: 30px; height: 30px; }
+body.hv-on #hvTL #hvLen { width: 58px; text-align: center; }
+body.hv-on .hv-zoom { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: auto; }
+body.hv-on .hv-zoom .hv-btn { width: 30px; height: 30px; min-height: 30px; padding: 0; }
+body.hv-on input[type="range"] { accent-color: var(--hp-ac); }
+body.hv-on .hv-zoom input[type="range"] { width: 110px; }
+
+/* الشريط الزمني */
+body.hv-on .hv-tl-scroll { background: var(--hp-bg); scrollbar-width: thin; scrollbar-color: var(--hp-s4) transparent; }
+body.hv-on .hv-ruler-row { background: var(--hp-s1) !important; border-bottom: 1px solid var(--hp-line) !important; }
+body.hv-on .hv-ruler-row .hv-rl { background: var(--hp-s1) !important; color: var(--hp-t3); font: 700 11px/1 var(--hp-font); border-inline-end: 1px solid var(--hp-line) !important; }
+body.hv-on .hv-ruler { background: transparent !important; }
+body.hv-on .hv-ruler em { color: var(--hp-t3) !important; font: 600 10.5px/1 var(--hp-font) !important; font-variant-numeric: tabular-nums; font-style: normal; }
+body.hv-on .hv-ruler i { background: var(--hp-line2) !important; }
+body.hv-on .hv-row { border-bottom: 1px solid var(--hp-line) !important; background: transparent; }
+body.hv-on .hv-rl {
+  background: var(--hp-s1) !important; color: var(--hp-t1); border-inline-end: 1px solid var(--hp-line) !important;
+  font: 700 12px/1 var(--hp-font);
+}
+body.hv-on .hv-row:hover .hv-rl { background: var(--hp-s2) !important; }
+body.hv-on .hv-row.sel .hv-rl { background: var(--hp-ac-soft) !important; box-shadow: inset 3px 0 0 var(--hp-ac); }
+body.hv-on .hv-rl b { font-weight: 700; }
+body.hv-on .hv-rl small { color: var(--hp-t3) !important; font-weight: 600; }
+body.hv-on .hv-rl .hv-open, body.hv-on .hv-rl .hv-mode, body.hv-on .hv-x {
+  display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0;
+  background: transparent !important; color: var(--hp-t3) !important; border: 1px solid transparent !important; border-radius: 7px !important; font-size: 0;
+}
+body.hv-on .hv-rl .hv-open .hvi, body.hv-on .hv-rl .hv-mode .hvi, body.hv-on .hv-x .hvi { width: 14px; height: 14px; margin: 0; }
+body.hv-on .hv-rl .hv-open:hover, body.hv-on .hv-rl .hv-mode:hover, body.hv-on .hv-x:hover { background: var(--hp-s3) !important; color: var(--hp-t1) !important; }
+body.hv-on .hv-rl .hv-open.on, body.hv-on .hv-att.on { color: var(--hp-ac2) !important; background: var(--hp-ac-soft) !important; }
+body.hv-on .hv-rl .hv-mode.priv { color: var(--hp-amber) !important; }
+body.hv-on .hv-rl > span { color: var(--hp-t2); display: inline-flex; align-items: center; }
+body.hv-on .hv-arm { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--hp-line3) !important; background: transparent !important; padding: 0; }
+body.hv-on .hv-arm.on { background: var(--hp-rec) !important; border-color: var(--hp-rec) !important; }
+body.hv-on .hv-rt { background: repeating-linear-gradient(90deg, transparent 0 79px, var(--hp-line) 79px 80px) !important; }
+body.hv-on .hv-row:nth-child(even) .hv-rt { background-color: rgba(255, 255, 255, .012) !important; }
+body.hv-on .hv-layer, body.hv-on .hv-pseg { border-radius: 8px !important; box-shadow: none !important; }
+body.hv-on .hv-head-line { background: var(--hp-amber) !important; width: 2px !important; box-shadow: 0 0 0 1px rgba(233, 184, 114, .18); }
+body.hv-on .hv-head-cap { background: var(--hp-amber) !important; color: #1a1205 !important; border-radius: 5px; font: 800 10px/1 var(--hp-font); }
+body.hv-on .hv-key { border-radius: 3px; box-shadow: 0 0 0 1.5px var(--hp-s1); }
+body.hv-on .hv-key.sel { box-shadow: 0 0 0 2px var(--hp-ac2); }
+
+/* ---------------------------------------------------------------- */
+/* نافذة تشغيل المشهد                                                 */
+/* ---------------------------------------------------------------- */
+body.hv-on .hv-pw { background: var(--hp-s1) !important; border: 1px solid var(--hp-line2) !important; border-radius: var(--hp-r3) !important; box-shadow: 0 24px 80px rgba(0, 0, 0, .6) !important; overflow: hidden; }
+body.hv-on .hv-pw-head { background: var(--hp-s1) !important; border-bottom: 1px solid var(--hp-line) !important; padding: 10px 14px !important; display: flex; align-items: center; gap: 10px; }
+body.hv-on .hv-pw-ttl { font: 800 13px/1 var(--hp-font); color: var(--hp-t1); }
+body.hv-on .hv-pw-cam { color: var(--hp-t2); font: 700 11.5px/1 var(--hp-font); margin-inline-start: auto; display: inline-flex; align-items: center; gap: 6px; }
+body.hv-on .hv-pw-x { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; font-size: 0; background: transparent; border: 1px solid transparent; color: var(--hp-t2); border-radius: 8px; cursor: pointer; }
+body.hv-on .hv-pw-x:hover { background: var(--hp-s3); color: var(--hp-t1); }
+body.hv-on .hv-pw-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px !important; background: var(--hp-s1) !important; flex-wrap: wrap; }
+body.hv-on .hv-pw-badge {
+  background: rgba(15, 18, 22, .78) !important; color: var(--hp-t2) !important; border: 1px solid var(--hp-line2) !important; border-radius: 99px !important;
+  font: 800 10.5px/1 var(--hp-font) !important; letter-spacing: .6px; padding: 6px 10px !important; backdrop-filter: blur(8px);
+}
+body.hv-on .hv-pw-badge.rec { color: var(--hp-rec) !important; border-color: rgba(232, 114, 122, .4) !important; }
+body.hv-on .hv-pw-badge.play { color: var(--hp-ok) !important; border-color: rgba(127, 200, 166, .4) !important; }
+body.hv-on .hv-pw-track { padding: 0 14px 12px; background: var(--hp-s1); }
+body.hv-on .hv-pw-track input[type="range"], body.hv-on .hv-pw-vol { accent-color: var(--hp-ac); }
+body.hv-on .hv-pw-time { font: 700 12.5px/1 ui-monospace, Menlo, Consolas, monospace; color: var(--hp-amber); font-variant-numeric: tabular-nums; margin-inline-start: auto; direction: ltr; }
+
+/* ---------------------------------------------------------------- */
+/* تفاصيل صغيرة                                                       */
+/* ---------------------------------------------------------------- */
+body.hv-on ::selection { background: var(--hp-ac-soft); }
+body.hv-on *::-webkit-scrollbar { width: 10px; height: 10px; }
+body.hv-on *::-webkit-scrollbar-thumb { background: var(--hp-s4); border-radius: 99px; border: 3px solid transparent; background-clip: padding-box; }
+body.hv-on *::-webkit-scrollbar-thumb:hover { background: var(--hp-line3); background-clip: padding-box; border: 3px solid transparent; }
+body.hv-on *::-webkit-scrollbar-track, body.hv-on *::-webkit-scrollbar-corner { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.hv-on * { animation: none !important; transition: none !important; }
+}
+
+/* ================================================================ */
+/* تصحيحات الطبقة الثانية                                            */
+/* ================================================================ */
+body.hv-on #videoP { height: 100% !important; max-height: none !important; }
+
+/* إلغاء التدرجات القديمة على الأزرار الأساسية */
+body.hv-on .hv-btn.pri, body.hv-on button.pri, body.hv-on #videoP button.pri,
+body.hv-on #videoP .hv-pbar button.pri, body.hv-on .hv-pw-foot .pri, body.hv-on .hv-code-actions .pri {
+  background: var(--hp-ac) !important; background-image: none !important; color: #0c1620 !important;
+  border-color: transparent !important; box-shadow: none !important; text-shadow: none !important;
+}
+body.hv-on .hv-btn.pri:hover, body.hv-on button.pri:hover, body.hv-on #videoP button.pri:hover { background: var(--hp-ac2) !important; }
+
+/* الشريط العلوي: العنوان يمين والزر شمال */
+body.hv-on #hvTopBar::after { display: none !important; }
+body.hv-on #hvTopBar::before {
+  order: 0; margin: 0; padding-inline-start: 18px;
+  background: radial-gradient(circle at 5px 50%, var(--hp-ac) 0 3.5px, var(--hp-ac-soft) 4px 8px, transparent 8.5px) no-repeat right center;
+  padding-inline-start: 0; padding-inline-end: 22px; background-position: right center;
+}
+body.hv-on .hv-top-btn, body.hv-on #hvTopBuild { order: 1; margin-inline-start: auto; }
+
+/* الأقسام: الاسم في سطر واحد أو اتنين بدون قص */
+body.hv-on #videoP .hv-subtabs .hv-btn { min-height: 64px; overflow: hidden; }
+body.hv-on #videoP .hv-subtabs .hv-btn { word-break: keep-all; }
+
+/* ألوان الصفوف: هادية بدل قوس القزح، اللون يظهر كعلامة رفيعة بس */
+body.hv-on #hvRows .hv-row[data-hue] > .hv-rl {
+  background: var(--hp-s1) !important;
+  box-shadow: inset 3px 0 0 hsl(var(--h) 42% 62%) !important;
+}
+body.hv-on #hvRows .hv-row[data-hue] > .hv-rl b { color: var(--hp-t1) !important; }
+body.hv-on #hvRows .hv-row[data-hue] > .hv-rt { background-color: var(--hp-bg) !important; }
+body.hv-on #hvRows .hv-row.sub[data-hue] > .hv-rl { background: var(--hp-s1) !important; box-shadow: inset 2px 0 0 hsl(var(--h) 36% 55% / .7) !important; }
+body.hv-on #hvRows .hv-row.sub[data-hue] > .hv-rt { background-color: rgba(255, 255, 255, .018) !important; }
+body.hv-on #hvRows .hv-row[data-hue].sel > .hv-rl { background: var(--hp-ac-soft) !important; box-shadow: inset 3px 0 0 var(--hp-ac) !important; }
+body.hv-on #hvRows .hv-row[data-hue].sel > .hv-rt { background-color: rgba(125, 179, 232, .05) !important; }
+body.hv-on #hvRows .hv-row .hv-layer {
+  background: hsl(var(--h, 210) 30% 40% / .5) !important;
+  border: 1px solid hsl(var(--h, 210) 38% 62% / .65) !important;
+  color: var(--hp-t1) !important; border-radius: 7px !important; font-weight: 700;
+}
+body.hv-on #hvRows .hv-row .hv-layer.bad { background: rgba(232, 114, 122, .22) !important; border-color: rgba(232, 114, 122, .6) !important; }
+body.hv-on #hvRows .hv-row .hv-layer:hover { background: hsl(var(--h, 210) 32% 46% / .62) !important; }
+
+/* صف الاسم: أنضف وأوسع */
+body.hv-on .hv-rl { gap: 4px; padding: 0 8px; }
+body.hv-on .hv-rl b { font-size: 12px; font-weight: 700; }
+body.hv-on .hv-rl > small { display: none; }
+body.hv-on .hv-rl .hv-att { display: inline-flex; }
+body.hv-on .hv-rl > span:not(.hvi) { flex: 0 0 auto; }
+
+/* شريط الزمن: ترتيب مجموعات واضح */
+body.hv-on .hv-tl-bar > #hvRew { order: 1; }
+body.hv-on .hv-tl-bar > #hvPlay { order: 2; }
+body.hv-on .hv-tl-bar > #hvRec { order: 3; }
+body.hv-on .hv-tl-bar > #hvBake { order: 4; }
+body.hv-on .hv-tl-bar > .hv-time, body.hv-on .hv-tl-bar > #hvTime { order: 5; }
+body.hv-on .hv-tl-bar > #hvKey { order: 6; }
+body.hv-on .hv-tl-bar > #hvDelKey { order: 7; }
+body.hv-on .hv-tl-bar > #hvFrustTog { order: 8; }
+body.hv-on .hv-tl-bar > .hv-tl-views { order: 20; margin-inline-start: auto; }
+body.hv-on .hv-tl-bar > #hvLoop { order: 30; }
+body.hv-on .hv-tl-bar > label { order: 31; }
+body.hv-on .hv-tl-bar > .hv-zoom { order: 33; margin-inline-start: 0; }
+body.hv-on .hv-tl-bar > .hv-sep { display: none; }
+body.hv-on .hv-tl-bar #hvKey, body.hv-on .hv-tl-bar #hvDelKey, body.hv-on .hv-tl-bar #hvFrustTog, body.hv-on .hv-tl-bar #hvBake { font-size: 11.5px; }
+body.hv-on #hvTL select#hvRate { width: 72px !important; min-height: 30px; height: 30px; padding: 0 8px !important; }
+body.hv-on #hvTL .hv-btn.on, body.hv-on #hvFrustTog.on { border-color: var(--hp-ac-line) !important; color: var(--hp-ac2) !important; background: var(--hp-ac-soft) !important; }
+
+/* إلغاء الحواف التركواز القديمة */
+body.hv-on #hvStage .hv-view, body.hv-on #hvStage, body.hv-on #hvTL, body.hv-on #videoP { border-color: var(--hp-line) !important; box-shadow: none !important; }
+body.hv-on .hv-zoom input[type="range"], body.hv-on #hvStage input[type="range"] { accent-color: var(--hp-ac) !important; }
+body.hv-on #videoP .hv-subtabs .hv-btn.on { box-shadow: none !important; }
+
+/* ================================================================ */
+/* الطبقة الثالثة: إطارات، أسهم، شريط الزمن                           */
+/* ================================================================ */
+body.hv-on #vp {
+  background: var(--hp-bg) !important; border: 1px solid transparent !important; box-shadow: none !important;
+  border-radius: var(--hp-r3) !important; padding: 0 !important;
+}
+body.hv-on #vp::before, body.hv-on #vp::after { display: none !important; }
+body.hv-on #hvStage .hv-view { margin: 0; }
+
+/* أيقونات الأسهم (font-size:0 كان بيصفّر الأيقونة) */
+body.hv-on .hv-pane-arrow .hvi, body.hv-on .hv-cam-arrow .hvi, body.hv-on .hv-dock-arrow .hvi,
+body.hv-on .hv-pip-hide .hvi, body.hv-on .hv-pw-x .hvi, body.hv-on .hv-pip-tab .hvi { width: 16px; height: 16px; margin: 0; }
+body.hv-on .hv-pane-arrow, body.hv-on .hv-cam-arrow { width: 32px; height: 32px; }
+
+/* عنوان قسم اللوحة: بدون الخط التركواز */
+body.hv-on #videoP #hvPane > .sub::after { display: none !important; }
+
+/* رأس قائمة المشهد */
+body.hv-on #hvStage .hv-scn-h { background: transparent !important; position: sticky; top: 0; z-index: 3; }
+
+/* الكاميرا: أيقونة واحدة بس في صف الاسم */
+body.hv-on .hv-row[data-oid="cam"] .hv-rl > span:not(.hvi) { display: none; }
+body.hv-on .hv-scn.cam > span { display: none; }
+body.hv-on .hv-scn.cam b { margin-inline-start: 0; }
+
+/* شريط الزمن: سطرين منظمين */
+body.hv-on .hv-tl-bar::after { content: ""; order: 10; flex: 1 0 100%; height: 0; }
+body.hv-on .hv-tl-bar > #hvLoop { order: 5; }
+body.hv-on .hv-tl-bar > #hvBake { order: 4; }
+body.hv-on .hv-tl-bar > .hv-time, body.hv-on .hv-tl-bar > #hvTime { order: 6; }
+body.hv-on .hv-tl-bar > #hvKey { order: 7; }
+body.hv-on .hv-tl-bar > #hvDelKey { order: 8; }
+body.hv-on .hv-tl-bar > #hvFrustTog { order: 9; }
+body.hv-on .hv-tl-bar > .hv-tl-views { order: 20; margin-inline-start: 0; }
+body.hv-on .hv-tl-bar > label { order: 31; }
+body.hv-on .hv-tl-bar > .hv-zoom { order: 33; margin-inline-start: auto; }
+body.hv-on .hv-tl-bar { padding-bottom: 8px !important; row-gap: 8px; }
+
+/* نافذة ما تراه الكاميرا */
+body.hv-on #hvPipBox.hv-pip { width: 240px !important; }
+
+/* طبقات زمنية: زر + فوق، وحذف على الشمال خالص لكل طبقة إضافية */
+body.hv-on .hv-ladd-row { min-height: 28px; }
+body.hv-on .hv-ladd-row .hv-rl { justify-content: flex-start; padding-inline-start: 6px; }
+body.hv-on .hv-ladd-btn { font-size: 12px; padding: 2px 10px; border-radius: 6px; background: rgba(45, 226, 196, .18) !important; border: 1px solid rgba(45, 226, 196, .45) !important; color: #9ff5e8 !important; }
+body.hv-on .hv-ladd-btn:hover { background: rgba(45, 226, 196, .32) !important; }
+body.hv-on .hv-ldel-left {
+  flex-shrink: 0; width: 26px; height: 22px; padding: 0; margin-inline-end: 4px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; border-radius: 5px; order: -1;
+  background: rgba(232, 90, 100, .2) !important; border: 1px solid rgba(232, 90, 100, .5) !important; color: #ffb4b8 !important;
+}
+body.hv-on .hv-ldel-left:hover { background: rgba(232, 90, 100, .45) !important; }
+body.hv-on .hv-row.sub .hv-rl { display: flex; align-items: center; gap: 4px; }
+
+/* تمييز النقاط الحمرا والكيّات عند مرور الماوس */
+body.hv-on .hv-akey, body.hv-on .hv-key {
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+  cursor: pointer;
+}
+body.hv-on .hv-akey:hover, body.hv-on .hv-key:hover {
+  transform: scale(1.45);
+  filter: brightness(1.35);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .55), 0 0 10px rgba(255, 80, 80, .65);
+  z-index: 5;
+}
+body.hv-on .hv-akey.kf:hover {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .55), 0 0 10px rgba(80, 220, 140, .65);
+}

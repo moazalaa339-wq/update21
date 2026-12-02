@@ -1,0 +1,20 @@
+{
+  "appId": "com.hawa.engine",
+  "appName": "Hawa Engine",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#0b0a12"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#0b0a12",
+      "showSpinner": false
+    }
+  }
+}

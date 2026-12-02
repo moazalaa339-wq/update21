@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<title>تأكيد الإغلاق</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;font-family:Cairo,Tahoma,sans-serif;overflow:hidden;user-select:none;background:transparent!important}
+.wrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:transparent!important}
+.box{position:relative;z-index:2;width:min(92%,360px);padding:22px 20px;border-radius:14px;background:rgba(28,20,14,.98);border:2px solid rgba(251,191,36,.55);box-shadow:0 16px 40px rgba(0,0,0,.45);text-align:center}
+.ornament{color:rgba(251,191,36,.9);font-size:1.15rem;letter-spacing:.35em;margin-bottom:8px;animation:glyphFloat 5s ease-in-out infinite}
+@keyframes glyphFloat{0%,100%{transform:translateY(0);opacity:.85}50%{transform:translateY(-8px);opacity:1}}
+.title{color:#fde68a;font-size:1.1rem;font-weight:900;line-height:1.55;margin:12px 0 18px}
+.actions{display:flex;gap:10px}
+button{flex:1;border:0;border-radius:10px;padding:12px 10px;font-family:inherit;font-weight:900;cursor:pointer;font-size:.95rem}
+.yes{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff}
+.no{background:rgba(61,36,18,.95);color:#fde68a;border:1px solid rgba(251,191,36,.4)}
+button:hover{filter:brightness(1.08)}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="box">
+<div class="ornament">𓂀 · 𓆣 · 𓂀</div>
+<div class="title">هل انت متاكد من الاغلاق</div>
+<div class="actions">
+<button class="yes" id="yes" type="button">نعم</button>
+<button class="no" id="no" type="button">لا</button>
+</div></div></div>
+<script>
+document.getElementById('yes').onclick=function(){ if(window.exitConfirm) window.exitConfirm(true); };
+document.getElementById('no').onclick=function(){ if(window.exitConfirm) window.exitConfirm(false); };
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){ if(window.exitConfirm) window.exitConfirm(false); }
+  if(e.key==='Enter'){ if(window.exitConfirm) window.exitConfirm(true); }
+});
+</script>
+</body></html>
