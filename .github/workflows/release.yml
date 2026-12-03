@@ -40,6 +40,7 @@ jobs:
     name: Android APK (موبايل)
     needs: windows          # الـ Windows job بيعمل الـ Release الأول، والـ APK بيتحط عليه
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -58,8 +59,11 @@ jobs:
       - name: Install Android SDK packages
         run: |
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKM" ]; then SDKM="$(command -v sdkmanager || true)"; fi
+          if [ -z "$SDKM" ]; then echo "sdkmanager مش لاقيه — ANDROID_HOME=$ANDROID_HOME"; ls -la "$ANDROID_HOME" || true; exit 1; fi
+          echo "sdkmanager: $SDKM"
           yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+          "$SDKM" --install "platforms;android-34" "build-tools;34.0.0" "platform-tools"
 
       - name: Download hand-tracking models (MediaPipe)
         run: bash GET_HAND_MODELS.sh
@@ -79,7 +83,14 @@ jobs:
       - name: Install npm packages
         run: npm install
 
+      - name: Set publish target (update-config.json للموبايل)
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node set-publish.js
+
       - name: Build APK
+        env:
+          HAWA_GRADLE_EXTRA: '--stacktrace'
         run: node android-build/android-build.js
 
       - name: Upload APK to the release
@@ -90,3 +101,16 @@ jobs:
           VER=$(node -p "require('./package.json').version")
           cp dist-android/HawaEngine-debug.apk "dist-android/HawaEngine-$VER.apk"
           gh release upload "$GITHUB_REF_NAME" "dist-android/HawaEngine-$VER.apk" --clobber
+
+      - name: Save Gradle reports when the build fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-logs
+          path: |
+            android/app/build/reports/**
+            android/build/reports/**
+            android/.gradle/**/*.log
+            android/app/build/outputs/logs/**
+          if-no-files-found: ignore
+          retention-days: 7
