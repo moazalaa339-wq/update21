@@ -1279,3 +1279,21 @@ body.hv-on:not(.is-mobile).hv-dock-off #hvDockGrip { display: none !important; }
 .hv-rec-lay-lab input{accent-color:#ef4444;width:14px;height:14px;cursor:pointer}
 .hv-row.hv-rec-target{outline:1px solid rgba(239,68,68,.55);background:rgba(239,68,68,.08)}
 .hv-row.hv-rec-target .hv-rl{box-shadow:inset 3px 0 0 #ef4444}
+
+
+/* v2.89.11: فصل كامل لـ Hawa Video عن عالم البناء — إخفاء شريط طبقة المشهد وأي شريط بناء غريب */
+body.hv-on #sceneLayerBar,
+body.v248-hv-on #sceneLayerBar,
+body.hv-on #gPlayBar,
+body.hv-on #playBar,
+body.hv-on .scene-layer-bar,
+body.hv-on [id="sceneLayerBar"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  height: 0 !important;
+  opacity: 0 !important;
+}
+
+/* sceneLayerBar ALWAYS HIDDEN — v2.89.12 */
+#sceneLayerBar { display:none !important; visibility:hidden !important; height:0 !important; pointer-events:none !important; }

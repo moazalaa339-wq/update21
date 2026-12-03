@@ -7005,3 +7005,51 @@ body.v248-hv-on #mBarHist { display: none !important; }
   #barHistTop { margin-inline: 0; }
   #bar .seg-proj button i { display: none; }
 }
+
+/* sceneLayerBar ALWAYS HIDDEN — v2.89.12 */
+#sceneLayerBar { display:none !important; visibility:hidden !important; height:0 !important; pointer-events:none !important; }
+
+/* v2.89.12: تقليل زحمة الشريط العلوي عند ظهور تقدم / VBC */
+#bar #secs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: min(52vw, 720px);
+  gap: 4px;
+  scrollbar-width: thin;
+}
+#bar #secs button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 6px 10px !important;
+  font-size: 12.5px !important;
+}
+#bar #secs button i,
+#bar #secs button .bcap { font-size: 12px; }
+#bar #secProgress.on,
+#bar #secProgress:not([hidden]) {
+  max-width: 88px;
+}
+/* في الموبايل: الشريط يسكرول وما يتداخلش */
+body.is-mobile #bar #secs {
+  max-width: 46vw;
+  gap: 2px;
+}
+body.is-mobile #bar #secs button {
+  padding: 5px 8px !important;
+  font-size: 11.5px !important;
+}
+/* اختبر/VBC status: سطر واحد مختصر */
+#vrTcStatus.vr-tc-status {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  opacity: .85;
+}
+#testChoice .tc-hd {
+  flex-wrap: wrap;
+  gap: 6px;
+}

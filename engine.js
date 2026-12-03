@@ -554,7 +554,7 @@ game.touch: show(list) hide() isDown(id) wasPressed(id) isMobile()
   لبس وشكل: game.player.mesh = جذر الشخصية — تقدر تضيف عليه أي مجسمات (درع، عباية، أجنحة، ذيل…) وتغيّر الشكل جذرياً
   طيران: game.player.setFlying(true|false) — Space طلوع و Shift نزول، ومفيش جاذبية وقتها. أونلاين: game.setPlayerFlying(target,on)
   ملاحظة للتزامن: الحركة (setLimb/setJoint/addJoint/removeJoint) بتتزامن أونلاين مع اللاعبين التانيين. المجسمات اللي بتضيفها بتتبني عند كل جهاز لو السكربت شغّال عنده.
-وسائط (قدرات مفتوحة — أمثلة مش قيود): type audio|video|image|file في defineParams → params data URL\nبارامترات مرنة: type:'select' + options:['video','audio'] (قائمة اختيار). type:'media' + accept:['video','audio'] (ملف بأكتر من نوع) أو acceptFrom:'mediaKind' (نوع الملف بيتحدد من قائمة تانية، acceptMap اختياري). type:'key'|'button'|'bind' = تعيين زر كيبورد/دراع بالضغط (Esc يلغي) — القيمة 'KeyW' أو 'pad:0' وتُقرأ بـ Game.key(P.x) أو Game.inputDown(P.x). Game.paramKind('key') → 'video'|'audio'|'image'|'pdf'|'file'|null\nعدد ديناميكي: بارامتر عدد فيه count:true (زي carCount)، وبارامترات الواحد فيها each:'carCount' → بتتولد key_1..key_N. label فيه {i} بيتبدل برقم، eachValues:[...] قيم افتراضية لكل واحد. Game.paramCount('base') بيرجع N، Game.paramList('base') بيرجع قايمة القيم بالترتيب.\nملف مشهد بارمتري (v253): من Hawa Video → تصدير → «ملف بارمتري» ينتج .hawa-scene.json ويحقن عالم الفيديو كامل (كائنات+أنيميشن+وسائط+world+HUD). شخصية اللعب عند التشغيل = شخصية اللاعب الحالية في المحرك (مش شكل ثابت)، إلا لو المستخدم طلب/عدّل الشخصية في مشهد الفيديو. كاميرا المشهد تُربط ككاميرا لاعب عند التوفر. ارفع الملف في بارامتر scene/file. الـ AI يقدر يعدّل أي جزء. بارامتر الأنيميشن وبارامتر رفع المشهد مدعومين بمرونة.
+بارامترات مرنة: type:'select' + options:['low','high'] (قائمة اختيار). type:'key'|'button'|'bind' = تعيين زر كيبورد/دراع بالضغط (Esc يلغي) — القيمة 'KeyW' أو 'pad:0' وتُقرأ بـ Game.key(P.x) أو Game.inputDown(P.x). عدد ديناميكي: بارامتر عدد فيه count:true (زي carCount)، وبارامترات الواحد فيها each:'carCount' → بتتولد key_1..key_N. label فيه {i} بيتبدل برقم، eachValues:[...] قيم افتراضية لكل واحد. Game.paramCount('base') بيرجع N، Game.paramList('base') بيرجع قايمة القيم بالترتيب.\nملف مشهد بارمتري (v253): من Hawa Video → تصدير → «ملف بارمتري» ينتج .hawa-scene.json ويحقن عالم الفيديو كامل (كائنات+أنيميشن+وسائط+world+HUD). شخصية اللعب عند التشغيل = شخصية اللاعب الحالية في المحرك (مش شكل ثابت)، إلا لو المستخدم طلب/عدّل الشخصية في مشهد الفيديو. كاميرا المشهد تُربط ككاميرا لاعب عند التوفر. ارفع الملف في بارامتر scene/file. الـ AI يقدر يعدّل أي جزء. بارامتر الأنيميشن وبارامتر رفع المشهد مدعومين بمرونة.
   وسائل اختيارية: resolveMedia · playSound · playSpatialSound · stopSound · createVideoMesh · createImageMesh
   أو أي Audio/Video/THREE/WebAudio تبنيه أنت. أونلاين اختياري: mediaEvent/mediaForMe/netEvent/setShared — جمهور حر حسب الطلب
 نصيحة أداء: تجنب شعاع الليزر (CylinderGeometry+PointLight) كل فريم لأنه بيبطّئ الشاشة، واستخدم game.player.getJoint(name) وتأكد إنه مش null قبل ما تستخدمه
@@ -782,8 +782,17 @@ function schemaOf(code) {
     }
   });
   out = out.filter(x => x && x.key);
+  /* v2.89.11: تم إيقاف الإضافة التلقائية لبارامتر animFile/مشهد —
+     الملفات بتتبعت للـ AI وهو يضبطها في البرمجة مباشرة */
+  // لا تُعرض بارامترات animFile/scene التلقائية القديمة إن وُجدت في الكود
+  out = out.filter(function (x) {
+    if (!x || !x.key) return false;
+    if (x.auto && (x.key === 'animFile' || x.key === 'sceneFile' || x.key === 'scene')) return false;
+    return true;
+  });
   SCH.set(code, out); return out;
 }
+
 const defOf = id => S.sdefs.find(x => x.id === id);
 const RESET_BTN = '<div class="param-defaults-row" style="margin-bottom:8px"><button type="button" class="ok" data-reset-defaults="1" title="رجوع لإعدادات الكود الافتراضية">الإعدادات الافتراضية</button></div>';
 /** هيكل نافذة بارامترات: رأس ثابت فيه الإغلاق + جسم قابل للسكرول + تذييل ثابت */
@@ -2374,7 +2383,6 @@ function recolor(o) {
 function reg(o) { if (o && o.name != null) o.name = uniqueSceneName(o.name, o.id); S.objs.push(o); OBJ.set(o.id, o); fillDefaults(o); mk(o); if (o.type === 'sobj') refreshPreview(o); else look(o); S.dirty = 1; return o; }
 /* ===== عدد ديناميكي =====
    بارامتر عدد: { key:'photoCount', type:'number', count:true, value:2, min:0, max:8 }
-   بارامترات الواحد: { key:'photo', type:'media', accept:'image', each:'photoCount', label:'صورة {i}', eachValues:['a.png','b.png'] }
    → photo_1 .. photo_N (N = قيمة photoCount، وسقف N = max بتاع بارامتر العدد، الافتراضي 64، الحد الأقصى 256)
    label: {i} بيتبدل برقم، ولو مفيش {i} بيتضاف الرقم في الآخر.
    eachValues: قيم افتراضية لكل واحد بالترتيب (الباقي بياخد value). */
@@ -7555,8 +7563,6 @@ function parseVec3(v) {
 }
 /* ===== بارامترات مرنة =====
    type:'select' + options:[...]  → قائمة اختيار (نصوص أو {value,label})
-   type:'media'  + accept:'video' | ['video','audio'] → ملف بنوع أو أكتر
-   type:'media'  + acceptFrom:'mediaKind' → نوع الملف بيتحدد من بارامتر تاني (select) — acceptMap اختياري
    Game.paramKind(key) → 'video' | 'audio' | 'image' | 'pdf' | 'file' | null */
 const MEDIA_ACCEPT_BY_KIND = {
   image: 'image/*',
@@ -11485,7 +11491,7 @@ function syncProgressSectionUI() {
     document.body.classList.toggle('progress-on', on);
     document.documentElement.classList.toggle('progress-on', on);
   } catch (_) {}
-  for (const id of ['secProgress', 'mSecProgress', 'mSecProgress']) {
+  for (const id of ['secProgress', 'mSecProgress', 'dockSecProgress']) {
     const el = document.getElementById(id);
     if (el) el.hidden = !on;
   }
@@ -12259,6 +12265,27 @@ async function hawaResolveLibGameIdAsync() {
 function hawaNewProgressUid() {
   return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 }
+/* موبايل: فولدر اللعبة جوه مجلد قائمة الألعاب (SAF) — نفس مصدر الحفظ اليدوي بالظبط */
+function hawaMobileLibTarget() {
+  try {
+    if (!(window.HawaDeviceFS && typeof HawaDeviceFS.saveProgressToGame === 'function')) return null;
+    let uri = sessionStorage.getItem('hawa_lib_store_uri') || localStorage.getItem('hawa_lib_store_uri') || '';
+    if (!uri) {
+      try {
+        const stores = JSON.parse(localStorage.getItem('hawa_lib_stores') || '[]') || [];
+        const aid = localStorage.getItem('hawa_lib_store_active') || 'default';
+        const st = stores.find(s => s && s.id === aid);
+        if (st && st.uri) uri = st.uri;
+      } catch (_) {}
+    }
+    if (!uri) return null;
+    const net = sessionStorage.getItem('hawa_lib_game_net') || localStorage.getItem('hawa_lib_game_net') || 'offline';
+    const gname = sessionStorage.getItem('hawa_lib_game_folder') || sessionStorage.getItem('hawa_lib_game_name')
+      || localStorage.getItem('hawa_lib_game_folder') || localStorage.getItem('hawa_lib_game_name') || 'game';
+    return { uri, net, gname };
+  } catch (_) { return null; }
+}
+
 const HawaProgress = {
   _mem: {},
   _fileLoadedThisSession: false,
@@ -12390,7 +12417,8 @@ const HawaProgress = {
     if (!gid) {
       try { if (typeof hawaResolveLibGameId === 'function') gid = hawaResolveLibGameId() || ''; } catch (_) {}
     }
-    if (!gid) return;
+    // موبايل: مفيش معرّف مكتبة لازم — الكتابة بتتم على اسم فولدر اللعبة مباشرة
+    if (!gid && !isMobileDevice()) return;
 
     // v260: التلقائي = آخر لعب فعلي. الجلسة الجديدة (بدون تقدم) مابتكتبش فوق التلقائي
     // غير لما اللاعب يتحرك فعلاً أو يحصل تغيير حقيقي، عشان الدخول وحده ما يمسحش آخر لعب.
@@ -12413,11 +12441,16 @@ const HawaProgress = {
           return r;
         }
       } catch (e) { console.warn('[HawaProgress] auto lib save', e); }
-      try {
-        if (typeof window.__hawaParentSaveProgress === 'function') {
-          await window.__hawaParentSaveProgress(gid, 'التقدم التلقائي', file, true);
-        }
-      } catch (e2) { console.warn('[HawaProgress] parent auto save', e2); }
+      if (typeof window.__hawaParentSaveProgress === 'function') {
+        try { await window.__hawaParentSaveProgress(gid, 'التقدم التلقائي', file, true); }
+        catch (e2) { console.warn('[HawaProgress] parent auto save', e2); }
+        return null;
+      }
+      // موبايل بدون Electron ولا صفحة أم: نكتب مباشرة في فولدر اللعبة باسم __auto__.json (زي الكمبيوتر)
+      const tgt = hawaMobileLibTarget();
+      if (!tgt) return null;
+      try { return await HawaDeviceFS.saveProgressToGame(tgt.uri, tgt.net, tgt.gname, file, '__auto__.json'); }
+      catch (e3) { console.warn('[HawaProgress] mobile auto save', e3); return null; }
     };
     try { Promise.resolve(trySave()).catch(function (e) { console.warn('[HawaProgress] auto save fail', e); }); } catch (_) {}
   },
@@ -17669,6 +17702,8 @@ function autoText(extraCtx, secOverride) {
   const mobile = !!(typeof MOB !== 'undefined' && MOB.on);
   const netMode = S.playNet === 'online' ? 'online' : (S.playNet === 'offline' ? 'offline' : 'unset');
   let t = AI_FIRST_LINE_TEXT + '\n' + AI_SEARCH_RULE_TEXT + '\n\n' + `HAWA_AUTO\nsec=${names[sec] || sec}\nhud=touch-same-on-pc-and-phone\ndevice=unified\nplayNet=${netMode}\n${micNote()}\n${playerNote()}\n`;
+  // v2.89.8: تسميات الملفات — hawa animion = حركة لكائن واحد، hawa scene = مشهد كامل
+  t += `\n=== تسميات الملفات (hawa animion / hawa scene) ===\n- «hawa animion» (أو hawa animation) = ملف حركة خاص بكائن واحد: لازم target = اسم الكائن بالظبط + keys.\n- «hawa scene» = مشهد كامل (كائنات + حركة + وسائط)، مش حركة لكائن واحد.\n- بارامتر الحركة: type:"anim" لرفع الملف، و type:"object" لاختيار الكائن المربوط بيه.\n===\n`;
   // قفل القسم في أول السياق اللي بيتبعت للـ AI
   if (sec === 'prog') {
     t += `\n=== SECTION_LOCK (إلزامي) ===\nالقسم الحالي = برمجة (PROG) فقط.\nلو المستخدم سمّى كائنات: اربط/عدّل بنفس الأسماء عبر Game.find — ممنوع تتجاهلها.\nممنوع إرجاع كائن برمجي أو بناء تحت root كجسم أساسي.\nالشكل: (function(Game,root){...})(Game,root) سكربت مشهد.\nاللاعب: game.player.position عند القدمين · المفاصل: head/spine/rArm/rForearm/lArm/lForearm/rLeg/rShin/rFoot/lLeg/lShin/lFoot فقط.\n===\n`;
@@ -22660,6 +22695,365 @@ function bigGame(rt, o, root, sceneOverride) {
   try { _hawaAttachTouchApi(G2, rt, root); } catch (_) {}
   return _hawaAttachVrApi(G2);
 }
+/* ===== ملف أنيميشن الكائن (بارامتر animFile — بيتضاف تلقائي) =====
+   ملف الأنيميشن = JSON فيه keys بـ dpos/drot/dscl (إزاحات عن أول كي). بيتجمّع فوق وضع الكائن الأصلي كل فريم. */
+function dataUrlText(d) {
+  try {
+    const i = String(d).indexOf(',');
+    if (i < 0) return null;
+    const head = String(d).slice(0, i), body = String(d).slice(i + 1);
+    if (/;base64/i.test(head)) { const bin = atob(body); try { return decodeURIComponent(escape(bin)); } catch (_) { return bin; } }
+    return decodeURIComponent(body);
+  } catch (_) { return null; }
+}
+function parseMediaJsonValue(v) {
+  if (!v) return null;
+  if (typeof v === 'object') return v;
+  const s = String(v);
+  let text = null;
+  if (s.startsWith('media:')) {
+    const id = s.slice(6).split(/[\s"'`]/)[0];
+    const ent = S.media && S.media[id];
+    if (ent && ent.data) text = dataUrlText(ent.data);
+  } else if (s.startsWith('data:')) text = dataUrlText(s);
+  else if (s.trim().startsWith('{')) text = s;
+  if (!text) return null;
+  try { return JSON.parse(text); } catch (_) { return null; }
+}
+function sampleAnimKeys(keys, ch, lt) {
+  const ks = (keys || []).filter(k => k && k[ch] != null && isFinite(+k.t)).sort((a, b) => a.t - b.t);
+  if (!ks.length) return null;
+  const val = k => (Array.isArray(k[ch]) ? k[ch] : [0, 0, 0]).map(n => +n || 0);
+  if (lt <= ks[0].t) return val(ks[0]);
+  const last = ks[ks.length - 1];
+  if (lt >= last.t) return val(last);
+  let i = 0;
+  while (i < ks.length - 2 && ks[i + 1].t <= lt) i++;
+  const a = ks[i], b = ks[i + 1];
+  if (a.e === 'hold' || a.m === 'man') return val(a);
+  let u = (lt - a.t) / Math.max(1e-6, b.t - a.t);
+  if (a.e === 'ease') u = u * u * (3 - 2 * u);
+  const va = val(a), vb = val(b);
+  return [0, 1, 2].map(j => va[j] + (vb[j] - va[j]) * u);
+}
+function attachAnimFileDriver(rt, o, root) {
+  if (!rt || !rt.ups || !root || !o) return;
+  const raw = o.p ? o.p.animFile : null;
+  if (raw == null || raw === '') return;
+  let anim = parseMediaJsonValue(raw);
+  if (!anim || typeof anim !== 'object') return;
+  if (Array.isArray(anim._multi) && anim._multi.length) anim = anim._multi[0];
+  if (anim.project && typeof anim.project === 'object') anim = anim.project;
+  if (!Array.isArray(anim.keys) && Array.isArray(anim.tracks)) {
+    try {
+      const byT = {};
+      for (const tr of anim.tracks) {
+        const prop = String(tr.property || tr.path || tr.name || '').toLowerCase();
+        const ch = /pos|position|dpos/.test(prop) ? 'dpos' : /rot|rotation|drot/.test(prop) ? 'drot' : /scl|scale|dscl/.test(prop) ? 'dscl' : null;
+        if (!ch || !Array.isArray(tr.keys || tr.keyframes)) continue;
+        for (const k of (tr.keys || tr.keyframes)) {
+          const t = +(k.t != null ? k.t : k.time) || 0;
+          if (!byT[t]) byT[t] = { t: t, e: k.e || k.easing || 'lin', m: k.m || 'auto' };
+          const v = k[ch] || k.value || k.v;
+          if (Array.isArray(v)) byT[t][ch] = v.map(Number);
+          else if (v != null && typeof v === 'object') byT[t][ch] = [+v.x || 0, +v.y || 0, +v.z || 0];
+        }
+      }
+      anim.keys = Object.keys(byT).map(Number).sort(function (a, b) { return a - b; }).map(function (t) { return byT[t]; });
+    } catch (_) {}
+  }
+  if (!Array.isArray(anim.keys) || !anim.keys.length) return;
+  const keys = anim.keys.map(function (k) { return Object.assign({}, k); });
+  const first = keys[0] || {};
+  const hasAbs = keys.some(function (k) { return (k.pos && !k.dpos) || (k.rot && !k.drot) || (k.scl && !k.dscl); });
+  if (hasAbs) {
+    const p0 = Array.isArray(first.pos) ? first.pos : [0, 0, 0];
+    const r0 = Array.isArray(first.rot) ? first.rot : [0, 0, 0];
+    const s0 = Array.isArray(first.scl) ? first.scl : [1, 1, 1];
+    for (const k of keys) {
+      if (k.pos && !k.dpos) k.dpos = [0, 1, 2].map(function (i) { return (+k.pos[i] || 0) - (+p0[i] || 0); });
+      if (k.rot && !k.drot) k.drot = [0, 1, 2].map(function (i) { return (+k.rot[i] || 0) - (+r0[i] || 0); });
+      if (k.scl && !k.dscl) k.dscl = [0, 1, 2].map(function (i) { return (+k.scl[i] || 0) - (+s0[i] || 0); });
+    }
+  }
+  const lastT = Math.max.apply(null, keys.map(function (k) { return +k.t || 0; }).concat([0]));
+  const dur = Math.max(0.05, +anim.duration || lastT || 1);
+  const secs = +(o.p && o.p.animSeconds) > 0 ? +(o.p.animSeconds) : dur;
+  const loop = !(o.p && o.p.animLoop === false);
+  const bp = root.position.clone(), br = root.rotation.clone(), bs = root.scale.clone();
+  let t = 0;
+  if (root.userData && root.userData._hawaAnimDriver) return;
+  if (!root.userData) root.userData = {};
+  root.userData._hawaAnimDriver = true;
+  rt.ups.push(function (dt) {
+    t += Math.max(0, +dt || 0);
+    let lt = t;
+    if (lt > secs) lt = loop ? (lt % secs) : secs;
+    const dp = sampleAnimKeys(keys, 'dpos', lt) || [0, 0, 0];
+    const dr = sampleAnimKeys(keys, 'drot', lt) || [0, 0, 0];
+    const ds = sampleAnimKeys(keys, 'dscl', lt) || [0, 0, 0];
+    const D = Math.PI / 180;
+    root.position.set(bp.x + dp[0], bp.y + dp[1], bp.z + dp[2]);
+    root.rotation.set(br.x + dr[0] * D, br.y + dr[1] * D, br.z + dr[2] * D);
+    root.scale.set(Math.max(0.001, bs.x + ds[0]), Math.max(0.001, bs.y + ds[1]), Math.max(0.001, bs.z + ds[2]));
+    try { root.updateMatrix(); root.updateMatrixWorld(true); } catch (_) {}
+  });
+}
+
+/* ===== طبقة المشهد/* ===== طبقة المشهد البارمتري: مشهد زمني كامل فوق البناء واللعب =====
+   المشهد = عالم Hawa Video بنفس مدته (len) وكل حركات كائناته (layers + anims) بتتشغّل بنفس التوقيت.
+   بيتحمّل تلقائي من «ملفاتي»، وما بيدخلش عالم الكائنات ولا الاصطدام، وبيتترسم فوق المشهد.
+   التحكم: شريط زمني (⏮ / ▶⏸ / 🔁 / سحب) بيظهر في البناء واللعب. */
+let SCENE_OVL = null;
+let SCENE_SIG = null;
+let SCENE_TICK_N = 0;
+let SCENE_LAST_T = 0;
+function isSceneMediaEntry(ent) {
+  if (!ent || !ent.data) return false;
+  if (String(ent.kind || '') === 'scene') return true;
+  try { return looksLikeHawaScene(ent.data, ent.name); } catch (_) { return false; }
+}
+function sceneMediaSig() {
+  if (!S || !S.media) return '';
+  const order = Array.isArray(S.mediaOrder) && S.mediaOrder.length ? S.mediaOrder : Object.keys(S.media);
+  return order.map(id => {
+    const e = S.media[id];
+    return e ? (id + ':' + (e.kind || '') + ':' + (e.name || '') + ':' + (e.data ? e.data.length : 0)) : '';
+  }).join('|');
+}
+function sceneObjToMesh(o) {
+  const col = String(o.color || '#7dd3fc');
+  if (o.vis && o.vis.kind === 'geo' && Array.isArray(o.vis.geo) && o.vis.geo.length) {
+    const g = new T.Group();
+    for (const it of o.vis.geo) {
+      if (!it || !it.p) continue;
+      const bg = new T.BufferGeometry();
+      bg.setAttribute('position', new T.Float32BufferAttribute(it.p, 3));
+      if (it.n) bg.setAttribute('normal', new T.Float32BufferAttribute(it.n, 3)); else bg.computeVertexNormals();
+      if (it.i) bg.setIndex(it.i);
+      const m = new T.Mesh(bg, new T.MeshStandardMaterial({ color: it.c || col, roughness: 0.65, metalness: 0.05 }));
+      if (it.m && it.m.length === 16) { m.matrix.fromArray(it.m); m.matrix.decompose(m.position, m.quaternion, m.scale); }
+      g.add(m);
+    }
+    return g.children.length ? g : null;
+  }
+  const k = (String(o.key || '') + ' ' + String(o.kind || '')).toLowerCase();
+  let geo;
+  if (/sphere|ball|glow|light|spark/.test(k)) geo = new T.SphereGeometry(0.5, 20, 14);
+  else if (/cyl/.test(k)) geo = new T.CylinderGeometry(0.5, 0.5, 1, 24);
+  else if (/cone/.test(k)) geo = new T.ConeGeometry(0.5, 1, 24);
+  else if (/torus|ring/.test(k)) geo = new T.TorusGeometry(0.4, 0.15, 12, 24);
+  else if (/plane/.test(k)) geo = new T.PlaneGeometry(1, 1);
+  else geo = new T.BoxGeometry(1, 1, 1);
+  const emissive = /glow|light|spark|fx/.test(k);
+  const mat = new T.MeshStandardMaterial({ color: col, roughness: 0.55, metalness: 0.05, emissive: emissive ? col : 0x000000, emissiveIntensity: emissive ? 0.45 : 0 });
+  return new T.Mesh(geo, mat);
+}
+/* أنيميشنات المشهد: id → {keys, dur} (من anims[].text) */
+function parseSceneAnims(j) {
+  const map = new Map();
+  for (const a of (j.anims || [])) {
+    if (!a || a.id == null) continue;
+    let aj = null;
+    try { aj = JSON.parse(a.text || 'null'); } catch (_) { aj = null; }
+    if (aj && aj._multi && aj._multi[0]) aj = aj._multi[0];
+    if (!aj || typeof aj !== 'object' || !Array.isArray(aj.keys) || !aj.keys.length) continue;
+    const lastT = Math.max.apply(null, aj.keys.map(k => +k.t || 0).concat([0]));
+    map.set(String(a.id), { keys: aj.keys, dur: Math.max(0.05, +aj.duration || lastT || 1) });
+  }
+  return map;
+}
+/* إزاحة الطبقة عند زمن المشهد t (null = الطبقة مش شغالة عند الوقت ده) */
+function sceneLayerOffsetAt(L, t) {
+  const lt = t - L.start;
+  if (lt < -1e-6 || lt >= L.span - 1e-6) return null;
+  const fd = L.fileDur > 0 ? L.fileDur : L.span;
+  if ((L.loop || L.span > fd + 1e-4) && fd > 0) return lt % fd;
+  return Math.min(lt, fd);
+}
+function buildSceneItems(src, anims, grp) {
+  const items = [];
+  const objs = Array.isArray(src.objs) ? src.objs : [];
+  for (const o of objs) {
+    if (!o || o.hidden) continue;
+    const kind = String(o.kind || '');
+    if (kind === 'camera' || kind === 'player' || o.key === 'player') continue;
+    const mesh = sceneObjToMesh(o);
+    if (!mesh) continue;
+    const p = Array.isArray(o.pos) ? o.pos : [0, 0, 0];
+    const r = Array.isArray(o.rot) ? o.rot : [0, 0, 0];
+    const sc = Array.isArray(o.scl) ? o.scl : [+o.scl || 1, +o.scl || 1, +o.scl || 1];
+    mesh.position.set(+p[0] || 0, +p[1] || 0, +p[2] || 0);
+    mesh.rotation.set((+r[0] || 0) * Math.PI / 180, (+r[1] || 0) * Math.PI / 180, (+r[2] || 0) * Math.PI / 180);
+    mesh.scale.set(+sc[0] || 1, +sc[1] || 1, +sc[2] || 1);
+    const layers = [];
+    for (const L of (o.layers || [])) {
+      const an = anims.get(String(L.fid));
+      if (!an) continue;
+      const span = (L.dur != null && +L.dur > 0) ? +L.dur : an.dur;
+      layers.push({ start: +L.start || 0, span, fileDur: an.dur, loop: !!L.loop, keys: an.keys });
+    }
+    grp.add(mesh);
+    items.push({
+      obj: mesh,
+      bp: mesh.position.clone(), br: mesh.rotation.clone(), bs: mesh.scale.clone(),
+      layers
+    });
+  }
+  return items;
+}
+function applySceneAt(t) {
+  if (!SCENE_OVL) return;
+  const D = Math.PI / 180;
+  for (const it of SCENE_OVL.items) {
+    let dp = [0, 0, 0], dr = [0, 0, 0], ds = [0, 0, 0];
+    for (const L of it.layers) {
+      const lt = sceneLayerOffsetAt(L, t);
+      if (lt == null) continue;
+      const a = sampleAnimKeys(L.keys, 'dpos', lt), b = sampleAnimKeys(L.keys, 'drot', lt), c = sampleAnimKeys(L.keys, 'dscl', lt);
+      if (a) dp = [dp[0] + a[0], dp[1] + a[1], dp[2] + a[2]];
+      if (b) dr = [dr[0] + b[0], dr[1] + b[1], dr[2] + b[2]];
+      if (c) ds = [ds[0] + c[0], ds[1] + c[1], ds[2] + c[2]];
+    }
+    it.obj.position.set(it.bp.x + dp[0], it.bp.y + dp[1], it.bp.z + dp[2]);
+    it.obj.rotation.set(it.br.x + dr[0] * D, it.br.y + dr[1] * D, it.br.z + dr[2] * D);
+    it.obj.scale.set(Math.max(0.001, it.bs.x + ds[0]), Math.max(0.001, it.bs.y + ds[1]), Math.max(0.001, it.bs.z + ds[2]));
+  }
+}
+function ensureSceneBar() {
+  if (typeof document === 'undefined') return null;
+  try { if ((typeof hvVideoActive === 'function' && hvVideoActive()) || document.body.classList.contains('hv-on')) return null; } catch (_) {}
+  let bar = document.getElementById('sceneLayerBar');
+  if (bar) return bar;
+  bar = document.createElement('div');
+  bar.id = 'sceneLayerBar';
+  bar.setAttribute('dir', 'rtl');
+  bar.style.cssText = 'position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:8px;padding:6px 10px;background:rgba(15,23,42,.9);color:#e2e8f0;border-radius:10px;font:13px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.35);max-width:94vw;';
+  const btn = 'background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:3px 9px;cursor:pointer;';
+  bar.innerHTML = '<span style="opacity:.8">🗺 مشهد</span>'
+    + '<button type="button" data-sb="rew" title="رجوع للبداية" style="' + btn + '">⏮</button>'
+    + '<button type="button" data-sb="play" title="تشغيل / إيقاف" style="' + btn + '">⏸</button>'
+    + '<button type="button" data-sb="loop" title="تكرار" style="' + btn + '">🔁</button>'
+    + '<input type="range" data-sb="seek" min="0" max="10" step="0.01" value="0" style="width:min(40vw,360px)">'
+    + '<span data-sb="time" style="min-width:120px;direction:ltr;text-align:center">0.00 / 0.00 ث</span>';
+  bar.addEventListener('click', e => {
+    const k = e.target && e.target.getAttribute && e.target.getAttribute('data-sb');
+    if (!k || !SCENE_OVL) return;
+    const C = SCENE_OVL.clock;
+    if (k === 'rew') { C.t = 0; applySceneAt(0); }
+    else if (k === 'play') { if (!C.playing && C.t >= C.len) C.t = 0; C.playing = !C.playing; }
+    else if (k === 'loop') { C.loop = !C.loop; }
+    updateSceneBar();
+  });
+  bar.addEventListener('input', e => {
+    if (!SCENE_OVL || !e.target || e.target.getAttribute('data-sb') !== 'seek') return;
+    SCENE_OVL.clock.t = +e.target.value || 0;
+    applySceneAt(SCENE_OVL.clock.t);
+    updateSceneBar();
+  });
+  document.body.appendChild(bar);
+  return bar;
+}
+function updateSceneBar() {
+  if (typeof document === 'undefined' || !SCENE_OVL) return;
+  const bar = document.getElementById('sceneLayerBar');
+  if (!bar) return;
+  const C = SCENE_OVL.clock;
+  const q = k => bar.querySelector('[data-sb="' + k + '"]');
+  const pb = q('play'), lb = q('loop'), sk = q('seek'), tm = q('time');
+  if (pb) pb.textContent = C.playing ? '⏸' : '▶';
+  if (lb) lb.style.background = C.loop ? '#0f766e' : '#1e293b';
+  if (sk) { sk.max = String(C.len); if (document.activeElement !== sk) sk.value = String(C.t); }
+  if (tm) tm.textContent = C.t.toFixed(2) + ' / ' + C.len.toFixed(2) + ' ث';
+}
+function removeSceneBar() {
+  if (typeof document === 'undefined') return;
+  const bar = document.getElementById('sceneLayerBar');
+  if (bar) bar.remove();
+}
+function disposeSceneOverlays() {
+  SCENE_SIG = null;
+  removeSceneBar();
+  if (!SCENE_OVL) return;
+  try {
+    SCENE_OVL.scene.traverse(n => {
+      try { if (n.geometry) n.geometry.dispose(); } catch (_) {}
+      try { if (n.material) (Array.isArray(n.material) ? n.material : [n.material]).forEach(m => m && m.dispose && m.dispose()); } catch (_) {}
+    });
+  } catch (_) {}
+  SCENE_OVL = null;
+}
+function refreshSceneOverlays() {
+  // v2.89.12: نظام طبقة المشهد التلقائي مُعطّل — كان بيظهر شريط تحت البناء ويحرّك أشياء
+  disposeSceneOverlays();
+  SCENE_SIG = null;
+  return 0;
+  SCENE_SIG = sceneMediaSig(); // unreachable (kept for reference)
+  if (!S || !S.media || typeof T === 'undefined') return 0;
+  const order = Array.isArray(S.mediaOrder) && S.mediaOrder.length ? S.mediaOrder : Object.keys(S.media);
+  const ents = order.map(id => S.media[id]).filter(isSceneMediaEntry);
+  if (!ents.length) return 0;
+  const ov = new T.Scene();
+  ov.name = 'hawa-scene-layers';
+  ov.add(new T.AmbientLight(0xffffff, 0.7));
+  const dl = new T.DirectionalLight(0xffffff, 0.9); dl.position.set(30, 50, 20); ov.add(dl);
+  const items = [];
+  let len = 0;
+  for (const ent of ents) {
+    let j = null;
+    try { j = JSON.parse(dataUrlText(ent.data) || 'null'); } catch (_) { j = null; }
+    if (!j || typeof j !== 'object') continue;
+    const src = (j.project && Array.isArray(j.project.objs)) ? j.project : j;
+    len = Math.max(len, +src.len || +j.len || 0);
+    items.push(...buildSceneItems(src, parseSceneAnims(src), ov));
+  }
+  if (!items.length) return 0;
+  SCENE_OVL = { scene: ov, items, clock: { t: 0, len: len > 0 ? len : 10, playing: true, loop: true } };
+  SCENE_LAST_T = 0;
+  applySceneAt(0);
+  ensureSceneBar();
+  updateSceneBar();
+  return items.length;
+}
+/* تشغيل ساعة المشهد + تحديث الحركة كل فريم. بيعيد بناء المشهد لو اتغيّرت ملفات المشهد في ملفاتي */
+function tickSceneLayer() {
+  // v2.89.12: مُعطّل دائماً — شيل أي شريط مشهد متبقي
+  try { if (SCENE_OVL || (typeof document !== 'undefined' && document.getElementById('sceneLayerBar'))) disposeSceneOverlays(); } catch (_) {}
+  return;
+  try {
+    if ((typeof hvVideoActive === 'function' && hvVideoActive()) || (document.body && document.body.classList.contains('hv-on'))) {
+      if (SCENE_OVL || document.getElementById('sceneLayerBar')) disposeSceneOverlays();
+      return;
+    }
+  } catch (_) {}
+  if (SCENE_SIG === null || (++SCENE_TICK_N % 60) === 0) {
+    const sig = sceneMediaSig();
+    if (SCENE_SIG === null || sig !== SCENE_SIG) { try { refreshSceneOverlays(); } catch (e) { console.warn('scene layer', e); } }
+  }
+  if (!SCENE_OVL) return;
+  const now = (typeof performance !== 'undefined') ? performance.now() : Date.now();
+  const dt = SCENE_LAST_T ? Math.min(0.1, (now - SCENE_LAST_T) / 1000) : 0;
+  SCENE_LAST_T = now;
+  const C = SCENE_OVL.clock;
+  if (C.playing) {
+    C.t += dt;
+    if (C.t >= C.len) {
+      if (C.loop) C.t = C.t % C.len;
+      else { C.t = C.len; C.playing = false; }
+    }
+  }
+  applySceneAt(C.t);
+  updateSceneBar();
+}
+function renderSceneOverlay() {
+  try { if ((typeof hvVideoActive === 'function' && hvVideoActive()) || (document.body && document.body.classList.contains('hv-on'))) return; } catch (_) {}
+  if (!SCENE_OVL || !R || !R.render || !cam) return;
+  const prev = R.autoClear;
+  R.autoClear = false;
+  R.clearDepth();
+  R.render(SCENE_OVL.scene, cam);
+  R.autoClear = prev;
+}
 function runBig(rt, o, root, code) {
   const base = root.children.slice();
   if (root.userData && root.userData.body) root.userData.body.visible = false;
@@ -22672,6 +23066,7 @@ function runBig(rt, o, root, code) {
      عشان الدوران والحجم اللي اتعملوا في البناء يفضلوا (السكربت ممكن يبني أطفال جداد) */
   try { tf(o); } catch (_) {}
   try { root.updateMatrixWorld(true); } catch (_) {}
+  try { attachAnimFileDriver(rt, o, root); } catch (e) { console.warn('animFile driver', e); }
   // الكائن البرمجي الكبير بيتبني بالسكربت: بعد ما يتبني نعيد بناء تصادمه بأجزاء موديله الحقيقية
   try {
     if (o.solid && rt.dyn) {
@@ -26178,6 +26573,7 @@ return {
     } catch (e) { fail(s.name || 'script', e); }
   };
   rt.sceneBase = new Set(scene.children);
+  try { const _ovN = refreshSceneOverlays(); if (_ovN) console.info('[scene-layer] طبقة مشهد فوق اللعب: ' + _ovN + ' عنصر'); } catch (e) { console.warn('scene layer', e); }
   
   try { scanAllFileLinks(true); } catch (_) {}
   /* v237: السكربت العادي المربوط بكائن حي بيتشغّل مع الكائن بس، مش كمشهد كمان (كان بيتكرر) */
@@ -26371,6 +26767,7 @@ function playStop() {
 // ===== [HAWA_ISO_END] =====
 function _playStopCore() {
   if (_playStartBusy) _playCancelReq = true;
+  try { disposeSceneOverlays(); } catch (_) {}
   // أولاً: اقطع كل الأصوات فورًا قبل أي تنظيف تاني (خطر لو فضلت شغالة في البناء)
   try { stopAllPlayAudio(); } catch (_) {}
   // رجّع لبس اللاعب زي ما كان قبل الاختبار: أي تعديل من سكربت اتشال أو اتعدّل بيرجع
@@ -27773,9 +28170,10 @@ function frame(now) {
     if ((fc & 63) === 32) try { autoLinkScan(false); } catch (_) {}
     if ((++mkc & 63) === 0) try { syncMarks(); } catch (_) {}
   }
+  try { tickSceneLayer(); } catch (e) { console.warn('tickSceneLayer', e); }
   const placingNow = (S.mode === 'build' || S.playEdit) && (S.tool === 'place' || S.tool === 'respawn' || S.tool === 'online_spawn');
   // رسم مستمر فقط عند الحاجة — التحديد مش معناها render إجباري كل فريم لو مفيش dirty
-  const needDraw = (S.mode === 'play') || S.dirty || placingNow || S.playEdit;
+  const needDraw = (S.mode === 'play') || S.dirty || placingNow || S.playEdit || !!SCENE_OVL;
   const idleRedraw = !needDraw && (now - _lastDrawAt > 200);
   if ((needDraw || idleRedraw) && !(R && R.__ctxLost)) {
     _lastDrawAt = now;
@@ -27788,6 +28186,7 @@ function frame(now) {
     /* v238: ذراعين الشخص الأول بيتخفوا من عرض البناء بس (الوضع النصفي) — مش من شاشة اللعب */
     const _fpHid = fpArmsHideForBuild();
     try { if (R && R.render) HawaProf.time('render', () => R.render(scene, cam)); } catch(_){ }
+    if (SCENE_OVL) { try { renderSceneOverlay(); } catch (_) {} }
     fpArmsRestore(_fpHid);
     // نافذة اللعب الحية — بدون عناصر البناء
     if (S.playEdit && playR && playCam) {

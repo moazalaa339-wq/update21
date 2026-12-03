@@ -65,19 +65,7 @@ const __hawaApi = {
   playPrepare: (payload) => ipcRenderer.invoke('play:prepare', payload || {}),
   playPending: () => ipcRenderer.invoke('play:pending'),
   playOpen: (url) => ipcRenderer.invoke('play:open', url),
-  saveTextFile: (name, text) => ipcRenderer.invoke('fs:saveText', { name, text }),
-  /* التحديث التلقائي: الحالة بتتعرض في شاشة اختيار الوضع */
-  updater: {
-    getStatus: () => ipcRenderer.invoke('updater:getStatus'),
-    check: () => ipcRenderer.invoke('updater:check'),
-    download: () => ipcRenderer.invoke('updater:download'),
-    install: () => ipcRenderer.invoke('updater:install'),
-    onStatus: (cb) => {
-      const handler = (_e, data) => { try { cb(data); } catch (_) {} };
-      ipcRenderer.on('updater:status', handler);
-      return () => { try { ipcRenderer.removeListener('updater:status', handler); } catch (_) {} };
-    }
-  }
+  saveTextFile: (name, text) => ipcRenderer.invoke('fs:saveText', { name, text })
 };
 try {
   contextBridge.exposeInMainWorld('hawaDesktop', __hawaApi);

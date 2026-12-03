@@ -1076,7 +1076,7 @@ input[type=file]{display:none}
               // بيانات عشان حفظ التقدم يروح لمجلد اللعبة الصحيح
               var gmeta2 = games.find(function(x){ return x.id === id; }) || {};
               var gnm = gmeta2.folderName || gmeta2.name || (gdata && gdata.name) || id;
-              var gnet = net || gmeta2.playNet || 'offline';
+              var gnet = (gmeta2.playNet === 'online' || gmeta2.playNet === 'offline') ? gmeta2.playNet : (net || 'offline'); // التقدم بيتكتب في نفس فولدر اللعبة (online/offline) اللي اتحفظت فيه
               sessionStorage.setItem('hawa_lib_game_name', gnm);
               localStorage.setItem('hawa_lib_game_name', gnm);
               sessionStorage.setItem('hawa_lib_game_folder', gnm);

@@ -269,3 +269,25 @@ html body.is-mobile #ed #edD{position:relative;z-index:3;pointer-events:auto!imp
 /* ===== v40: شريط الأدوات فوق كل الطبقات التانية على الموبايل (زر الحذف مايتغطّاش) ===== */
 html body.is-mobile:not(.pure-play):not(.mob-live) #rail{z-index:60!important;isolation:isolate}
 html body.is-mobile:not(.pure-play):not(.mob-live) #rail [data-tool="delete"]{position:relative;z-index:1;pointer-events:auto!important}
+
+/* ===== v41: شريط البناء يضم التقدم + VBC + فيديو (سكرول أفقي) ===== */
+html body.is-mobile:not(.pure-play):not(.mob-live) #mBar{
+  overflow-x:auto!important;
+  -webkit-overflow-scrolling:touch;
+}
+html body.is-mobile:not(.pure-play):not(.mob-live) #mBar .m-bar-sec{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  flex:0 0 auto!important;
+  min-width:0!important;
+  overflow:visible!important;
+}
+/* v2.90: VBC مابقاش جوه شريط البناء على الموبايل (بيتفعّل من الكمبيوتر بس).
+   «تقدم» بيظهر بس لما قسم حفظ التقدم يتفعّل — لازم [hidden] يكسب على أي display تاني. */
+html body.is-mobile:not(.pure-play):not(.mob-live) #mBar #mSecVideo{
+  display:inline-flex!important;
+}
+html body.is-mobile #mBar [hidden],
+html body.is-mobile #mSecs [hidden]{
+  display:none!important;
+}

@@ -901,7 +901,9 @@ input.addr{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px so
   var handWorker = null, handWorkerReady = null, handPending = {}, handBusy = false, handFrameId = 0;
   function loadHandModel() {
     if (handWorkerReady) return handWorkerReady;
-    var base = S.base + HAND_VENDOR;
+    /* الموديلات بتتحمّل من نفس الأصل اللي الصفحة متفتحة منه: في تطبيق الموبايل بتيجي من جوه الـ APK
+       (http://localhost) فمش محتاجة الكمبيوتر، وعلى المتصفح بتيجي من الكمبيوتر زي قبل كده */
+    var base = (/^https?:/.test(location.protocol) ? location.origin : S.base) + HAND_VENDOR;
     handWorkerReady = new Promise(function (resolve, reject) {
       try { handWorker = new Worker('hand-worker.js', { type: 'module' }); }
       catch (e) { handWorkerReady = null; reject(e); return; }

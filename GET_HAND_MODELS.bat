@@ -15,7 +15,7 @@ call :get "%CDN%/wasm/vision_wasm_nosimd_internal.wasm" "%V%\wasm\vision_wasm_no
 call :get "%MODEL%" "%V%\hand_landmarker.task" || goto fail
 echo.
 echo تم. ملفات الإيد اتحفظت في %V%
-pause
+if /I "%~1"=="/pause" pause
 exit /b 0
 :get
 echo -> %~2
@@ -24,5 +24,5 @@ exit /b %ERRORLEVEL%
 :fail
 echo.
 echo فشل التحميل. تأكد من الإنترنت مرة واحدة وشغّل الملف تاني.
-pause
+if /I "%~1"=="/pause" pause
 exit /b 1

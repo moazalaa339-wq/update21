@@ -1828,7 +1828,10 @@ async function loadLobbyLibraryProgressChoices() {
     box.hidden = true;
     return;
   }
-  if (!(window.hawaDesktop && (window.hawaDesktop.libraryListProgress || window.hawaDesktop.libraryListProgressByGameName))) {
+  const deskLib = !!(window.hawaDesktop && (window.hawaDesktop.libraryListProgress || window.hawaDesktop.libraryListProgressByGameName));
+  // موبايل: التقدم في فولدر اللعبة جوه مجلد قائمة الألعاب (SAF) — نفس المكان اللي الحفظ بيكتب فيه
+  const phoneTgt = (!deskLib && window.HawaDeviceFS && HawaDeviceFS.libTargetFromStorage) ? HawaDeviceFS.libTargetFromStorage() : null;
+  if (!deskLib && !phoneTgt) {
     box.hidden = true;
     return;
   }
@@ -1838,8 +1841,17 @@ async function loadLobbyLibraryProgressChoices() {
     try {
       gid = sessionStorage.getItem('hawa_lib_game_id') || localStorage.getItem('hawa_lib_game_id') || '';
     } catch (_) {}
+    if (phoneTgt) {
+      try {
+        const items = await HawaDeviceFS.listProgressForGame(phoneTgt.uri, phoneTgt.net, phoneTgt.gname);
+        progresses = (items || []).map(function (it) {
+          const fname = String(it.name || '');
+          return { file: fname, name: fname.replace(/\.json$/i, ''), isAuto: fname === '__auto__.json', mtime: it.lastModified || it.mtime || 0 };
+        });
+      } catch (e) { console.warn('[progress] phone list', e); }
+    }
     // 1) من معرف اللعبة في المكتبة → فولدر progress مباشرة
-    if (gid && window.hawaDesktop.libraryListProgress) {
+    if (deskLib && gid && window.hawaDesktop.libraryListProgress) {
       try {
         const r0 = await window.hawaDesktop.libraryListProgress(gid);
         if (r0 && r0.ok && (r0.progresses || []).length) {
@@ -3216,13 +3228,21 @@ function goPlay(opts) {
         return;
       }
       const gid = sessionStorage.getItem('hawa_lib_game_id') || localStorage.getItem('hawa_lib_game_id') || '';
-      if (!(window.hawaDesktop && window.hawaDesktop.libraryReadProgress)) {
+      const deskRead = !!(window.hawaDesktop && window.hawaDesktop.libraryReadProgress);
+      const phoneRead = (!deskRead && window.HawaDeviceFS && HawaDeviceFS.libTargetFromStorage) ? HawaDeviceFS.libTargetFromStorage() : null;
+      if (!deskRead && !phoneRead) {
         const m = document.getElementById('lobbyMsg');
         if (m) { m.className = 'msg err'; m.textContent = '⚠ قراءة التقدم غير متاحة'; }
         return;
       }
       try {
-        const r = await window.hawaDesktop.libraryReadProgress(gid, sel.value);
+        let r;
+        if (deskRead) {
+          r = await window.hawaDesktop.libraryReadProgress(gid, sel.value);
+        } else {
+          const d = await HawaDeviceFS.readProgressForGame(phoneRead.uri, phoneRead.net, phoneRead.gname, sel.value);
+          r = { ok: !!d, data: d };
+        }
         if (!r || !r.ok || !r.data) throw new Error((r && r.error) || 'تعذر قراءة الملف');
         const data = r.data;
         const myName = String(
@@ -3618,7 +3638,8 @@ window.addEventListener('message', function (ev) {
             }
             var net = sessionStorage.getItem('hawa_lib_game_net') || localStorage.getItem('hawa_lib_game_net') || 'offline';
             var gname = sessionStorage.getItem('hawa_lib_game_folder') || sessionStorage.getItem('hawa_lib_game_name') || (p && p.gameName) || 'game';
-            var fn = (p && p.name) || 'progress.json';
+            // التلقائي بياخد نفس اسم الكمبيوتر (__auto__.json) عشان يتقري من نفس المكان
+            var fn = p && p.auto ? '__auto__.json' : ((p && p.name) || 'progress.json');
             await HawaDeviceFS.saveProgressToGame(uri, net, gname, p.data || p, fn);
             try { sessionStorage.setItem('hawa_lib_saved_ok', '1'); } catch (_) {}
             try { ev.source && ev.source.postMessage({ t: 'hawa_save_progress_ok' }, '*'); } catch (_) {}

@@ -20,7 +20,8 @@
     '#hawaUpd button.hu-sec{background:transparent;color:#f4efe4;border:1px solid rgba(255,214,150,.3);font-weight:600}',
     '#hawaUpdChip{position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:4px 10px;font-size:12px;',
     'background:rgba(14,12,20,.8);color:#a199ae;border:1px solid rgba(255,214,150,.2)}',
-    '#hawaUpdChip:hover{color:#f4efe4}'
+    '#hawaUpdChip:hover{color:#f4efe4}',
+    '#hawaUpdChip.hu-new{background:#ffbe3d;color:#1c1005;font-weight:700;border-color:#ffbe3d}'
   ].join('');
 
   var style = document.createElement('style');
@@ -65,7 +66,10 @@
     if (s.currentVersion) currentVersion = s.currentVersion;
     chip.textContent = s.state === 'checking'
       ? 'جاري الفحص…'
-      : (currentVersion ? 'v' + currentVersion + ' · تحقق من التحديثات' : 'تحقق من التحديثات');
+      : s.state === 'available'
+        ? '🔔 تحديث جديد' + (s.version ? ' v' + s.version : '') + ' · اضغط للتحديث'
+        : (currentVersion ? 'v' + currentVersion + ' · تحقق من التحديثات' : 'تحقق من التحديثات');
+    chip.classList.toggle('hu-new', s.state === 'available');
 
     // الفحص التلقائي ما يخفيش رسالة ظاهرة، بس الفحص اليدوي يظهر حالته
     if (s.state === 'checking' && !s.manual) return;
@@ -79,7 +83,7 @@
       case 'available':
         if (dismissedVersion !== s.version) {
           show = true;
-          msgEl.textContent = 'فيه تحديث جديد للبرنامج' + v + '. تحب تنزله دلوقتي؟';
+          msgEl.textContent = 'لقد ظهر تحديث جديد' + v + '، قم بالتحديث الآن للاستفادة بالمزايا الجديدة';
           btnsEl.appendChild(button('تحديث الآن', function () { api.download(); }));
           btnsEl.appendChild(button('لاحقاً', function () { dismissedVersion = s.version; hide(); }, true));
         }

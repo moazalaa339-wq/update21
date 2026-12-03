@@ -1,0 +1,243 @@
+/* =====================================================================
+   Hawa Video — تخطيط الموبايل (v2.90)
+   الهدف: شاشة واحدة نظيفة تحت شريط البناء:
+     - المسرح (3D) فوق، التايم لاين صف ثابت تحته
+     - شريط الأدوات قابل للسحب أفقياً بدل ما يتقطع
+     - قائمة المشهد وكاميرا المعاينة وأدوات الكائن في أماكن ما بتتغطّاش ببعض
+     - القايمة الجانبية (الأقسام) شيت من تحت فوق المسرح
+   كل القواعد تحت body.is-mobile.hv-on — الكمبيوتر ما بيتأثرش.
+   ===================================================================== */
+
+body.is-mobile.hv-on {
+  --hvm-top: 50px;                       /* ارتفاع شريط البناء (#mBar) */
+  --hvm-tl: clamp(170px, 34vh, 300px);   /* ارتفاع نافذة الزمن */
+  --hvm-gut: 8px;                        /* الهامش الجانبي */
+  --hvm-r: 14px;
+}
+
+/* ---------- المسرح: تحت شريط البناء مباشرة ---------- */
+body.is-mobile.hv-on #hvStage {
+  top: var(--hvm-top) !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  z-index: 2 !important;
+  border-radius: 0 !important;
+  background: #0b1020 !important;
+}
+body.is-mobile.hv-on #hvStage .hv-view {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #0b1020 !important;
+}
+body.is-mobile.hv-on #hvStage #hvCv {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+}
+
+/* ---------- أدوات البناء اللي بتتعارض مع المحرر: مخفية في وضع الفيديو على الموبايل ---------- */
+/* نفس قوة سلسلة محددات الموبايل القديمة (html body.is-mobile:not(...)) عشان ما تتغلبش */
+html body.is-mobile.hv-on:not(.pure-play):not(.mob-live) #rail,
+html body.is-mobile.hv-on:not(.pure-play):not(.mob-live) #gz,
+html body.is-mobile.hv-on:not(.pure-play):not(.mob-live) #mTouch,
+html body.is-mobile.hv-on:not(.pure-play):not(.mob-live) #mJoy,
+html body.is-mobile.hv-on:not(.pure-play):not(.mob-live) #mbRailToggle,
+html body.is-mobile.hv-on:not(.pure-play):not(.mob-live) #mAct {
+  display: none !important;
+}
+
+/* ---------- نافذة الزمن: صف ثابت أسفل المسرح ---------- */
+body.is-mobile.hv-on #hvTL {
+  position: relative !important;
+  flex: 0 0 var(--hvm-tl) !important;
+  height: var(--hvm-tl) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, .35);
+}
+body.is-mobile.hv-on #hvTL .hv-tl-bar {
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 6px 8px !important;
+}
+body.is-mobile.hv-on #hvTL .hv-tl-bar::-webkit-scrollbar { display: none; }
+body.is-mobile.hv-on #hvTL .hv-tl-bar > * { flex: 0 0 auto !important; }
+body.is-mobile.hv-on #hvTL .hv-tl-bar .hv-btn { min-height: 34px; padding: 6px 9px; white-space: nowrap; }
+body.is-mobile.hv-on #hvTL .hv-tl-bar [id*="Time"],
+body.is-mobile.hv-on #hvTL .hv-tl-bar .hv-time,
+body.is-mobile.hv-on #hvTL .hv-tl-bar .hv-tl-time { white-space: nowrap !important; }
+body.is-mobile.hv-on #hvTL .hv-tl-scroll { -webkit-overflow-scrolling: touch; }
+
+/* ---------- شريط الأدوات فوق المسرح: سحب أفقي نظيف ---------- */
+body.is-mobile.hv-on #hvStage #hvStageTools,
+body.is-mobile.hv-on #hvStage .hv-view > .hv-toolbar {
+  position: absolute !important;
+  top: var(--hvm-gut) !important;
+  left: var(--hvm-gut) !important;
+  right: var(--hvm-gut) !important;
+  width: auto !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 4px !important;
+  border-radius: var(--hvm-r) !important;
+  pointer-events: auto !important;
+  z-index: 12 !important;
+}
+body.is-mobile.hv-on #hvStageTools::-webkit-scrollbar { display: none; }
+body.is-mobile.hv-on #hvStageTools .hv-seg { flex: 0 0 auto !important; }
+body.is-mobile.hv-on #hvStageTools .hv-btn { min-height: 36px; padding: 6px 9px; }
+
+/* ---------- أزرار الأسهم (قائمة المشهد / الكاميرا): عمود واحد يمين ---------- */
+body.is-mobile.hv-on #hvArrowStack {
+  position: absolute !important;
+  top: 62px !important;
+  right: var(--hvm-gut) !important;
+  left: auto !important;
+  bottom: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  z-index: 14 !important;
+}
+body.is-mobile.hv-on #hvArrowStack button {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+}
+
+/* ---------- قائمة المشهد: لوحة تحت الأسهم، تتطوي بالسهم ---------- */
+body.is-mobile.hv-on #hvScenes {
+  position: absolute !important;
+  top: 110px !important;
+  right: var(--hvm-gut) !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: min(74vw, 300px) !important;
+  max-height: calc(100% - 124px) !important;
+  overflow-y: auto !important;
+  border-radius: var(--hvm-r) !important;
+  z-index: 16 !important;
+  transform: none;
+  -webkit-overflow-scrolling: touch;
+}
+body.is-mobile.hv-on #hvScenes.hv-scn-collapsed {
+  transform: translateX(calc(100% + 24px)) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* ---------- ما تراه الكاميرا: مستطيل صغير أسفل يسار المسرح ---------- */
+body.is-mobile.hv-on #hvPipBox:not([hidden]) {
+  position: absolute !important;
+  top: auto !important;
+  left: var(--hvm-gut) !important;
+  right: auto !important;
+  bottom: calc(var(--hvm-gut) + 56px) !important;
+  width: 124px !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  transform: none !important;
+  border-radius: 12px !important;
+  z-index: 13 !important;
+  overflow: hidden;
+}
+body.is-mobile.hv-on #hvPipBox:not([hidden]) canvas {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 16 / 9;
+}
+body.is-mobile.hv-on #hvPipBox.hv-pip-collapsed:not([hidden]) {
+  width: 36px !important;
+  height: 36px !important;
+}
+body.is-mobile.hv-on #hvPipTab {
+  bottom: calc(var(--hvm-gut) + 56px) !important;
+  top: auto !important;
+  right: var(--hvm-gut) !important;
+  left: auto !important;
+}
+
+/* ---------- أدوات الكائن: شريط أفقي أسفل المسرح فوق نافذة الزمن ---------- */
+body.is-mobile.hv-on #hvXfPanel:not([hidden]) {
+  position: absolute !important;
+  top: auto !important;
+  left: var(--hvm-gut) !important;
+  right: var(--hvm-gut) !important;
+  bottom: var(--hvm-gut) !important;
+  width: auto !important;
+  transform: none !important;
+  z-index: 15 !important;
+  padding: 6px !important;
+  border-radius: var(--hvm-r) !important;
+}
+body.is-mobile.hv-on #hvXfPanel .hv-xf-title { display: none !important; }
+body.is-mobile.hv-on #hvXfPanel .hv-xf-grid {
+  display: flex !important;
+  gap: 6px !important;
+  justify-content: center !important;
+}
+body.is-mobile.hv-on #hvXfPanel .hv-xf-btn {
+  flex: 1 1 0 !important;
+  min-height: 44px !important;
+  min-width: 0 !important;
+}
+
+/* ---------- سطر التلميح: فوق كل شي على المسرح، مش فوق الأزرار ---------- */
+body.is-mobile.hv-on #hvHint {
+  top: calc(var(--hvm-gut) + 52px) !important;
+  left: var(--hvm-gut) !important;
+  right: var(--hvm-gut) !important;
+  bottom: auto !important;
+  z-index: 11 !important;
+}
+
+/* ---------- زر فتح/قفل قائمة الأقسام القديم: مابقاش لازم على الموبايل ---------- */
+body.is-mobile.hv-on #hvDockArrow { display: none !important; }
+
+/* ---------- الشيت (قائمة الأدوات) فوق كل حاجة في وضع الفيديو ---------- */
+body.is-mobile.hv-on #dock {
+  z-index: 70 !important;
+}
+body.is-mobile.hv-on #videoP {
+  max-height: 64vh !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 18px 18px 0 0 !important;
+  padding: 10px 12px 16px !important;
+}
+/* الأقسام داخل الشيت ما تتضغطش لما الشيت يتقص ارتفاعه (الشيت نفسه بيعمل سكرول) */
+body.is-mobile.hv-on #videoP > * {
+  flex-shrink: 0 !important;
+}
+body.is-mobile.hv-on #videoP .hv-cat button {
+  height: auto !important;
+  min-height: 60px !important;
+  padding: 8px 6px !important;
+  overflow: visible !important;
+  line-height: 1.25 !important;
+}
+body.is-mobile.hv-on #videoP .hv-cat {
+  height: auto !important;
+  overflow: visible !important;
+}
+body.is-mobile.hv-on #videoP .hv-btn {
+  min-height: 44px;
+}

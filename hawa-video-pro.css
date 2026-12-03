@@ -67,7 +67,7 @@ body.hv-on:not(.is-mobile) #app::before, body.hv-on:not(.is-mobile) #app::after 
 /* الشريط العلوي */
 body.hv-on #hvTopBar { gap: 10px !important; width: 100%; justify-content: space-between; }
 body.hv-on #hvTopBar::before {
-  content: "Hawa Editor";
+  content: "Hawa Video";
   order: 2; margin-inline-start: auto;
   font: 800 14px/1 var(--hp-font); letter-spacing: .2px; color: var(--hp-t1);
   display: inline-flex; align-items: center; gap: 10px;

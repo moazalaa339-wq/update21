@@ -118,6 +118,36 @@ const sdk = cands.find(p => fs.existsSync(path.join(p, 'platforms')) || fs.exist
 if (!sdk) fail('Android SDK مش لاقيه. ثبّت Android Studio (هو بينزّل الـ SDK) أو اضبط ANDROID_HOME.');
 console.log('Android SDK: ' + sdk);
 
+/* 2b) ملفات تتبع الإيد (MediaPipe): لازم تتضمّن في الـ APK عشان VBC يشتغل على الموبايل من غير الكمبيوتر.
+   لو ناقصة بننزّلها هنا (نفس مصادر GET_HAND_MODELS) — بدونها الـ APK بيطلع ~5MB وVBC مش شغال. */
+const HAND_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const HAND_FILES = [
+  [HAND_CDN + '/vision_bundle.mjs', 'vendor/mediapipe/vision_bundle.mjs'],
+  [HAND_CDN + '/wasm/vision_wasm_internal.js', 'vendor/mediapipe/wasm/vision_wasm_internal.js'],
+  [HAND_CDN + '/wasm/vision_wasm_internal.wasm', 'vendor/mediapipe/wasm/vision_wasm_internal.wasm'],
+  [HAND_CDN + '/wasm/vision_wasm_nosimd_internal.js', 'vendor/mediapipe/wasm/vision_wasm_nosimd_internal.js'],
+  [HAND_CDN + '/wasm/vision_wasm_nosimd_internal.wasm', 'vendor/mediapipe/wasm/vision_wasm_nosimd_internal.wasm'],
+  ['https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', 'vendor/mediapipe/hand_landmarker.task']
+];
+async function ensureHandModels() {
+  const missing = HAND_FILES.filter(([, rel]) => {
+    const f = path.join(ROOT, rel);
+    return !fs.existsSync(f) || fs.statSync(f).size < 1024;
+  });
+  if (!missing.length) { console.log('[hand] ملفات تتبع الإيد موجودة — هتتضمّن في الـ APK'); return; }
+  console.log('[hand] بننزّل ملفات تتبع الإيد (' + missing.length + ' ملف، مرة واحدة)...');
+  for (const [url, rel] of missing) {
+    const dest = path.join(ROOT, rel);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    console.log('   -> ' + rel);
+    try { await download(url, dest); }
+    catch (e) { fail('فشل تحميل ' + rel + ' (' + (e && e.message) + ').\nتأكد من الإنترنت وشغّل تاني، أو شغّل GET_HAND_MODELS.bat.'); }
+    if (fs.statSync(dest).size < 1024) fail('الملف ' + rel + ' اتحمّل ناقص. شغّل البناء تاني.');
+  }
+  console.log('[hand] تم');
+}
+await ensureHandModels();
+
 /* 3) ملفات الويب */
 run('node', [path.join('android-build', 'android-prepare.js')]);
 
@@ -134,6 +164,7 @@ let mx = fs.readFileSync(manifest, 'utf8');
 for (const perm of ['android.permission.INTERNET', 'android.permission.ACCESS_NETWORK_STATE', 'android.permission.ACCESS_WIFI_STATE', 'android.permission.RECORD_AUDIO', 'android.permission.MODIFY_AUDIO_SETTINGS', 'android.permission.CHANGE_WIFI_MULTICAST_STATE', 'android.permission.CHANGE_NETWORK_STATE', 'android.permission.CAMERA']) {
   if (!mx.includes(perm)) mx = mx.replace('</manifest>', '    <uses-permission android:name="' + perm + '" />\n</manifest>');
 }
+if (!mx.includes('android.hardware.camera')) mx = mx.replace('</manifest>', '    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>');
 if (!mx.includes('screenOrientation')) mx = mx.replace('<activity', '<activity\n            android:screenOrientation="fullSensor"');
 fs.writeFileSync(manifest, mx);
 
